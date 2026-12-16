@@ -237,10 +237,9 @@ export const infoPageRenderers: Record<string, null | ((source: any) => ReactEle
       <LegacyChildren source={source} />
     </>
   },
-  etym: (source: any) => {
-    return <>
-      {source.rawData.KOMMENTAR && <><strong className="text-neutral-900">Kommentar: </strong>{source.rawData.KOMMENTAR}</>}
-    </>
+  etym: (source: { misc?: { setelId?: number } }) => {
+    const id = source.misc?.setelId
+    return <>{id && <Link href={`/etymologi/${id}`} prefetch={false} className="decoration-primary-800">Oppslag i Etymologiregisteret</Link>}</>
   }
 
 }

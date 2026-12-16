@@ -4,7 +4,7 @@ import { useMode } from '@/lib/param-hooks';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactElement } from "react";
-import { PiCaretRight, PiMagnifyingGlass, PiTreeView, PiWall } from "react-icons/pi";
+import { PiCaretRight, PiMagnifyingGlass, PiNotebook, PiTreeView, PiWall } from "react-icons/pi";
 
 const icons: { [key: string]: ReactElement } = {
     "base": <PiWall className="text-neutral-800" aria-hidden="true" />,
@@ -16,7 +16,7 @@ export default function DatasetToolbar({ itemDataset }: { itemDataset: string })
 
     return <nav className="flex flex-wrap gap-2">
         <Link aria-current={(pathname == '/search' && mode == 'map') ? 'page' : false}
-            href={`/search?dataset=${itemDataset}&sourceView=on`}
+            href={`/search?dataset=${itemDataset}&sourceView=on${itemDataset === 'etym' ? '&mode=table' : ''}`}
             className="btn btn-outline btn-compact">
             <PiMagnifyingGlass aria-hidden="true" /> Søk
         </Link>
@@ -26,6 +26,10 @@ export default function DatasetToolbar({ itemDataset }: { itemDataset: string })
                 {icons[value.icon]} {datasetTitles[key][0].toUpperCase() + datasetTitles[key].slice(1)}
             </Link>
         ))}
+
+        {itemDataset === 'etym' && <Link href="/etymologi" className="btn btn-outline btn-compact">
+            <PiNotebook aria-hidden="true" />Etymologiregisteret
+        </Link>}
 
         {treeSettings[itemDataset] && (
             <Link

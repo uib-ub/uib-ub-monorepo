@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { display, language, languages } from './language'
-import { formatDate, fullFields, href, prepare, slipQuery } from './query'
+import { formatDate, fullFields, href, prepare, slipNavigation, slipQuery } from './query'
 
 test('ETYM searches only its own indices', () => {
   const search = prepare({ namn: 'A\u030aland', forfattar: 'Fält%', perspective: 'all' })
@@ -83,4 +83,16 @@ test('dates, wildcards and empty branches follow Inger', () => {
   assert.deepEqual(q.query.query.bool.must_not, [{ terms: { ekstra: ['alternativ', 'referanse'] } }])
   assert.equal(q.wide, false)
   assert.equal(prepare({ vis: 'litteratur', tre: 'full', namn: 'x' }).submitted, false)
+})
+
+test('record links preserve search, page, language and the exact return row', () => {
+  const params = { namn: 'Åland', lang: 'SWE', sort: 'tittel', fra: '5', etter: '["A",1]', rad: '1' }
+  const hits = [10, 11, 11, 12].map(setelId => ({ _source: { uuid: String(setelId), setelId }, sort: [setelId] }))
+  const links = slipNavigation(params, '11', hits)
+  assert.equal(links.back, '/etymologi?namn=%C3%85land&lang=SWE&sort=tittel&fra=5&etter=%5B%22A%22%2C1%5D#treff-1')
+  assert.equal(links.prev, href(params, { rad: 0 }, '10'))
+  assert.equal(links.next, href(params, { rad: 3 }, '12'))
+  assert.match(links.next!, /^\/etymologi\/12\?/)
+  assert.equal(slipNavigation(params, '12', hits).next, undefined)
+  assert.deepEqual(slipNavigation({}, '11', []), { back: '/etymologi', prev: undefined, next: undefined })
 })

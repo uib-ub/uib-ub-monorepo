@@ -55,12 +55,13 @@ export function param(params: Params, name: string) {
   return typeof value === 'string' ? value.trim().normalize('NFC') : ''
 }
 
-export function href(params: Params, changes: Record<string, string | number | undefined>) {
+export function href(params: Params, changes: Record<string, string | number | undefined> = {}, id?: string) {
   const query = new URLSearchParams()
   for (const [key, val] of Object.entries({ ...params, ...changes })) {
     if (val !== undefined && !Array.isArray(val) && val !== '') query.set(key, String(val))
   }
-  return '/etymologi' + (query.size ? '?' + query : '')
+  const path = id ? `/etymologi/${encodeURIComponent(id)}` : '/etymologi'
+  return path + (query.size ? '?' + query : '')
 }
 
 export const resetPage = { fra: undefined, etter: undefined, for: undefined, setel: undefined, rad: undefined }
@@ -146,4 +147,18 @@ export function prepare(params: Params) {
 export function slipQuery(id: string) {
   if (!/^\d{1,12}$/.test(id)) return
   return { size: 1, query: { bool: { filter: [term('kind', 'setel'), term('setelId', Number(id))] } } }
+}
+
+export function slipNavigation(params: Params, id: string, hits: Hit[]) {
+  const row = Number(param(params, 'rad'))
+  const selected = String(hits[row]?._source.setelId) === id
+  const back = href(params, { setel: undefined, rad: undefined }) + (selected ? '#treff-' + row : '')
+  function adjacent(direction: -1 | 1) {
+    if (!selected) return
+    let i = row + direction
+    // One slip may occupy several rows because of its sources or place names.
+    while (hits[i] && String(hits[i]._source.setelId) === id) i += direction
+    if (hits[i]) return href(params, { rad: i }, String(hits[i]._source.setelId))
+  }
+  return { back, prev: adjacent(-1), next: adjacent(1) }
 }

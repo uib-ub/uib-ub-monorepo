@@ -148,8 +148,8 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                             </Link>
                             <Link
                                 href="/etymologi"
-                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/etymologi' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                aria-current={pathname === '/etymologi' ? 'page' : undefined}
+                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${(pathname === '/etymologi' || pathname.startsWith('/etymologi/')) ? 'bg-accent-800 text-white font-semibold' : ''}`}
+                                aria-current={(pathname === '/etymologi' || pathname.startsWith('/etymologi/')) ? 'page' : undefined}
                             >
                                 <PiNotebook className="text-xl" aria-hidden="true" />Etymologiregisteret
                             </Link>

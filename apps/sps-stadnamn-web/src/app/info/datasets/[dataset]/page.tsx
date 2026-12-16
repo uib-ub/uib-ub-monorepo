@@ -1,6 +1,7 @@
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, subpages, typeNames } from "@/config/metadata-config";
+import Link from "next/link";
 import { ReactElement } from "react";
 import { PiArchiveFill, PiArticleFill, PiBinaryFill, PiBooksFill, PiBoxArrowDownFill, PiDatabaseFill, PiEarFill, PiGavelFill, PiLinkSimpleFill, PiMapPinLineFill, PiMapTrifoldFill, PiSpeakerHighFill, PiWallFill } from "react-icons/pi";
 import DatasetStats from "../dataset-stats";
@@ -65,6 +66,10 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                 <DatasetStats statsItem={stats?.datasets[dataset]} itemDataset={dataset} />
 
                 <p>{datasetDescriptions[dataset]}</p>
+                {dataset === 'etym' && <div className="flex flex-wrap gap-2">
+                    <Link className="btn btn-outline" href="/search?dataset=etym&sourceView=on&mode=table">Stadnamnsøk</Link>
+                    <Link className="btn btn-outline" href="/etymologi">Søk i heile Etymologiregisteret</Link>
+                </div>}
 
                 {subpages[dataset]?.length &&
                     <SubpageNav items={subpages[dataset].map((subpage, index) => { return { label: subpage, href: `${dataset}/${index + 1}` } })}>

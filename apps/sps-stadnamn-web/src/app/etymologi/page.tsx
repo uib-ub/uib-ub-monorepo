@@ -1,12 +1,11 @@
 import Link from 'next/link'
-import { PiArrowDownBold, PiArrowUpBold, PiArrowsDownUp, PiBooks, PiNotebook, PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi'
-import Footer from '@/components/layout/footer'
-import Header from '../header'
-import { postQuery } from '../api/_utils/post'
+import { PiArrowDownBold, PiArrowUpBold, PiArrowsDownUp, PiCaretLeftBold, PiCaretRightBold } from 'react-icons/pi'
+import { redirect } from 'next/navigation'
+import RegisterFrame from './register-frame'
+import { results, Search } from './results'
 import SearchForm from './search-form'
-import SlipDialog, { Slip } from './slip-dialog'
-import { dates, Field, formatDate, Hit, href, param, Params, prepare, register, resetPage, Row, slipQuery } from './query'
-import { display, fieldLabel, language, languages, Language } from './language'
+import { dates, Field, formatDate, Hit, href, param, Params, prepare, resetPage, Row, slipQuery } from './query'
+import { display, fieldLabel, language, Language } from './language'
 
 type PageProps = { searchParams: Promise<Params> }
 
@@ -14,31 +13,6 @@ export async function generateMetadata({ searchParams }: PageProps) {
   const params = await searchParams
   const t = display(language(param(params, 'lang')))
   return { title: param(params, 'vis') === 'litteratur' ? t.literature : t.register }
-}
-
-type Search = ReturnType<typeof prepare>
-
-async function results(search: Search, lang: Language) {
-  if (!search.submitted || search.invalid) return { hits: [], total: 0, error: search.invalid ? display(lang).invalid : '' }
-  const [res, status] = await postQuery(search.index, search.query)
-  if (status !== 200 || !res?.hits || res.timed_out || res._shards?.failed) {
-    return { hits: [], total: 0, error: display(lang).unavailable }
-  }
-  const hits: Hit[] = res.hits.hits
-  return { hits: search.reverse ? hits.reverse() : hits, total: Number(res.hits.total.value), error: '' }
-}
-
-async function getSlip(id: string, lang: Language): Promise<{ slip?: Slip, error?: string }> {
-  const query = slipQuery(id)
-  if (!query) return {}
-  const [res, status] = await postQuery(register, query)
-  if (status !== 200 || !res?.hits || res.timed_out || res._shards?.failed) return { error: display(lang).unavailable }
-  return { slip: res?.hits?.hits[0]?._source }
-}
-
-function navLink(active: boolean) {
-  return 'flex items-center gap-2 border-b-4 px-3 py-3 font-semibold no-underline sm:px-5 ' +
-    (active ? 'border-primary-800 text-primary-900' : 'border-transparent text-neutral-900 hover:border-neutral-500')
 }
 
 function format(row: Row, key: Field) {
@@ -56,8 +30,8 @@ function cell(row: Row, field: Field, wide: boolean, params: Params, index: numb
   }
   if (row.setelId && (field === 'namn' || field === 'setelId')) {
     const primary = wide ? field === 'setelId' : field === 'namn'
-    return <Link id={primary ? 'treff-' + index : undefined} href={href(params, { setel: Number(row.setelId), rad: index })}
-      prefetch={false} scroll={false} className="font-semibold">{format(row, field) || (primary ? row.setelId : '')}</Link>
+    return <Link id={primary ? 'treff-' + index : undefined} href={href(params, { rad: index }, String(row.setelId))}
+      prefetch={false} className="scroll-mt-24 font-semibold">{format(row, field) || (primary ? row.setelId : '')}</Link>
   }
   if (row.setelId && row.biblId && row[field] && (field === 'tittel' || field === 'verk' || field === 'biblId')) {
     return <Link href={href({}, { lang, vis: 'litteratur', biblId: Number(row.biblId) })} prefetch={false}>
@@ -135,55 +109,14 @@ function ResultList({ params, search, hits, total, lang }: {
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams
   const lang = language(param(params, 'lang'))
-  const t = display(lang)
   const search = prepare(params)
   const { isBook, submitted } = search
-  const id = isBook ? '' : param(params, 'setel')
-  const [{ hits, total, error }, detail] = await Promise.all([results(search, lang), getSlip(id, lang)])
-  const row = Number(param(params, 'rad'))
-  const selected = String(hits[row]?._source.setelId) === id
-  function adjacent(direction: number) {
-    if (!selected) return
-    let i = row + direction
-    while (hits[i] && String(hits[i]._source.setelId) === id) i += direction
-    if (hits[i]) return href(params, { setel: Number(hits[i]._source.setelId), rad: i })
-  }
-  return <>
-    <Header/>
-    <main id="main" lang={languages[lang].tag} tabIndex={-1} className="grow bg-neutral-50 text-neutral-950">
-      <div className="relative border-b border-neutral-300 bg-neutral-100">
-        <div aria-hidden className="absolute inset-0 bg-[url('/Carta_Marina_compressed.webp')] bg-cover bg-[center_42%] opacity-50"/>
-        <div className="relative bg-linear-to-r from-neutral-50 via-neutral-50/95 to-neutral-50/40">
-          <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-8 sm:pt-9">
-            <div className="flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <h1 className="font-serif text-[clamp(1.55rem,6vw,3.3rem)] leading-tight">{t.register}</h1>
-              <nav aria-label={t.language} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {Object.entries(languages).map(([code, { name, tag }]) =>
-                  <Link key={code} lang={tag} hrefLang={tag} href={href(params, { lang: code })} scroll={false} prefetch={false}
-                    aria-current={lang === code ? 'true' : undefined}
-                    className={lang === code ? 'py-1 font-bold text-neutral-950 no-underline' : 'py-1'}>{name}</Link>)}
-              </nav>
-            </div>
-            <nav aria-label={t.register} className="mt-5 flex flex-wrap gap-2">
-              <Link className={navLink(!isBook)} aria-current={!isBook ? 'page' : undefined} href={href({}, { lang })}>
-                <PiNotebook aria-hidden className="text-xl"/>{t.namn}
-              </Link>
-              <Link className={navLink(isBook)} aria-current={isBook ? 'page' : undefined} href={href({}, { lang, vis: 'litteratur' })}>
-                <PiBooks aria-hidden className="text-xl"/>{t.literature}
-              </Link>
-            </nav>
-          </div>
-        </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
-        <SearchForm key={href(params, { setel: undefined, rad: undefined, lang: undefined })}
-          lang={lang} params={params} isBook={isBook} hasHits={hits.length > 0}/>
-        {error ? <p role="alert" className="mt-6 text-primary-800">{error}</p> : submitted &&
-          <ResultList lang={lang} params={params} search={search} hits={hits} total={total}/>}
-        {id && <SlipDialog {...detail} lang={lang} close={href(params, { setel: undefined, rad: undefined })}
-          returnId={'treff-' + row} prev={adjacent(-1)} next={adjacent(1)}/>}
-      </div>
-    </main>
-    <Footer/>
-  </>
+  const id = param(params, 'setel')
+  if (!isBook && slipQuery(id)) redirect(href(params, { setel: undefined }, id))
+  const { hits, total, error } = await results(search, lang)
+  return <RegisterFrame params={params} lang={lang} isBook={isBook}>
+    <SearchForm key={href(params, { lang: undefined })} lang={lang} params={params} isBook={isBook} hasHits={hits.length > 0}/>
+    {error ? <p role="alert" className="mt-6 text-primary-800">{error}</p> : submitted &&
+      <ResultList lang={lang} params={params} search={search} hits={hits} total={total}/>}
+  </RegisterFrame>
 }

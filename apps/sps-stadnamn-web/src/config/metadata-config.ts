@@ -72,7 +72,7 @@ export const datasetTitles: DatasetTitles = {
   seta: "Seternamnarkivet",
   osm: "OpenStreetMap 2019",
   wikidata: "Wikidata",
-  //etym: "Etymologiregisteret"
+  etym: "Etymologiregisteret",
 }
 
 export const datasetDescriptions: Record<string, string> = {
@@ -105,7 +105,7 @@ export const datasetDescriptions: Record<string, string> = {
   snor: "Eit landsdekkjande datasett knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på og registrere stadnamn som elles ville gå tapt. Per 2025 inneheld basen namn frå 158 kommunar, der meir enn 95 kommunar har over 50 registrerte namn kvar. Alle innsamlings- og registreringsprosjekt som får støtte gjennom tilskotsordninga, må leggje inn stadnamna i denne databasen.",
   herad: "Heradsregisteret er ei omfattande samling i Norsk stadnamnarkiv som inneheld om lag 400 000 stadnamn frå heile Noreg. Kvar oppslag i registeret inneheld informasjon om namnet, uttalen, administrativ tilhøyrsle og kartreferansar. Tilleggsinformasjon om namnet eller lokaliteten er vanleg. Samlinga var grunnstamma i \"Den nasjonale stadnamnbasen\" og bidreg med unik dokumentasjon av norske stadnamn.",
   seta: "Seternamnarkivet er ei omfattande samling som inneheld 50 000 namn på setrar. Samlinga var opphavleg organisert i to seddelsamlingar — ei ordna etter herad og ei for heile landet. Registeret vart skanna i samband med Dokumentasjonsprosjektet og inngjekk i skanna versjon som del av \"Den nasjonale stadnamnbasen\".",
-  etym: ""
+  etym: "Eit førebels utval av stadnamn frå Etymologiregisteret med tilvisingar til litteratur om namna.",
 }
 
 export const datasetShortDescriptions: Record<string, string> = {
@@ -138,7 +138,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   snor: "Datasettet knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på namn som elles ville gå tapt.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
-  etym: ""
+  etym: "Eit førebels utval av stadnamn frå Etymologiregisteret.",
 
 }
 
@@ -173,7 +173,6 @@ export const publishDates: Record<string, string> = {
   snor: "2025-04-25",
   herad: "2025-04-25",
   seta: "2025-04-25",
-  //etym: "2026-05-05"
 }
 
 
@@ -384,9 +383,9 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   },
   etym: {
-    img: "/datasets/etym.png",
-    alt: "Etymologiregisteret",
-    imageAttribution: "",
+    img: "/Carta_Marina_compressed.webp",
+    alt: "Carta marina",
+    imageAttribution: "Olaus Magnus",
     attribution: "Språksamlingane",
     license: licenses.ccby4,
   },
