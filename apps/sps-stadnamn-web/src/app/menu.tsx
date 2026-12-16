@@ -4,7 +4,7 @@ import { useCenterParam, useTreeParam, useZoomParam, useQParam, useMode } from "
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useContext, useEffect, useRef } from "react";
-import { PiArchive, PiChatCircleText, PiDatabase, PiHouseFill, PiInfo, PiList, PiMapTrifoldFill, PiMapTrifoldLight, PiPersonArmsSpread, PiQuestion, PiTableFill, PiTableLight, PiTreeViewFill, PiTreeViewLight, PiX } from 'react-icons/pi';
+import { PiArchive, PiChatCircleText, PiDatabase, PiHouseFill, PiInfo, PiList, PiNotebook, PiMapTrifoldFill, PiMapTrifoldLight, PiPersonArmsSpread, PiQuestion, PiTableFill, PiTableLight, PiTreeViewFill, PiTreeViewLight, PiX } from 'react-icons/pi';
 import { GlobalContext } from "../state/providers/global-provider";
 import { useSessionStore } from "../state/zustand/session-store";
 
@@ -145,6 +145,13 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                                 aria-current={pathname === '/iiif' ? 'page' : undefined}
                             >
                                 <PiArchive className="text-xl" aria-hidden="true" />Arkiv
+                            </Link>
+                            <Link
+                                href="/etymologi"
+                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/etymologi' ? 'bg-accent-800 text-white font-semibold' : ''}`}
+                                aria-current={pathname === '/etymologi' ? 'page' : undefined}
+                            >
+                                <PiNotebook className="text-xl" aria-hidden="true" />Etymologiregisteret
                             </Link>
                         </div>
                         <hr className="w-full h-px bg-neutral-200 border-0 my-0" />
