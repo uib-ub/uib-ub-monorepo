@@ -1,7 +1,7 @@
 'use client'
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import DatasetToolbar from '@/components/ui/dataset-toolbar';
-import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, typeNames } from '@/config/metadata-config';
+import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, listedDatasets, typeNames } from '@/config/metadata-config';
 import { fieldConfig } from '@/config/search-config';
 import { GlobalContext } from '@/state/providers/global-provider';
 import Image from 'next/image';
@@ -14,10 +14,6 @@ interface FieldWithDatasets {
   label: string;
   datasets: string[];
 }
-
-const datasets = Object.keys(datasetTitles).filter(key =>
-  key !== 'all' && !key.includes('_') && datasetPresentation[key]
-)
 
 export default function DatasetBrowser() {
   const searchParams = useSearchParams()
@@ -44,7 +40,7 @@ export default function DatasetBrowser() {
 
   const allFeatures = Object.keys(featureNames);
   const allTypes = Object.keys(typeNames);
-  const totalValidDatasets = datasets.length
+  const totalValidDatasets = listedDatasets.length
 
   const { isMobile } = useContext(GlobalContext)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -107,7 +103,7 @@ export default function DatasetBrowser() {
   };
 
   const filteredDatasets = useMemo(() => {
-    const matches = datasets.filter(dataset => selectedFilters.every(filter => {
+    const matches = listedDatasets.filter(dataset => selectedFilters.every(filter => {
       if (Object.hasOwn(featureNames, filter)) return datasetFeatures[dataset]?.includes(filter)
       if (Object.hasOwn(typeNames, filter)) return datasetTypes[dataset]?.includes(filter)
       const field = Object.values(fieldConfig.all).find(f => f.label === filter)

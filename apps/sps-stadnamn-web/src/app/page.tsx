@@ -3,12 +3,14 @@ import Link from 'next/link'
 import Footer from '@/components/layout/footer'
 import HomeDatasets from './home-datasets'
 import HomeNav from './home-nav'
+import { listedDatasets } from '@/config/metadata-config'
+import { mapCount } from './innsamlingskart/catalogue'
 import { fetchStats } from './api/_utils/stats'
 import Header from './header'
 import HomeSearchInput from './home-search-input'
 
 export default async function Home() {
-  const { iiifStats, datasets, totalHits, groupCount } = await fetchStats()
+  const [{ iiifStats, totalHits, groupCount }, maps] = await Promise.all([fetchStats(), mapCount()])
 
   return (
     <>
@@ -25,7 +27,8 @@ export default async function Home() {
               {totalHits != null && <span><strong>{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
             </div>
             <HomeNav
-              datasetCount={datasets && Object.keys(datasets).length}
+              datasetCount={listedDatasets.length}
+              mapCount={maps}
               archiveCount={iiifStats && iiifStats.images + iiifStats.audio}
             />
           </div>

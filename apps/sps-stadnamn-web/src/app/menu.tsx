@@ -4,7 +4,7 @@ import { useCenterParam, useTreeParam, useZoomParam, useQParam, useMode } from "
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useContext, useEffect, useRef } from "react";
-import { PiArchive, PiChatCircleText, PiDatabase, PiHouseFill, PiInfo, PiList, PiNotebook, PiMapTrifoldFill, PiMapTrifoldLight, PiPersonArmsSpread, PiQuestion, PiTableFill, PiTableLight, PiTreeViewFill, PiTreeViewLight, PiX } from 'react-icons/pi';
+import { PiArchive, PiChatCircleText, PiDatabase, PiHouseFill, PiInfo, PiList, PiNotebook, PiMapTrifold, PiMapTrifoldFill, PiMapTrifoldLight, PiPersonArmsSpread, PiQuestion, PiTableFill, PiTableLight, PiTreeViewFill, PiTreeViewLight, PiX } from 'react-icons/pi';
 import { GlobalContext } from "../state/providers/global-provider";
 import { useSessionStore } from "../state/zustand/session-store";
 
@@ -139,6 +139,13 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                                     : <PiTableLight className="text-xl" aria-hidden="true" />}
                                 Tabellvising
                             </Clickable>
+                            <Link scroll={false}
+                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname.startsWith('/innsamlingskart') ? 'bg-accent-800 text-white font-semibold' : ''}`}
+                                href="/innsamlingskart"
+                                aria-current={pathname.startsWith('/innsamlingskart') ? 'page' : undefined}
+                            >
+                                <PiMapTrifold className="text-xl" aria-hidden="true" />Innsamlingskart
+                            </Link>
                             <Link scroll={false}
                                 className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/iiif' ? 'bg-accent-800 text-white font-semibold' : ''}`}
                                 href="/iiif"

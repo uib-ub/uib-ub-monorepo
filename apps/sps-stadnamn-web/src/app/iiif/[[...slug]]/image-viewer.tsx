@@ -2,7 +2,7 @@
 'use client'
 import dynamic from 'next/dynamic';
 
-const DynamicImageViewer = dynamic(() => import('@/components/image-viewer/dynamic-image-viewer'), {
+export const DynamicImageViewer = dynamic(() => import('@/components/image-viewer/dynamic-image-viewer'), {
   ssr: false
 });
 

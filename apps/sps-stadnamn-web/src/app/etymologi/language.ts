@@ -6,7 +6,7 @@ export const languages = {
   NNO: { name: 'Nynorsk', tag: 'nn' },
   ENG: { name: 'English', tag: 'en' },
   SWE: { name: 'Svenska', tag: 'sv' },
-}
+} as const
 export type Language = keyof typeof languages
 
 export function language(value: string): Language {
