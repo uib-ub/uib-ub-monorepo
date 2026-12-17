@@ -1,3 +1,4 @@
+import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, subpages, typeNames } from "@/config/metadata-config";
@@ -41,7 +42,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
     const stats = await fetchStats()
 
     return <div className="flex flex-col md:flex-row gap-4 page-info">
-        <div className="xl:w-2/3">
+        <div className="min-w-0 md:flex-1">
             <Breadcrumbs parentUrl={"/info/datasets"} parentName={["Informasjon", "Datasett"]} currentName={datasetTitles[dataset]} />
             <h1 className="mt-4">{datasetTitles[dataset]}</h1>
             <div className="flex flex-col gap-2">
@@ -76,10 +77,11 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
 
             </div>
         </div>
-        <div className='xl:w-1/3'>
-            <img src={info.img} alt="" className="object-cover" />
-            <small id="dataset-illustration" className="text-neutral-700 text-xs p-1 sr-only">Illustrasjon: {info.alt} | {info.imageAttribution} {info.imageUrl && <a href={info.imageUrl.url} target="_blank" rel="noopener noreferrer">{info.imageUrl.name}</a>} {info.imageLicense && <a href={info.imageLicense.url} target="_blank" rel="noopener noreferrer">{info.imageLicense.name}</a>}</small>
-        </div>
-
+        <figure className="md:w-1/3">
+            <img src={info.img} alt={info.alt} className="w-full h-auto rounded-md" />
+            <figcaption className="mt-2 text-sm">
+                <DatasetImageCredit dataset={dataset} />
+            </figcaption>
+        </figure>
     </div>
 }

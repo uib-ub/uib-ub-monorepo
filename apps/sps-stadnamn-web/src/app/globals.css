@@ -130,27 +130,25 @@
 
 
 
-  .carta-marina::before {
-    @apply absolute inset-0 z-[-1] h-full w-full;
-    content: '';
-    @apply bg-[url('/Carta_Marina_compressed.webp')] bg-cover bg-no-repeat bg-[center_40%];
-    animation: fadeIn 2s ease-in forwards;
-  }
-
   .carta-marina {
-    isolation: isolate;
+    @apply relative isolate bg-neutral-50;
   }
 
+  /* Keep the Norwegian coast in the visible part of Carta Marina beside the search. */
+  .carta-marina::before {
+    content: '';
+    @apply absolute inset-y-0 right-0 -z-10 bg-[url('/Carta_Marina_compressed.webp')] bg-no-repeat;
+    left: 49%;
+    background-size: max(125%, 43rem) auto;
+    background-position: 25% 61%;
+    mask-image: linear-gradient(to right, transparent, black 45%);
+    opacity: 0.22;
 
-  @screen md {
-    .carta-marina::before {
-      @apply bg-[center_25%];
+    @media (min-width: 64rem) {
+      background-position: 20% 51%;
+      opacity: 0.28;
     }
   }
-
-
-
-
 
   .map-marker:hover>* {
     opacity: 1 !important;

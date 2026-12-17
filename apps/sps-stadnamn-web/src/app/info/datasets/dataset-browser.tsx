@@ -1,4 +1,5 @@
 'use client'
+import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import DatasetToolbar from '@/components/ui/dataset-toolbar';
 import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, typeNames } from '@/config/metadata-config';
 import { fieldConfig } from '@/config/search-config';
@@ -298,12 +299,12 @@ export default function DatasetBrowser() {
                     alt=""
                     width="256"
                     height="256"
-                    className={`w-full h-full object-cover sepia-[25%] grayscale-[50%] rounded ${datasetPresentation[itemDataset].img.endsWith('.svg')
-                        ? 'object-contain'
-                        : 'object-cover'
-                      }`}
+                    style={{ objectPosition: datasetPresentation[itemDataset].imagePosition }}
+                    className={`w-full h-full rounded ${datasetPresentation[itemDataset].img.endsWith('.svg') ? 'object-contain' : 'object-cover'} ${datasetPresentation[itemDataset].imageLicense ? '' : 'sepia-[25%] grayscale-[50%]'}`}
                   />
-                  <small id={itemDataset + "_attribution"} className="text-neutral-700 text-xs p-1 sr-only">{datasetPresentation[itemDataset].imageAttribution}</small>
+                  {!datasetPresentation[itemDataset].imageLicense && (
+                    <small className="sr-only">{datasetPresentation[itemDataset].imageAttribution}</small>
+                  )}
                 </div>
 
                 {/* Content column */}
@@ -335,6 +336,11 @@ export default function DatasetBrowser() {
                     {datasetShortDescriptions[itemDataset]}
                   </p>
                   <DatasetToolbar itemDataset={itemDataset} />
+                </div>
+              )}
+              {datasetPresentation[itemDataset].imageLicense && (
+                <div className="mt-3 text-xs xl:ml-44">
+                  <DatasetImageCredit dataset={itemDataset} thumbnail />
                 </div>
               )}
             </li>

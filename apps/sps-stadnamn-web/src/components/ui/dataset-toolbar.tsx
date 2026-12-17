@@ -2,7 +2,7 @@ import { datasetPresentation, datasetTitles, featureNames } from "@/config/metad
 import { contentSettings, treeSettings } from "@/config/server-config";
 import Link from "next/link";
 import { ReactElement } from "react";
-import { PiCaretRight, PiMagnifyingGlass, PiNotebook, PiTreeView, PiWall } from "react-icons/pi";
+import { PiArchive, PiCaretRight, PiMagnifyingGlass, PiNotebook, PiTreeView, PiWall } from "react-icons/pi";
 
 const icons: { [key: string]: ReactElement } = {
     base: <PiWall aria-hidden="true" />,
@@ -15,7 +15,7 @@ function searchHref(dataset: string) {
 }
 
 export default function DatasetToolbar({ itemDataset, detail = false }: { itemDataset: string, detail?: boolean }) {
-    const { subindices } = datasetPresentation[itemDataset]
+    const { archiveUuid, subindices } = datasetPresentation[itemDataset]
     const button = `btn btn-outline gap-1.5${detail ? '' : ' btn-compact'}`
 
     return <nav className="flex flex-wrap gap-2" aria-label={datasetTitles[itemDataset]}>
@@ -27,6 +27,9 @@ export default function DatasetToolbar({ itemDataset, detail = false }: { itemDa
                 {icons[value.icon]}{detail ? featureNames[value.icon] ?? datasetTitles[key] : datasetTitles[key]}
             </Link>
         ))}
+        {archiveUuid && <Link href={`/iiif/${archiveUuid}`} className={button}>
+            <PiArchive aria-hidden="true" />Arkiv
+        </Link>}
         {itemDataset === 'etym' && <Link href="/etymologi" className={button}>
             <PiNotebook aria-hidden="true" />{detail ? 'Søk i heile Etymologiregisteret' : datasetTitles.etym}
         </Link>}
