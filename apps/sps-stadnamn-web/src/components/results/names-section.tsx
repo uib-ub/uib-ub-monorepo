@@ -194,7 +194,7 @@ export default function NamesSection() {
       variant: "warning",
       message: "Kjeldeformer kan innehalde feil",
       details:
-        "Filtreringsalternativa for kjeldeformer er ikkje naudsynlegvis komplette, og dei kan innehalde ord som eigentleg ikkje er namn. Det er berre mein som eit verktøy for å filtrere namnegrupper med mange kjelder, og kvar namneform visast på det tidlegaste året vi har fått henta ut frå datasetta.",
+        "Filtreringsalternativa for kjeldeformer er ikkje naudsynlegvis komplette, og dei kan innehalde ord som eigentleg ikkje er namn. Det er berre meint som eit verktøy for å filtrere namnegrupper med mange kjelder, og kvar namneform visast på det tidlegaste året vi har fått henta ut frå datasetta.",
       permanentDismiss: true,
     });
 
