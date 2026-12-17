@@ -15,12 +15,12 @@ export default async function Home() {
       <Header />
       <main id="main" tabIndex={-1} className="grow bg-white text-neutral-950">
         <div className="carta-marina border-b border-neutral-300">
-          <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-8 sm:pt-10">
-            <h1 className="font-serif text-[clamp(2rem,6vw,3.3rem)] leading-tight">Stadnamnsøk</h1>
-            <div className="mt-5 max-w-2xl md:w-2/3 lg:w-3/5">
+          <div className="mx-auto max-w-7xl px-4 pb-6 pt-9 sm:px-8 sm:pb-8 sm:pt-12 lg:pb-10 lg:pt-14">
+            <h1 className="font-serif text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.1] tracking-tight">Stadnamnsøk</h1>
+            <div className="mt-5 max-w-[53rem] sm:w-[82%] lg:mt-7 lg:w-[72%]">
               <HomeSearchInput />
             </div>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-900 sm:text-base">
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-900 md:mt-4 md:gap-x-7 md:text-base lg:text-lg">
               {groupCount != null && <span><strong>{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
               {totalHits != null && <span><strong>{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
             </div>
