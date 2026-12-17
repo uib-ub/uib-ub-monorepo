@@ -137,6 +137,9 @@ export const contentSettings: Record<string, ContentSettingsItem> = {
     adm: 2,
     cadastre: false
   },
+  rygh_g: {
+    display: 'table',
+  },
   rygh: {
     display: 'map',
     adm: 2,

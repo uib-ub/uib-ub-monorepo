@@ -53,6 +53,40 @@ function buildWildcardQueryString(raw: string) {
     .join(' ');
 }
 
+type CollectionItem = {
+  uuid: string
+  type: 'Collection' | 'Manifest'
+  label: Record<string, string | string[]>
+}
+
+// A Presentation API collection lists every direct child, including collections
+// larger than the Elasticsearch result window. UUID breaks ties in archive order.
+export async function fetchIIIFCollectionItems(collection: string) {
+  const items: CollectionItem[] = []
+  const size = 250
+  let after: [number, string] | undefined
+
+  while (true) {
+    const [page, status] = await postQuery('iiif_*', {
+      query: { term: { partOf: collection } },
+      sort: ['order', 'uuid'],
+      size,
+      _source: ['uuid', 'type', 'label'],
+      ...(after && { search_after: after }),
+    })
+    if (status !== 200 || page.timed_out || page._shards?.failed) {
+      return { items: null, status: status === 200 ? 502 : status }
+    }
+
+    const hits = page.hits.hits
+    for (const hit of hits) items.push(hit._source)
+    if (hits.length < size) return { items, status }
+
+    after = hits[hits.length - 1].sort
+    if (!after) return { items: null, status: 502 }
+  }
+}
+
 export async function fetchIIIFSearch(collection: string, q?: string, type?: string, size?: number, from?: number) {
 
 

@@ -1,3 +1,4 @@
+import { fetchIIIFCollectionItems } from "@/app/api/iiif/iiif-search";
 import { fetchDoc } from "@/app/api/_utils/actions";
 import { postQuery } from "@/app/api/_utils/post";
 import { datasetPresentation, licenses } from "@/config/metadata-config";
@@ -161,45 +162,23 @@ export async function buildManifest(request: Request, type: string) {
   const baseUrl = getBaseUrlFromRequest(request)
 
   if (type == 'collection') {
-    const items_query = {
-      "query": {
-        "term": {
-          "partOf": uuid
-        }
-      },
-      "sort": ["order"],
-      "_source": ["uuid", "type", "label", "summary"]
-    }
-    const [items, status] = await postQuery('iiif_*', items_query)
+    const { items, status } = await fetchIIIFCollectionItems(source.uuid)
+    if (!items) return iiifJson({ error: 'Could not load collection items' }, { status })
 
-
-
-    const collection_manifest: Record<string, any> = {
+    return iiifJson({
       "@context": "http://iiif.io/api/presentation/3/context.json",
-      "id": `${baseUrl}/iiif/collection/${doc._source.uuid}`,
-      "rights": license.url,
-      "type": source.type,
-      "label": forceArrays(source.label),
-      "items": []
-    }
-
-    if (source.summary) {
-      collection_manifest["summary"] = forceArrays(source.summary)
-    }
-
-
-    collection_manifest["items"] = items.hits.hits.map((item: any) => {
-      return {
-        "id": `${baseUrl}/iiif/${item._source.type.toLowerCase()}/${item._source.uuid}`,
-        "type": item._source.type,
-        "label": forceArrays(item._source.label),
-      }
+      id: `${baseUrl}/iiif/collection/${source.uuid}`,
+      rights: license.url,
+      type: source.type,
+      label: forceArrays(source.label),
+      ...(source.summary && { summary: forceArrays(source.summary) }),
+      items: items.map(item => ({
+        id: `${baseUrl}/iiif/${item.type.toLowerCase()}/${item.uuid}`,
+        type: item.type,
+        label: forceArrays(item.label),
+      })),
     })
-
-
-    return iiifJson(collection_manifest, { status })
   }
-
 
   if (type == 'manifest') {
     const manifest: Record<string, any> = {

@@ -220,6 +220,9 @@ export const datasetPresentation: DatasetPresentation = {
   },
   rygh: {
     img: "/datasets/Prof_oluf_rygh.jpg",
+    subindices: {
+      rygh_g: { icon: "base" }
+    },
     alt: "Oluf Rygh, portrettfoto",
     imageAttribution: "Noregs geografiske oppmåling; retusjering: J. Nordhagen.",
     attribution: "Riksarkivet og Dokumentasjonsprosjektet. Berika av Språksamlingane",
@@ -239,10 +242,7 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
     attribution: "Berit Sandnes. Berika av Språksamlingane",
     subindices: {
-      leks_g: {
-        initMode: "list",
-        icon: "base"
-      }
+      leks_g: { icon: "base" }
     },
   },
   m1838: {
