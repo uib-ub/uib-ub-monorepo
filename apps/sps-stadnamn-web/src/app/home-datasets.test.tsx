@@ -16,7 +16,7 @@ test('collection links follow Utvalde datasett and include their counts', () => 
   ]), [
     ['/info/datasets', 'Alle datasett 29'],
     ['/innsamlingskart', 'Innsamlingskart 4 076'],
-    ['/iiif', 'Arkiv 731 959'],
+    ['/iiif', 'Bilet- og lydarkiv 731 959'],
   ])
 })
 

@@ -24,7 +24,7 @@ export default function HomeNav({ datasetCount, mapCount, archiveCount }: Collec
   const links = [
     { href: '/info/datasets', label: 'Alle datasett', count: datasetCount },
     { href: '/innsamlingskart', label: 'Innsamlingskart', count: mapCount },
-    { href: '/iiif', label: 'Arkiv', count: archiveCount },
+    { href: '/iiif', label: 'Bilet- og lydarkiv', count: archiveCount },
   ]
 
   return (
@@ -37,7 +37,7 @@ export default function HomeNav({ datasetCount, mapCount, archiveCount }: Collec
               {label}
             </span>{' '}
             {count != null && Number.isFinite(count) && (
-              <span className="font-serif text-4xl leading-none tracking-tight tabular-nums text-neutral-800 sm:text-5xl">{count.toLocaleString('nb-NO')}</span>
+              <span className="mt-auto font-serif text-4xl leading-none tracking-tight tabular-nums text-neutral-800 sm:text-5xl">{count.toLocaleString('nb-NO')}</span>
             )}
           </span>
           <PiCaretRight aria-hidden="true" className="shrink-0 text-xl text-primary-700 xl:text-2xl" />
