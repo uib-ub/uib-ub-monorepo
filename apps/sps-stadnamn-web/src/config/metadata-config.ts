@@ -140,7 +140,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   snor: "Datasettet knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på namn som elles ville gå tapt.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
-  etym: "Arkivkort frå Uppsala som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
+  etym: "Database basert på Arkivkort frå Uppsala, som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
 
 }
 
