@@ -11,7 +11,8 @@ const newest = Object.keys(publishDates)
 function SchoolchildrenNews() {
   const { img, alt, imageAttribution } = datasetPresentation.skul
   return (
-    <article aria-labelledby="skul-news" className="grid items-center gap-5 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
+    <article id="home-content" tabIndex={-1} aria-labelledby="skul-news"
+      className="grid scroll-mt-6 items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
       <figure>
         <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
           className="w-full rounded-sm" />
@@ -79,7 +80,7 @@ function DatasetSection({ id, title, codes }: { id: string, title: string, codes
 
 export default function HomeDatasets() {
   return (
-    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-14 lg:pb-16">
+    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-12 lg:pb-16">
       <SchoolchildrenNews />
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
