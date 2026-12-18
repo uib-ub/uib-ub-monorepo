@@ -1,3 +1,4 @@
+import { mediaArchiveLabel } from "@/config/navigation";
 import Link from "next/link";
 import { PiArchive } from "react-icons/pi";
 
@@ -26,7 +27,7 @@ export default function AudioPlayerList({ recordings, showArchiveLink = false }:
                                 [&::-webkit-media-controls-time-remaining-display]:text-neutral-800"
                         />
                         {showArchiveLink && recording.manifest && (
-                            <Link href={`/iiif/${recording.manifest}`} className="ml-1 p-2 rounded-full aspect-square">
+                            <Link href={`/iiif/${recording.manifest}`} aria-label={mediaArchiveLabel} className="ml-1 p-2 rounded-full aspect-square">
                                 <PiArchive className="text-md text-neutral-800" aria-hidden="true" />
                             </Link>
                         )}

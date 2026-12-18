@@ -1,348 +1,184 @@
 'use client'
-import DatasetImageCredit from '@/components/ui/dataset-image-credit'
-import DatasetToolbar from '@/components/ui/dataset-toolbar';
-import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, listedDatasets, typeNames } from '@/config/metadata-config';
-import { fieldConfig } from '@/config/search-config';
-import { GlobalContext } from '@/state/providers/global-provider';
-import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import VirtualKeyboard from '@/components/form/virtual-keyboard';
-import { PiCaretDownBold, PiCaretUpBold, PiMagnifyingGlass } from 'react-icons/pi';
-import DatasetStats from './dataset-stats';
-interface FieldWithDatasets {
-  label: string;
-  datasets: string[];
+
+import Image from 'next/image'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
+import VirtualKeyboard from '@/components/form/virtual-keyboard'
+import { datasetPresentation, datasetShortDescriptions, datasetTitles, listedDatasets, publishDates } from '@/config/metadata-config'
+import { filters, findDatasets, sortOptions, type DatasetCounts } from './dataset-search'
+
+type Group = typeof filters[number]
+
+function FilterOptions({ group, params, hits, toggle }: {
+  group: Group, params: URLSearchParams, hits: string[], toggle: (value: string) => void
+}) {
+  const [showAll, setShowAll] = useState(false)
+  const selected = params.getAll(group.key)
+  const options = group.options.map(option => ({
+    ...option,
+    checked: selected.includes(option.value),
+    count: hits.filter(code => option.datasets.has(code)).length,
+  })).filter(option => option.checked || option.count > 0)
+
+  return <fieldset className="mt-1 min-w-0 border-t border-neutral-200 pt-2 sm:mt-3 sm:pt-4">
+    <legend className="sr-only">{group.title}</legend>
+    <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {options.map(({ value, label, checked, count }, i) => (showAll || i < 16 || checked) &&
+        <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 py-1.5 sm:min-h-0">
+          <input type="checkbox" name={group.key} value={value} checked={checked} onChange={() => toggle(value)}
+            className="size-4 shrink-0" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+          <span className="ml-auto text-sm tabular-nums text-neutral-700">{count}</span>
+        </label>)}
+    </div>
+    {!options.length && <p className="pb-0">Ingen val med desse søkjevilkåra.</p>}
+    {options.length > 16 && <button type="button" onClick={() => setShowAll(!showAll)}
+      className="mt-2 flex items-center gap-2 py-2 font-semibold hover:underline" aria-expanded={showAll}>
+      <PiCaretDownBold aria-hidden className={showAll ? 'rotate-180' : ''} />
+      {showAll ? 'Vis færre felt' : `Vis alle felt (${options.length})`}
+    </button>}
+  </fieldset>
+}
+
+function DatasetItem({ code, count, highlighted }: { code: string, count?: number, highlighted: boolean }) {
+  const info = datasetPresentation[code]
+  const logo = info.img.endsWith('.svg')
+  const date = publishDates[code]
+
+  // The title link is stretched over the whole item, so the item must not contain other links.
+  return <li className={`relative grid grid-cols-[clamp(4rem,40vw-4rem,7rem)_minmax(0,1fr)] items-center gap-3 py-5
+    min-[480px]:grid-cols-[9rem_minmax(0,1fr)] min-[480px]:items-start min-[480px]:gap-x-4
+    sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[12rem_minmax(0,1fr)]
+    ${highlighted ? 'bg-accent-50' : ''}`}>
+    <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:aspect-3/2">
+      <Image src={info.img} alt="" fill sizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px"
+        style={{ objectPosition: info.imagePosition }} className={logo ? 'object-contain p-2' : 'object-cover'} />
+    </div>
+    <div className="contents min-w-0 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2">
+      <div className="min-w-0">
+        <h3 className="m-0 py-0 text-xl font-semibold leading-tight text-neutral-950 [overflow-wrap:anywhere] sm:text-2xl">
+          <Link href={`/info/datasets/${code}`}
+            className="no-underline decoration-primary-600 decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-800">
+            {datasetTitles[code]}<PiCaretRight aria-hidden className="ml-1 inline text-base text-primary-700" />
+          </Link>
+        </h3>
+        <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-neutral-800 sm:gap-x-5">
+          {count != null && <span><strong className="font-semibold">{count.toLocaleString('nb-NO')}</strong> oppslag</span>}
+          {date && <span>Lagt til <time dateTime={date}>{date.split('-').reverse().join('.')}</time></span>}
+        </div>
+      </div>
+      {datasetShortDescriptions[code] && <p className="col-span-full max-w-[80ch] text-pretty pb-0 text-neutral-900">{datasetShortDescriptions[code]}</p>}
+      <span className={info.imageLicense ? 'col-span-full text-xs text-neutral-700' : 'sr-only'}>
+        {info.imageAttribution}{info.imageLicense && ` (utsnitt) · ${info.imageLicense.name}`}
+      </span>
+    </div>
+  </li>
 }
 
 export default function DatasetBrowser() {
   const searchParams = useSearchParams()
-  const router = useRouter()
-
-  // Initialize state from URL parameters
-  const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
-    const types = searchParams.getAll('types');
-    const resources = searchParams.getAll('resources');
-    const fields = searchParams.getAll('fields');
-    return [...types, ...resources, ...fields];
-  });
-
-  const [searchTerm, setSearchTerm] = useState<string>(() => {
-    return searchParams.get('search') || '';
-  });
-
-  const [expandedOption, setExpandedOption] = useState<string | null>(() => {
-    return searchParams.get('expanded') || null;
-  });
-
-  const [stats, setStats] = useState<any>(null);
-  const [showAllFields, setShowAllFields] = useState(false);
-
-  const allFeatures = Object.keys(featureNames);
-  const allTypes = Object.keys(typeNames);
-  const totalValidDatasets = listedDatasets.length
-
-  const { isMobile } = useContext(GlobalContext)
-  const searchInputRef = useRef<HTMLInputElement>(null)
-
-  const allFields = Object.values(fieldConfig.all).reduce<FieldWithDatasets[]>((acc, field) => {
-    if (!field.label || !field.datasets) return acc;
-
-    const existingField = acc.find(f => f.label === field.label);
-    if (existingField) {
-      existingField.datasets = [...new Set([...existingField.datasets, ...field.datasets])];
-    } else {
-      acc.push({ label: field.label, datasets: field.datasets });
-    }
-    return acc;
-  }, [])
-    .filter(field => field.datasets.length < totalValidDatasets)
-    .sort((a, b) => b.datasets.length - a.datasets.length)
-    .map(f => f.label);
-
-  // Update URL when filters change
-  const updateURL = (newFilters: string[], newSearchTerm: string, newExpandedOption: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    // Clear existing filter params
-    params.delete('types');
-    params.delete('resources');
-    params.delete('fields');
-    params.delete('search');
-    params.delete('expanded');
-
-    // Categorize filters and add to params
-    newFilters.forEach(filter => {
-      if (Object.keys(typeNames).includes(filter)) {
-        params.append('types', filter);
-      } else if (Object.keys(featureNames).includes(filter)) {
-        params.append('resources', filter);
-      } else {
-        params.append('fields', filter);
-      }
-    });
-
-    // Add search term
-    if (newSearchTerm) {
-      params.set('search', newSearchTerm);
-    }
-
-    // Add expanded option
-    if (newExpandedOption) {
-      params.set('expanded', newExpandedOption);
-    }
-
-    // Use Next.js router to update URL
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
-
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newSearchTerm = event.target.value;
-    setSearchTerm(newSearchTerm);
-    updateURL(selectedFilters, newSearchTerm, expandedOption);
-  };
-
-  const filteredDatasets = useMemo(() => {
-    const matches = listedDatasets.filter(dataset => selectedFilters.every(filter => {
-      if (Object.hasOwn(featureNames, filter)) return datasetFeatures[dataset]?.includes(filter)
-      if (Object.hasOwn(typeNames, filter)) return datasetTypes[dataset]?.includes(filter)
-      const field = Object.values(fieldConfig.all).find(f => f.label === filter)
-      return field?.datasets?.includes(dataset)
-    }))
-
-    if (!searchTerm) return matches
-
-    const term = searchTerm.toLowerCase()
-    const titles: string[] = []
-    const descriptions: string[] = []
-    for (const dataset of matches) {
-      if (datasetTitles[dataset].toLowerCase().includes(term)) titles.push(dataset)
-      else if (datasetDescriptions[dataset]?.toLowerCase().includes(term)) descriptions.push(dataset)
-    }
-    return [...titles, ...descriptions]
-  }, [searchTerm, selectedFilters])
+  const [params, setParams] = useState(() => new URLSearchParams(searchParams))
+  const [counts, setCounts] = useState<DatasetCounts>({})
+  const input = useRef<HTMLInputElement>(null)
+  const results = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    fetch('/api/stats').then(response => response.json()).then(data => {
-      setStats(data)
-    }).catch(() =>
-      setStats(null))
+    const restore = () => setParams(new URLSearchParams(window.location.search))
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+
+  useEffect(() => {
+    fetch('/api/stats').then(response => response.json())
+      .then(data => setCounts(data.datasets ?? {})).catch(() => setCounts({}))
+  }, [])
+
+  const hits = findDatasets(params, counts)
+  const expanded = params.get('expanded')
+  const sort = params.get('sort')
+  const query = params.get('search') ?? ''
+  const canReset = query || sort || filters.some(group => params.has(group.key))
+
+  function update(next: URLSearchParams) {
+    setParams(next)
+    // Keep live searches shareable without adding one history entry per keystroke.
+    window.history.replaceState(null, '', window.location.pathname + (next.size ? '?' + next : ''))
   }
-    , [])
 
+  function change(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    update(next)
+  }
 
+  function toggle(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (next.has(key, value)) next.delete(key, value)
+    else next.append(key, value)
+    update(next)
+  }
 
-  const handleFilterChange = (filter: string) => {
-    const newFilters = selectedFilters.includes(filter)
-      ? selectedFilters.filter(f => f !== filter)
-      : [...selectedFilters, filter];
-
-    setSelectedFilters(newFilters);
-    updateURL(newFilters, searchTerm, expandedOption);
-  };
-
-  const handleExpandedOptionChange = (option: string | null) => {
-    setExpandedOption(option);
-    updateURL(selectedFilters, searchTerm, option);
-  };
-
-
-
-
-
-  return (
-    <>
-      <div className='flex flex-col col-span-1'>
-        <div className='flex w-full bg-white border border-neutral-300 rounded-md focus-within:border-primary-700 xl:border-none xl:outline xl:outline-1 xl:outline-neutral-300 xl:focus-within:border-neutral-200 xl:rounded-md items-center relative group focus-within:xl:outline-2 focus-within:xl:outline-neutral-600'>
-          <PiMagnifyingGlass className="text-xl shrink-0 text-neutral-700 group-focus-within:text-neutral-800 ml-3" aria-hidden="true" />
-          <label htmlFor="titleSearch" className="sr-only">Søk i datasett</label>
-          <input
-            ref={searchInputRef}
-            id='titleSearch'
-            className='bg-transparent px-3 py-2 focus:outline-none flex w-full shrink text-base'
-            type="text"
-            value={searchTerm}
-            onChange={handleSearchChange}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                (e.target as HTMLInputElement).blur();
-                e.preventDefault();
-              }
-            }}
-          />
-          <VirtualKeyboard inputRef={searchInputRef} />
+  return <>
+    <form role="search" aria-label="Søk i datasett" method="get"
+      onSubmit={event => {
+        event.preventDefault()
+        results.current?.focus()
+      }}>
+      <div className="flex gap-2 sm:gap-3">
+        <div className="relative flex min-h-11 min-w-0 flex-1 items-center rounded-md border border-neutral-500 bg-white pr-1 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent-700">
+          <input ref={input} id="titleSearch" type="search" name="search" value={query}
+            aria-label="Søk i datasett" placeholder="Søk i datasett"
+            onChange={event => change('search', event.target.value)}
+            className="min-w-0 flex-1 self-stretch bg-transparent px-3 text-base placeholder:text-neutral-700 focus:outline-none" />
+          <VirtualKeyboard inputRef={input} />
         </div>
-
-        <div className="flex gap-4 mt-2">
-          <button className="flex items-center gap-1" onClick={() => handleExpandedOptionChange(expandedOption == 'type' ? null : 'type')} aria-controls="dataset-type" aria-expanded={expandedOption == 'type'}>
-            {expandedOption == 'type' ? <PiCaretUpBold aria-hidden="true" /> : <PiCaretDownBold aria-hidden="true" />}
-            Datasettype</button>
-          <button className="flex items-center gap-1" onClick={() => handleExpandedOptionChange(expandedOption == 'resources' ? null : 'resources')} aria-controls="dataset-resources" aria-expanded={expandedOption == 'resources'}>
-            {expandedOption == 'resources' ? <PiCaretUpBold aria-hidden="true" /> : <PiCaretDownBold aria-hidden="true" />}
-            Ressurser</button>
-          <button className="flex items-center gap-1" onClick={() => handleExpandedOptionChange(expandedOption == 'fields' ? null : 'fields')} aria-controls="dataset-fields" aria-expanded={expandedOption == 'fields'}>
-            {expandedOption == 'fields' ? <PiCaretUpBold aria-hidden="true" /> : <PiCaretDownBold aria-hidden="true" />}
-            Felt</button>
-          <div className="ml-auto xl:sr-only" role="status" aria-live="polite">{filteredDatasets.length} / {totalValidDatasets}</div>
-        </div>
-
-
-
-        {expandedOption == 'type' && <ul id="dataset-type" className="flex flex-wrap xl:flex-col gap-x-4 mt-2 gap-y-2 justify-equal !list-none">
-          {allTypes.map(type => {
-            {
-              const resultCount = filteredDatasets.filter(dataset => (datasetTypes as { [key: string]: string[] })[dataset]?.includes(type)).length;
-              if (resultCount > 0) {
-                return (
-                  <li key={type} className='space-x-1'>
-                    <input
-                      type="checkbox"
-                      id={type}
-                      checked={selectedFilters.includes(type)}
-                      onChange={() => handleFilterChange(type)}
-                    />
-                    <label htmlFor={type}>{(typeNames as { [key: string]: string })[type]} <span className='rounded-sm p-0 px-1 bg-neutral-800 text-white text-xs'>{resultCount}</span></label>
-                  </li>
-                );
-              }
-            }
-          }
-          )}
-        </ul>}
-
-
-        {expandedOption == 'resources' && <ul id="dataset-resources" className="flex flex-wrap xl:flex-col  gap-x-4 mt-2 gap-y-2 justify-equal !list-none">
-          {allFeatures.map(feature => {
-            {
-              const resultCount = filteredDatasets.filter(dataset => (datasetFeatures as { [key: string]: string[] })[dataset]?.includes(feature)).length;
-              if (resultCount > 0) {
-                return (
-                  <li key={feature} className='space-x-1'>
-                    <input
-                      type="checkbox"
-                      id={feature}
-                      checked={selectedFilters.includes(feature)}
-                      onChange={() => handleFilterChange(feature)}
-                    />
-                    <label htmlFor={feature}>{(featureNames as { [key: string]: string })[feature]} <span className='rounded-sm p-0 px-1 bg-neutral-800 text-white text-xs'>{resultCount}</span></label>
-                  </li>
-                );
-              }
-            }
-          }
-          )}
-        </ul>}
-
-        {expandedOption == 'fields' && <div>
-          <ul id="dataset-fields" className="flex flex-wrap xl:flex-col gap-x-4 mt-2 gap-y-2 justify-equal !list-none">
-            {allFields
-              .slice(0, showAllFields ? undefined : 10)
-              .map(fieldLabel => {
-                // Get all datasets that have this field by finding the original field config entry
-                const fieldEntry = Object.values(fieldConfig.all).find(f => f.label === fieldLabel);
-                if (!fieldEntry?.datasets) return null;
-
-                const resultCount = filteredDatasets.filter(dataset =>
-                  fieldEntry.datasets?.includes(dataset)
-                ).length;
-
-                if (resultCount > 0) {
-                  return (
-                    <li key={fieldLabel} className='space-x-1'>
-                      <input
-                        type="checkbox"
-                        id={fieldLabel}
-                        checked={selectedFilters.includes(fieldLabel)}
-                        onChange={() => handleFilterChange(fieldLabel)}
-                      />
-                      <label htmlFor={fieldLabel}>{fieldLabel} <span className='rounded-sm p-0 px-1 bg-neutral-800 text-white text-xs'>{resultCount}</span></label>
-                    </li>
-                  );
-                }
-              })}
-          </ul>
-          {allFields.length > 15 && (
-            <button
-              onClick={() => setShowAllFields(!showAllFields)}
-              className="flex items-center gap-1 mt-4 text-neutral-800"
-            >
-              {showAllFields ? (
-                <>
-                  <PiCaretUpBold aria-hidden="true" />
-                  Vis færre
-                </>
-              ) : (
-                <>
-                  <PiCaretDownBold aria-hidden="true" />
-                  {`Vis alle felt (${allFields.length})`}
-                </>
-              )}
-            </button>
-          )}
-        </div>}
+        <button type="submit" className="btn btn-primary min-h-11 gap-2 !px-4 !text-base sm:!px-6">
+          <PiMagnifyingGlass aria-hidden className="hidden text-xl min-[380px]:block" />Søk
+        </button>
       </div>
-
-      <div className='xl:col-span-3'>
-        <h2 className='!text-neutral-800 font-semibold !text-base !mt-0 !p-0 xl:!h-8 !mb-2 items-center flex !font-sans sr-only xl:not-sr-only'>Treff: {filteredDatasets.length} / {totalValidDatasets}</h2>
-
-        <ul className="flex flex-col w-full divide-y divide-neutral-200 !p-0 !list-none">
-          {filteredDatasets.map((itemDataset) => (
-            <li key={itemDataset} className={`w-full !py-4 ${searchParams.get('dataset') == itemDataset ? 'bg-accent-50 border-accent-200' : ''}`}>
-              <div className="grid grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[10rem_minmax(0,1fr)] gap-x-4 items-start xl:items-stretch">
-                <div className={`w-20 xl:w-40 h-20 xl:h-auto xl:self-stretch ${datasetPresentation[itemDataset].img.endsWith('.svg') ? 'bg-neutral-100 p-2 rounded' : ''}`}>
-                  <Image
-                    src={datasetPresentation[itemDataset].img}
-                    alt=""
-                    width="256"
-                    height="256"
-                    style={{ objectPosition: datasetPresentation[itemDataset].imagePosition }}
-                    className={`w-full h-full rounded ${datasetPresentation[itemDataset].img.endsWith('.svg') ? 'object-contain' : 'object-cover'} ${datasetPresentation[itemDataset].imageLicense ? '' : 'sepia-[25%] grayscale-[50%]'}`}
-                  />
-                  {!datasetPresentation[itemDataset].imageLicense && (
-                    <small className="sr-only">{datasetPresentation[itemDataset].imageAttribution}</small>
-                  )}
-                </div>
-
-                {/* Content column */}
-                <div className="min-w-0 col-start-2">
-                  {/* Header: title + stats inline on mobile, stacked on xl */}
-                  <div className="flex flex-col items-start justify-center gap-1 mb-2 self-center">
-                    <h3 className="!text-xl font-serif !p-0 !font-normal text-neutral-900 !m-0 break-words">{datasetTitles[itemDataset]}</h3>
-                    <div className="max-w-full">
-                      <DatasetStats statsItem={stats?.datasets?.[itemDataset]} itemDataset={itemDataset} />
-                    </div>
-                  </div>
-
-                  {/* Desktop: description + toolbar in right column */}
-                  {!isMobile && (
-                    <div className="flex flex-col gap-3 xl:gap-4">
-                      <p className="text-sm text-neutral-700">
-                        {datasetDescriptions[itemDataset]}
-                      </p>
-                      <DatasetToolbar itemDataset={itemDataset} />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Mobile: description + toolbar below grid, full width */}
-              {isMobile && (
-                <div className="flex flex-col gap-3 mt-3">
-                  <p className="text-sm text-neutral-700">
-                    {datasetShortDescriptions[itemDataset]}
-                  </p>
-                  <DatasetToolbar itemDataset={itemDataset} />
-                </div>
-              )}
-              {datasetPresentation[itemDataset].imageLicense && (
-                <div className="mt-3 text-xs xl:ml-44">
-                  <DatasetImageCredit dataset={itemDataset} thumbnail />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm min-[400px]:gap-x-5 min-[400px]:text-base sm:mt-2 sm:gap-x-8">
+        {filters.map(group => {
+          const open = expanded === group.id
+          const count = params.getAll(group.key).length
+          return <button key={group.key} type="button" aria-expanded={open} aria-controls={'dataset-' + group.id}
+            className="flex min-h-11 items-center gap-1 font-semibold hover:underline aria-expanded:text-primary-800 sm:gap-2"
+            onClick={() => change('expanded', open ? '' : group.id)}>
+            <PiCaretDownBold aria-hidden className={open ? 'rotate-180' : ''} />
+            {group.title}{count > 0 && ' (' + count + ')'}
+          </button>
+        })}
+        {canReset && <button type="button" className="ml-auto min-h-11 underline decoration-primary-600 decoration-2 underline-offset-4"
+          onClick={() => { update(new URLSearchParams()); input.current?.focus() }}>Nullstill</button>}
       </div>
-    </>
-  );
+      {filters.map(group => <div key={group.key} id={'dataset-' + group.id} hidden={expanded !== group.id}>
+        {expanded === group.id && <FilterOptions group={group} params={params} hits={hits} toggle={value => toggle(group.key, value)} />}
+      </div>)}
+    </form>
+
+    <section aria-labelledby="resultat" className="mt-3 sm:mt-6">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+        <h2 id="resultat" ref={results} tabIndex={-1} aria-live="polite" aria-atomic="true"
+          className="mt-0 scroll-mt-6 py-0 font-serif text-lg min-[400px]:text-xl sm:text-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800">
+          {hits.length === listedDatasets.length ? `${hits.length} datasett` :
+            hits.length ? `${hits.length} av ${listedDatasets.length} datasett` : 'Ingen treff'}
+        </h2>
+        {hits.length > 0 && <label className="flex max-w-full flex-wrap items-center gap-2 text-sm">
+          <span className="sr-only min-[480px]:not-sr-only">Sorter etter</span>
+          <select value={sort ?? (query.trim() ? '' : 'namn')} onChange={event => change('sort', event.target.value)}
+            className="min-h-11 max-w-full rounded-md border border-neutral-400 bg-white px-2 text-base focus:outline-2 focus:outline-accent-700 sm:min-h-10">
+            {query.trim() && <option value="">Beste treff</option>}
+            {Object.entries(sortOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>}
+      </div>
+      {hits.length === 0 ? <p>Prøv eit anna søkjeord eller fjern eit filter.</p> :
+        <ul role="list" className="list-none divide-y divide-neutral-200 border-t border-neutral-300 p-0">
+          {hits.map(code => <DatasetItem key={code} code={code} count={counts[code]?.doc_count}
+            highlighted={params.get('dataset') === code} />)}
+        </ul>}
+    </section>
+  </>
 }

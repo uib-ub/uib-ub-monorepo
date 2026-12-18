@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PiCaretRight } from 'react-icons/pi'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
+import HomeNav, { type CollectionCounts } from './home-nav'
 
 const newest = Object.keys(publishDates)
   .filter(code => datasetPresentation[code])
@@ -11,7 +12,8 @@ const newest = Object.keys(publishDates)
 function SchoolchildrenNews() {
   const { img, alt, imageAttribution } = datasetPresentation.skul
   return (
-    <article aria-labelledby="skul-news" className="grid items-center gap-5 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
+    <article id="home-content" tabIndex={-1} aria-labelledby="skul-news"
+      className="grid scroll-mt-6 items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
       <figure>
         <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
           className="w-full rounded-sm" />
@@ -25,9 +27,14 @@ function SchoolchildrenNews() {
           Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
         </p>
         <div className="flex flex-wrap items-start gap-x-7 gap-y-4 pt-2 font-semibold max-md:flex-col md:items-center">
-          <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
-            Les meir hos Kulturdirektoratet
-          </a>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
+              Kulturdirektoratet
+            </a>
+            <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className="inline-flex items-center gap-1 underline-offset-[5px]">
+              På Høyden
+            </a>
+          </div>
           <Link className="btn btn-outline min-h-11 gap-2.5 text-base font-semibold" href="/info/datasets/skul">
             Om {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="text-primary-700" />
           </Link>
@@ -72,12 +79,13 @@ function DatasetSection({ id, title, codes }: { id: string, title: string, codes
   )
 }
 
-export default function HomeDatasets() {
+export default function HomeDatasets(counts: CollectionCounts) {
   return (
-    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-14 lg:pb-16">
+    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-12 lg:pb-16">
       <SchoolchildrenNews />
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
+      <HomeNav {...counts} />
     </div>
   )
 }

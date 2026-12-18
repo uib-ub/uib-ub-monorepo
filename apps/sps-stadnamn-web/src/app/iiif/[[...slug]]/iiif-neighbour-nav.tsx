@@ -1,4 +1,5 @@
 "use client"
+import { mediaArchiveLabel } from "@/config/navigation";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -135,7 +136,7 @@ export default function IIIFNeighbourNav({ manifest, isMobile, manifestDataset }
                                 <div className="overflow-x-auto">
                                     <Breadcrumbs
                                         homeUrl="/iiif"
-                                        homeLabel="Arkiv"
+                                        homeLabel={mediaArchiveLabel}
                                         parentUrl={manifest.collections.slice().reverse().map((item: any) => item.uuid)}
                                         parentName={manifest.collections.slice().reverse().map((item: any) => resolveLanguage(item.label))}
                                         currentName={resolveLanguage(manifest.label)}

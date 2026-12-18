@@ -66,7 +66,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                 </div>
                 <DatasetStats statsItem={stats?.datasets?.[dataset]} itemDataset={dataset} />
 
-                <DatasetToolbar itemDataset={dataset} detail />
+                <DatasetToolbar itemDataset={dataset} />
                 <p className="max-w-prose whitespace-pre-line leading-relaxed">{datasetDescriptions[dataset]}</p>
 
                 {subpages[dataset]?.length &&

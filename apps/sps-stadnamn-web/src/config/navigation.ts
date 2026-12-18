@@ -1,5 +1,7 @@
 import { PiChatCircleText, PiInfo, PiQuestion } from 'react-icons/pi'
 
+export const mediaArchiveLabel = 'Bilet- og lydarkiv'
+
 export const helpLinks = [
   { href: '/help', label: 'Søketips', icon: PiQuestion },
   { href: '/info', label: 'Informasjon', icon: PiInfo },

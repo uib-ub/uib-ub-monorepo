@@ -5,6 +5,11 @@ import createMDX from '@next/mdx'
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   transpilePackages: ['next-mdx-remote'],
+  // In dev, replacing a suspended route prediction can trigger React's
+  // conditional use() warning in InnerLayoutRouter. Keep production defaults.
+  experimental: process.env.NODE_ENV === 'development'
+    ? { optimisticRouting: false }
+    : {},
   env: {
     NEXT_PUBLIC_SN_ENV: process.env.SN_ENV,
     CARTO_TOKEN: process.env.CARTO_TOKEN,

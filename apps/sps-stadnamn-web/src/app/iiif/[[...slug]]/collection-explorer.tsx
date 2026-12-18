@@ -1,4 +1,5 @@
 'use client'
+import { mediaArchiveLabel } from "@/config/navigation";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import Spinner from "@/components/svg/Spinner";
 import { GlobalContext } from "@/state/providers/global-provider";
@@ -183,7 +184,7 @@ export default function CollectionExplorer({ manifest, isCollection, manifestDat
                     <div className=" flex items-center px-2 pt-2 justify-between w-full">
                         <Breadcrumbs
                             homeUrl="/iiif"
-                            homeLabel="Arkiv"
+                            homeLabel={mediaArchiveLabel}
                             parentUrl={manifest.collections?.slice().reverse().map((item: any) => item.uuid)}
                             parentName={manifest.collections?.slice().reverse().map((item: any) => resolveLanguage(item.label))}
                             currentName={resolveLanguage(manifest.label)}
@@ -203,7 +204,7 @@ export default function CollectionExplorer({ manifest, isCollection, manifestDat
                             <input
                                 id="search-input-iiif"
                                 type="text"
-                                aria-label="Søk i arkivsamling"
+                                aria-label={manifestUuid ? 'Søk i samlinga' : 'Søk i bilet- og lydarkivet'}
                                 name="q"
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}

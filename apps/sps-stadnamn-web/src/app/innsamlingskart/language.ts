@@ -1,3 +1,4 @@
+import { mediaArchiveLabel } from '@/config/navigation'
 import { cookies } from 'next/headers'
 import { display, languages } from '../etymologi/language'
 import { param, type Params } from './catalogue'
@@ -5,16 +6,16 @@ import { param, type Params } from './catalogue'
 const nn = {
   title: 'Innsamlingskart', arkiv: 'Arkivnamn', kartnamn: 'Kartnamn', karttype: 'Karttype',
   fylke: 'Fylke', herad: 'Herad', kommentar: 'Kommentar', id: 'Kart-ID',
-  reset: 'Nullstill', full: 'Full storleik', archive: 'Arkiv', empty: 'Ingen treff.',
+  reset: 'Nullstill', full: 'Full storleik', archive: mediaArchiveLabel, empty: 'Ingen treff.',
   pattern: 'Bruk % for fleire teikn og _ for eitt teikn.',
 }
 const labels = {
   NNO: nn,
-  NOR: { ...nn, arkiv: 'Arkivnavn', kartnamn: 'Kartnavn', full: 'Full størrelse', pattern: 'Bruk % for flere tegn og _ for ett tegn.' },
+  NOR: { ...nn, archive: 'Bilde- og lydarkiv', arkiv: 'Arkivnavn', kartnamn: 'Kartnavn', full: 'Full størrelse', pattern: 'Bruk % for flere tegn og _ for ett tegn.' },
   ENG: {
     title: 'Fieldwork maps', arkiv: 'Archive name', kartnamn: 'Map name', karttype: 'Map type',
     fylke: 'County', herad: 'Municipality', kommentar: 'Comment', id: 'Map ID',
-    reset: 'Reset', full: 'Full size', archive: 'Archive', empty: 'No matches.',
+    reset: 'Reset', full: 'Full size', archive: 'Image and audio archive', empty: 'No matches.',
     pattern: 'Use % for multiple characters and _ for one character.',
   },
 }

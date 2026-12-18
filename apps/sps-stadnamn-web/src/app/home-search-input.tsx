@@ -11,7 +11,7 @@ export default function HomeSearchInput() {
 
     return (
         <Form suppressHydrationWarning={true} id="search-form" action="/search" role="search"
-            className="mt-6 grid max-w-[52.625rem] gap-2.5 md:mt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-3.5">
+            className="mt-5 grid max-w-[52.625rem] gap-2.5 md:mt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-3.5">
             <label htmlFor="search_input" className="sr-only">Stadnamnsøk</label>
             <div className="relative flex min-h-15 min-w-0 items-center gap-1 rounded-xl border border-neutral-500 bg-white p-1.5 focus-within:border-transparent focus-within:ring-2 focus-within:ring-primary-600 md:min-h-17 md:gap-2.5">
                 <input

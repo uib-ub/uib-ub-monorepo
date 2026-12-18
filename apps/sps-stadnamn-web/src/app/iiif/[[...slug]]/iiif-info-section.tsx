@@ -1,4 +1,5 @@
 
+import { mediaArchiveLabel } from "@/config/navigation";
 import { PiArchiveFill, PiArticle, PiBank, PiFile, PiSpeakerHigh } from "react-icons/pi";
 import { resolveLanguage } from "../iiif-utils";
 import IIIFExpandSummary from "./iiif-expand-summary";
@@ -10,7 +11,7 @@ export default function IIIFInfoSection({ manifest, manifestDataset, stats }: { 
 
     return <div className={`flex-1 flex flex-col gap-2 p-4 pb-24 w-full`}>
 
-        <h1>{manifest ? resolveLanguage(manifest.label) : 'Arkiv'}</h1>
+        <h1>{manifest ? resolveLanguage(manifest.label) : mediaArchiveLabel}</h1>
 
         <div id="iiif-info-collapsible" className="flex flex-col gap-6">
             {manifest?.summary &&

@@ -11,13 +11,16 @@ export const metadata: Metadata = {
 
 export default function Datasets() {
   return (
-    <>
-      <Breadcrumbs parentUrl="/info" parentName="Informasjon" currentName="Datasett" />
-      <h1 className="mt-4">Datasett</h1>
-      <div className='flex flex-col gap-y-4 xl:grid xl:grid-cols-1 xl:grid-cols-4 xl:gap-x-8'>
+    <div className="-mx-4 -mt-12 text-neutral-950 lg:-mx-16">
+      <div className="carta-marina border-b border-neutral-300">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-8 sm:py-9">
+          <Breadcrumbs parentUrl="/info" parentName="Informasjon" currentName="Datasett" />
+          <h1 className="mt-1.5 py-0 sm:mt-3 font-serif text-[clamp(1.8rem,6vw,3.3rem)] leading-tight">Datasett</h1>
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-8 sm:pt-8">
         <DatasetBrowser />
       </div>
-
-    </>
-  );
+    </div>
+  )
 }

@@ -1,3 +1,4 @@
+import { mediaArchiveLabel } from "@/config/navigation";
 import { fetchDoc, fetchIIFDocByIndex } from "@/app/api/_utils/actions";
 import { fetchIIIFStats } from "@/app/api/_utils/stats";
 import { headers } from "next/headers";
@@ -96,7 +97,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
 
     if (!title) {
-        title = "Arkiv"
+        title = mediaArchiveLabel
     }
     const metadata: any = {
         title,
