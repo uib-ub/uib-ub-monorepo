@@ -11,7 +11,8 @@ test('the news item uses the school collection photo and links to the article an
   const src = news.match(/<img [^>]*src="([^"]+)"/)?.[1]
   assert.ok(src)
   assert.ok(decodeURIComponent(src).includes(datasetPresentation.skul.img))
-  assert.match(news, /href="https:\/\/www\.pahoyden\.no\/[^"]+\/143251"/)
+  assert.ok(news.includes('href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene"'))
+  assert.ok(news.includes('Les meir hos Kulturdirektoratet'))
   assert.ok(news.includes('href="/info/datasets/skul"'))
 })
 
