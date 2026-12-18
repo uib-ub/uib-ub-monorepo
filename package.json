@@ -41,5 +41,19 @@
     "css-what": "^8.1.0",
     "node-html-markdown": "^0.1.6"
   },
-  "packageManager": "npm@11.5.2"
+  "packageManager": "npm@11.5.2",
+  "allowScripts": {
+    "esbuild": true,
+    "@swc/core": true,
+    "@parcel/watcher": true,
+    "fsevents": true,
+    "vue-demi": true,
+    "tree-sitter": true,
+    "tree-sitter-json": true,
+    "@tree-sitter-grammars/tree-sitter-yaml": true,
+    "@scarf/scarf": false,
+    "core-js": false,
+    "core-js-pure": false,
+    "es5-ext": false
+  }
 }
