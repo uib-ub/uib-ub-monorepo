@@ -22,7 +22,7 @@ export default async function Page({ params, searchParams }: Props) {
   const t = await labelsFor(query)
   const rows = await catalogue()
   const header = <Header name={t.title} route={href({}, { lang: t.lang })}/>
-  if (!rows) return <>{header}<main id="main" lang={t.tag} className="grow bg-white p-6"><p role="alert">{t.unavailable}</p></main></>
+  if (!rows) return <>{header}<main id="main" lang={t.tag} tabIndex={-1} className="grow bg-white p-6"><p role="alert">{t.unavailable}</p></main></>
   const result = navigation(rows, query, id)
   if (!result) notFound()
   const { row, back, prev, next } = result

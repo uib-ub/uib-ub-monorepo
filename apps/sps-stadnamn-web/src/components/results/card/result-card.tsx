@@ -135,7 +135,7 @@ function GroupBottomToolbar({
 }) {
     const searchParams = useSearchParams();
     const sourceViewOn = useSourceViewOn();
-    const { mapFunctionRef, isMobile, currentUrl, parentSearchUrl } = useContext(GlobalContext);
+    const { mapFunctionRef, isMobile, parentSearchUrl } = useContext(GlobalContext);
     const snappedPosition = useSessionStore((s) => s.snappedPosition);
     const setSnappedPosition = useSessionStore((s) => s.setSnappedPosition);
     const highlightPoint = useHighlightPoint();
@@ -259,21 +259,6 @@ function GroupBottomToolbar({
                         link={true}
                         href={uuid ? `/uuid/${uuid}` : ""}
                         onClick={() => {
-                            // Ensure "back to search" URLs remember which row we came from,
-                            // without leaking `scroll` into the uuid route URL.
-                            const liveSearchParams =
-                                typeof window !== "undefined"
-                                    ? new URLSearchParams(window.location.search || "")
-                                    : new URLSearchParams(searchParams);
-                            const nextCurrent = new URLSearchParams(liveSearchParams);
-                            if (scrollValue != null) {
-                                nextCurrent.set("scroll", String(scrollValue));
-                            } else {
-                                nextCurrent.delete("scroll");
-                            }
-                            const nextCurrentUrl = nextCurrent.toString() ? `/search?${nextCurrent.toString()}` : "/search";
-                            currentUrl.current = nextCurrentUrl;
-
                             // In source-view without a selected group, "Overordna søk" should keep
                             // its own query context but still follow the selected row scroll.
                             if (sourceViewOn && !group) {
@@ -290,7 +275,7 @@ function GroupBottomToolbar({
                             replaceScrollParamInHistory({
                                 scrollIndex: scrollValue,
                                 basePathname: "/search",
-                                searchParams: nextCurrent,
+                                searchParams: new URLSearchParams(window.location.search),
                             });
                         }}
                         className="btn btn-outline btn-compact rounded-full items-center gap-2 !pr-2 flex h-10 pl-4 shrink-0 border-neutral-200 bg-white shadow-none"

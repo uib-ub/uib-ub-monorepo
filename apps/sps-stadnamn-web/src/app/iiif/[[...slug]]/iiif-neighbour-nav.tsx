@@ -13,11 +13,11 @@ import {
 import { RoundIconButton } from "@/components/ui/clickable/round-icon-button";
 import IconLink from "@/components/ui/icon-link";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
-import { GlobalContext } from "@/state/providers/global-provider";
+import { useReturnHref } from "@/state/zustand/return-navigation";
 import { useIIIFSessionStore } from '@/state/zustand/iiif-session-store';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from "next/navigation";
-import { useContext, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { PiArchiveBold, PiArrowElbowLeftUpBold, PiCaretLeftBold, PiCaretLineLeftBold, PiCaretLineRightBold, PiCaretRightBold, PiDotsThreeBold, PiDownloadSimpleBold, PiX, PiXBold } from "react-icons/pi";
 import { resolveLanguage } from '../iiif-utils';
 
@@ -34,9 +34,9 @@ export default function IIIFNeighbourNav({ manifest, isMobile, manifestDataset }
     const setNavOpen = useIIIFSessionStore((s) => s.setNavOpen)
     const searchContext = useIIIFSessionStore((s) => s.searchContext)
     const setReturnFocusUuid = useIIIFSessionStore((s) => s.setReturnFocusUuid)
-    const { currentUrl } = useContext(GlobalContext)
-    const pathname = usePathname()
+    const hasBannerBackToSearchLink = useReturnHref() !== '/'
     const router = useRouter()
+    const [breadcrumbsOpen, setBreadcrumbsOpen] = useState(false)
 
     if (!manifest) return null
 
@@ -56,14 +56,12 @@ export default function IIIFNeighbourNav({ manifest, isMobile, manifestDataset }
         manifest?.type === "Manifest" &&
         Array.isArray(manifest?.collections) &&
         manifest.collections.length > 0
-    const [breadcrumbsOpen, setBreadcrumbsOpen] = useState(false)
 
     const backToSearchHref = !hasSearch
         ? undefined
         : (searchCollectionUuid
             ? `/iiif/${searchCollectionUuid}?q=${encodeURIComponent(searchContext!.query)}`
             : `/iiif?q=${encodeURIComponent(searchContext!.query)}`)
-    const hasBannerBackToSearchLink = pathname !== "/" && pathname !== "/search" && !!currentUrl?.current
 
     const handleDownload = async (format: string) => {
         try {

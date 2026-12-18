@@ -41,13 +41,13 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
     const info = datasetPresentation[dataset]
     const stats = await fetchStats()
 
-    return <div className="flex flex-col md:flex-row gap-4 page-info">
+    return <div className="flex flex-col md:flex-row gap-8 lg:gap-12 page-info">
         <div className="min-w-0 md:flex-1">
             <Breadcrumbs parentUrl={"/info/datasets"} parentName={["Informasjon", "Datasett"]} currentName={datasetTitles[dataset]} />
-            <h1 className="mt-4">{datasetTitles[dataset]}</h1>
-            <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap gap-2">
-                    <ul className='flex flex-wrap gap-2 !px-0 !py-0 !my-0 text-neutral-900'>
+            <h1 className="mt-6 mb-3 [overflow-wrap:anywhere]">{datasetTitles[dataset]}</h1>
+            <div className="flex flex-col gap-5">
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    <ul className='flex flex-wrap gap-x-4 gap-y-2 !px-0 !py-0 !my-0 text-neutral-900'>
                         {datasetTypes[dataset]?.map((type) => (
                             <li key={type} className="flex items-center gap-1 !py-0 !my-0">
                                 {icons[type]}
@@ -55,7 +55,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                             </li>
                         ))}
                     </ul>
-                    <ul className='flex flex-wrap gap-2 !px-0 !py-0 !my-0 text-neutral-900'>
+                    <ul className='flex flex-wrap gap-x-4 gap-y-2 !px-0 !py-0 !my-0 text-neutral-900'>
                         {datasetFeatures[dataset]?.map((feature) => (
                             <li key={feature} className="flex items-center gap-1 !py-0 !my-0">
                                 {icons[feature]}
@@ -67,7 +67,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                 <DatasetStats statsItem={stats?.datasets?.[dataset]} itemDataset={dataset} />
 
                 <DatasetToolbar itemDataset={dataset} detail />
-                <p>{datasetDescriptions[dataset]}</p>
+                <p className="max-w-prose whitespace-pre-line leading-relaxed">{datasetDescriptions[dataset]}</p>
 
                 {subpages[dataset]?.length &&
                     <SubpageNav items={subpages[dataset].map((subpage, index) => { return { label: subpage, href: `${dataset}/${index + 1}` } })}>

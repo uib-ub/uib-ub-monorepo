@@ -3,28 +3,37 @@ import Link from 'next/link'
 import Footer from '@/components/layout/footer'
 import HomeDatasets from './home-datasets'
 import HomeNav from './home-nav'
+import { helpLinks } from '@/config/navigation'
 import { listedDatasets } from '@/config/metadata-config'
 import { mapCount } from './innsamlingskart/catalogue'
 import { fetchStats } from './api/_utils/stats'
-import Header from './header'
 import HomeSearchInput from './home-search-input'
+import styles from './home.module.css'
 
 export default async function Home() {
   const [{ iiifStats, totalHits, groupCount }, maps] = await Promise.all([fetchStats(), mapCount()])
 
   return (
     <>
-      <Header />
       <main id="main" tabIndex={-1} className="grow bg-white text-neutral-950">
-        <div className="carta-marina border-b border-neutral-300">
-          <div className="mx-auto max-w-7xl px-4 pb-6 pt-9 sm:px-8 sm:pb-8 sm:pt-12 lg:pb-10 lg:pt-14">
-            <h1 className="font-serif text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.1] tracking-tight">Stadnamnsøk</h1>
-            <div className="mt-5 max-w-[53rem] sm:w-[82%] lg:mt-7 lg:w-[72%]">
-              <HomeSearchInput />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-900 md:mt-4 md:gap-x-7 md:text-base lg:text-lg">
-              {groupCount != null && <span><strong>{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
-              {totalHits != null && <span><strong>{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
+        <div className={`carta-marina border-b border-neutral-300 ${styles.hero}`}>
+          <div className="mx-auto w-[89%] max-w-[74rem] pb-5 pt-14 md:w-[88%] md:pb-11 md:pt-15">
+            <h1 className="font-serif text-[clamp(2.3125rem,12.4vw,3.75rem)] leading-[1.09] tracking-[-0.052em] md:text-[clamp(3.5rem,6vw,5.3125rem)]">stadnamn.no</h1>
+            <HomeSearchInput />
+            <div className="mt-3 flex max-w-[52.625rem] flex-col flex-wrap items-center gap-x-4 gap-y-1 md:mt-4 md:flex-row md:justify-between">
+              <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[clamp(0.8125rem,3.65vw,1rem)] text-neutral-900 md:justify-start md:gap-x-3 md:text-[1.03125rem] lg:gap-x-4 [&_strong]:font-semibold">
+                {groupCount != null && <span><strong>{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
+                {groupCount != null && totalHits != null && <span aria-hidden="true" className="size-[3px] rounded-full bg-neutral-400" />}
+                {totalHits != null && <span><strong>{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
+              </p>
+              <nav aria-label="Hjelp og informasjon" className="flex flex-wrap justify-center gap-x-5 text-sm md:gap-x-4 md:text-base lg:gap-x-6">
+                {helpLinks.map(({ href, label }) => (
+                  <Link key={href} href={href}
+                    className="py-2 text-neutral-900 decoration-1 decoration-neutral-500 underline-offset-[5px] hover:text-neutral-950 hover:decoration-neutral-900">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
             </div>
             <HomeNav
               datasetCount={listedDatasets.length}

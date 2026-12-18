@@ -18,7 +18,7 @@ export default function DatasetToolbar({ itemDataset, detail = false }: { itemDa
     const { archiveUuid, subindices } = datasetPresentation[itemDataset]
     const button = `btn btn-outline gap-1.5${detail ? '' : ' btn-compact'}`
 
-    return <nav className="flex flex-wrap gap-2" aria-label={datasetTitles[itemDataset]}>
+    return <nav className={detail ? "flex flex-wrap gap-3" : "flex flex-wrap gap-2"} aria-label={datasetTitles[itemDataset]}>
         <Link href={searchHref(itemDataset)} className={button}>
             <PiMagnifyingGlass aria-hidden="true" />{detail ? 'Stadnamnsøk' : 'Søk'}
         </Link>

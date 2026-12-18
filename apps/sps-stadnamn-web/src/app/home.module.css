@@ -1,0 +1,18 @@
+/* Keep Carta Marina clear of the homepage title and search text. */
+.hero::before {
+  left: 17%;
+  background-size: 40.625rem auto;
+  background-position: 26% calc(50% - 9rem);
+  mask-image: linear-gradient(to right, transparent, black 90%),
+              linear-gradient(to bottom, rgb(0 0 0 / 60%), black 10%, transparent 56%);
+}
+
+@media (min-width: 48rem) {
+  .hero::before {
+    left: 44%;
+    background-size: max(127%, 48.75rem) auto;
+    background-position: 18% calc(50% - 7.5rem);
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 27%) 27%, black 72%),
+                linear-gradient(to bottom, rgb(0 0 0 / 40%), black 22%, black 50%, transparent 98%);
+  }
+}

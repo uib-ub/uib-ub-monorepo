@@ -11,24 +11,24 @@ const newest = Object.keys(publishDates)
 function SchoolchildrenNews() {
   const { img, alt, imageAttribution } = datasetPresentation.skul
   return (
-    <article aria-labelledby="skul-news" className="grid items-center gap-5 md:grid-cols-[32%_minmax(0,1fr)] md:gap-9 lg:gap-14">
+    <article aria-labelledby="skul-news" className="grid items-center gap-5 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
       <figure>
-        <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1280px) 390px, (min-width: 768px) 32vw, 100vw"
+        <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
           className="w-full rounded-sm" />
-        <figcaption className="mt-2 text-xs text-neutral-700">{imageAttribution}</figcaption>
+        <figcaption className="mt-2.5 text-xs text-neutral-700">{imageAttribution}</figcaption>
       </figure>
-      <div className="flex min-w-0 flex-col gap-4 md:pb-5">
-        <h2 id="skul-news" className="max-w-2xl text-balance font-serif text-xl leading-tight min-[360px]:text-2xl lg:text-3xl xl:text-4xl">
+      <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5 md:pb-5">
+        <h2 id="skul-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
           Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv
         </h2>
-        <p className="max-w-xl text-neutral-900 sm:text-lg">
+        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
           Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
         </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-1">
-          <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className="inline-flex items-center gap-1">
+        <div className="flex flex-wrap items-start gap-x-7 gap-y-4 pt-2 font-semibold max-md:flex-col md:items-center">
+          <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className="inline-flex items-center gap-1 underline-offset-[5px]">
             Les saka i På Høyden
           </a>
-          <Link className="btn btn-outline gap-1" href="/info/datasets/skul">
+          <Link className="btn btn-outline min-h-11 gap-2.5 text-base font-semibold" href="/info/datasets/skul">
             Om {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="text-primary-700" />
           </Link>
         </div>
@@ -74,7 +74,7 @@ function DatasetSection({ id, title, codes }: { id: string, title: string, codes
 
 export default function HomeDatasets() {
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 sm:gap-12 sm:px-8 sm:py-12 lg:pb-16">
+    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-14 lg:pb-16">
       <SchoolchildrenNews />
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />

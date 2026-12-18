@@ -1,6 +1,7 @@
 'use client'
 import { facetConfig } from '@/config/search-config';
 import { usePerspective, useSourceViewOn } from '@/lib/param-hooks';
+import { syncReturnTarget } from '@/state/zustand/return-navigation';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { createContext, useEffect, useRef, useState } from 'react';
 
@@ -10,7 +11,6 @@ interface FacetOption {
 }
 
 export const GlobalContext = createContext({
-  currentUrl: { current: null as string | null },
   parentSearchUrl: { current: null as string | null },
   isMobile: false,
   facetOptions: {} as Record<string, Record<string, Partial<FacetOption>>>,
@@ -30,7 +30,6 @@ export const GlobalContext = createContext({
 });
 
 export default function GlobalProvider({ children, isMobile, sosiVocab, coordinateVocab }: { children: React.ReactNode, isMobile: boolean, sosiVocab: Record<string, any>, coordinateVocab: Record<string, any> }) {
-  const currentUrl = useRef<string | null>(null);
   const parentSearchUrl = useRef<string | null>(null);
   const sourceViewOn = useSourceViewOn()
   const [facetOptions, setFacetOptions] = useState<Record<string, Record<string, Partial<FacetOption>>>>({});
@@ -96,18 +95,14 @@ export default function GlobalProvider({ children, isMobile, sosiVocab, coordina
   }, [perspective]);
 
 
-  // Set url for navigation back to search
   useEffect(() => {
-    if (pathname !== '/search') return
-    // Always update the "return to search" URL when we're on /search.
-    // If there are no params, the correct return is just "/search".
-    const url = allSearchParamsString ? `/search?${allSearchParamsString}` : "/search"
-    currentUrl.current = url
-    if (!searchParams.get("group") && !sourceViewOn) {
-      parentSearchUrl.current = url
+    syncReturnTarget()
+    if (pathname === '/') {
+      parentSearchUrl.current = null
+    } else if (pathname === '/search' && !searchParams.get('group') && !sourceViewOn) {
+      parentSearchUrl.current = allSearchParamsString ? `/search?${allSearchParamsString}` : '/search'
     }
-  }, [allSearchParamsString, pathname])
-
+  }, [pathname, searchParams, allSearchParamsString, sourceViewOn])
 
   // Update localStorage when facet options change
   useEffect(() => {
@@ -156,7 +151,6 @@ export default function GlobalProvider({ children, isMobile, sosiVocab, coordina
   return (
     <GlobalContext.Provider
       value={{
-        currentUrl,
         parentSearchUrl,
         mapFunctionRef,
         scrollableContentRef,
