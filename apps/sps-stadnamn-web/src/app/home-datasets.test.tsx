@@ -12,7 +12,9 @@ test('the news item uses the school collection photo and links to the article an
   assert.ok(src)
   assert.ok(decodeURIComponent(src).includes(datasetPresentation.skul.img))
   assert.ok(news.includes('href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene"'))
-  assert.ok(news.includes('Les meir hos Kulturdirektoratet'))
+  assert.match(news, />Kulturdirektoratet<\/a>/)
+  assert.match(news, /href="https:\/\/www\.pahoyden\.no\/[^"]+\/143251"[^>]*>På Høyden<\/a>/)
+  assert.ok(news.indexOf('>Kulturdirektoratet<') < news.indexOf('>På Høyden<'))
   assert.ok(news.includes('href="/info/datasets/skul"'))
 })
 

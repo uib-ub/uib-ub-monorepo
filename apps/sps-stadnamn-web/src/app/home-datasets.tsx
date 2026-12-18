@@ -25,9 +25,14 @@ function SchoolchildrenNews() {
           Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
         </p>
         <div className="flex flex-wrap items-start gap-x-7 gap-y-4 pt-2 font-semibold max-md:flex-col md:items-center">
-          <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
-            Les meir hos Kulturdirektoratet
-          </a>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
+              Kulturdirektoratet
+            </a>
+            <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className="inline-flex items-center gap-1 underline-offset-[5px]">
+              På Høyden
+            </a>
+          </div>
           <Link className="btn btn-outline min-h-11 gap-2.5 text-base font-semibold" href="/info/datasets/skul">
             Om {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="text-primary-700" />
           </Link>
