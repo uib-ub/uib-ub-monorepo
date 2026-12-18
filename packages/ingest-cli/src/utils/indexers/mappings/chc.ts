@@ -1,4 +1,7 @@
-import { IndicesPutIndexTemplateRequest, MappingProperty } from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch'
+
+type IndicesPutIndexTemplateRequest = estypes.IndicesPutIndexTemplateRequest
+type MappingProperty = estypes.MappingProperty
 
 const timespanComponent: MappingProperty = {
   "type": "object",

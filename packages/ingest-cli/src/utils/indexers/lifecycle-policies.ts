@@ -1,4 +1,6 @@
-import { IlmPutLifecycleRequest } from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch'
+
+type IlmPutLifecycleRequest = estypes.IlmPutLifecycleRequest
 
 export const logLifecyclePolicies: IlmPutLifecycleRequest = {
   "name": "log-lifecycle-policy",

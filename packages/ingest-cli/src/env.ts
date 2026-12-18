@@ -1,9 +1,7 @@
-import { TypeOf, z } from 'zod';
+import { z } from 'zod';
 
-export const withDevDefault = <T extends z.ZodTypeAny>(
-  schema: T,
-  val: TypeOf<T>
-) => (process.env["NODE_ENV"] !== "production" ? schema.default(val) : schema);
+export const withDevDefault = <T extends z.ZodType>(schema: T, val: z.output<T>): T =>
+  process.env["NODE_ENV"] !== "production" ? schema.default(val as never) as unknown as T : schema
 
 const schema = z.object({
   API_BASE_URL: z.url(),
