@@ -1,20 +1,7 @@
 import SkipLink from "@/components/layout/skip-link";
 import Link from "next/link";
-import { PiChatCircleText } from "react-icons/pi";
-import IconLink from "@/components/ui/icon-link";
 import ReturnLink from "./back-to-search";
 import Menu from "./menu";
-
-function HeaderActions() {
-    return (
-        <div className="ml-auto mr-2 flex shrink-0 gap-2">
-            <IconLink href="https://dialog.uib.no/UIB-61" label="Tilbakemelding" className="btn btn-outline size-10 rounded-full p-0">
-                <PiChatCircleText className="text-2xl" aria-hidden="true" />
-            </IconLink>
-            <ReturnLink />
-        </div>
-    )
-}
 
 export default function Header({ name, route }: { name?: string, route?: string }) {
 
@@ -33,7 +20,9 @@ export default function Header({ name, route }: { name?: string, route?: string 
                     </>
                 )}
             </div>
-            <HeaderActions />
+            <div className="ml-auto mr-2 flex shrink-0">
+                <ReturnLink />
+            </div>
         </header>
     )
 }
