@@ -4,7 +4,21 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { datasetPresentation, datasetTitles, publishDates } from '@/config/metadata-config'
 import HomeDatasets from './home-datasets'
 
-const html = renderToStaticMarkup(<HomeDatasets />)
+const html = renderToStaticMarkup(<HomeDatasets datasetCount={29} mapCount={4076} archiveCount={731959} />)
+
+test('collection links follow Utvalde datasett and include their counts', () => {
+  const showcase = html.indexOf('id="dataset_showcase"')
+  const nav = html.indexOf('aria-label="Samlingar"')
+  assert.ok(showcase >= 0 && nav > html.indexOf('</section>', showcase))
+  const links = Array.from(html.slice(nav).matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g))
+  assert.deepEqual(links.map(([, href, content]) => [
+    href, content.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+  ]), [
+    ['/info/datasets', 'Alle datasett 29'],
+    ['/innsamlingskart', 'Innsamlingskart 4 076'],
+    ['/iiif', 'Arkiv 731 959'],
+  ])
+})
 
 test('the news item uses the school collection photo and links to the article and local dataset', () => {
   const news = html.slice(0, html.indexOf('id="recently_added"'))

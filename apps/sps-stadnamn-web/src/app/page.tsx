@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Footer from '@/components/layout/footer'
 import SkipLink from '@/components/layout/skip-link'
 import HomeDatasets from './home-datasets'
-import HomeNav, { HomeHelpNav } from './home-nav'
+import { HomeHelpNav } from './home-nav'
 import { listedDatasets } from '@/config/metadata-config'
 import { mapCount } from './innsamlingskart/catalogue'
 import { fetchStats } from './api/_utils/stats'
@@ -31,15 +31,14 @@ export default async function Home() {
               )}
               <HomeHelpNav />
             </div>
-            <HomeNav
-              datasetCount={listedDatasets.length}
-              mapCount={maps}
-              archiveCount={iiifStats && iiifStats.images + iiifStats.audio}
-            />
           </div>
         </div>
 
-        <HomeDatasets />
+        <HomeDatasets
+          datasetCount={listedDatasets.length}
+          mapCount={maps}
+          archiveCount={iiifStats && iiifStats.images + iiifStats.audio}
+        />
 
         <div className="flex w-full flex-col items-center justify-center gap-12 bg-neutral-900 py-16 text-white lg:flex-row">
           <div className="flex flex-col items-center gap-6 md:flex-row">

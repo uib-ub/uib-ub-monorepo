@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PiCaretRight } from 'react-icons/pi'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
+import HomeNav, { type CollectionCounts } from './home-nav'
 
 const newest = Object.keys(publishDates)
   .filter(code => datasetPresentation[code])
@@ -78,12 +79,13 @@ function DatasetSection({ id, title, codes }: { id: string, title: string, codes
   )
 }
 
-export default function HomeDatasets() {
+export default function HomeDatasets(counts: CollectionCounts) {
   return (
     <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-12 lg:pb-16">
       <SchoolchildrenNews />
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
+      <HomeNav {...counts} />
     </div>
   )
 }
