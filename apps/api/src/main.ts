@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
-import { serveStatic } from 'hono/bun'
+import { serveStatic } from '@hono/bun'
 import { cors } from 'hono/cors'
 import { showRoutes } from 'hono/dev'
 import { logger } from 'hono/logger'

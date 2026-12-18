@@ -1,6 +1,6 @@
-ARG BUN_VERSION=1.2.21
+ARG BUN_VERSION=1.4.5
 # Set bun image version
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 
 # Install bash, curl, and turbo for base, then clean up
 RUN apk update && \
