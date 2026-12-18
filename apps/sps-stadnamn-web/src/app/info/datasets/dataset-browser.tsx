@@ -68,7 +68,7 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
         ? <div className="col-span-full text-xs"><DatasetImageCredit dataset={code} thumbnail /></div>
         : <span className="sr-only">{info.imageAttribution}</span>}
     </div>
-    <div className="col-span-full min-w-0 sm:col-start-2 lg:col-auto lg:max-w-sm">
+    <div className="col-span-full min-w-0 sm:col-start-2 lg:col-auto lg:max-w-md">
       <DatasetToolbar itemDataset={code} />
     </div>
   </li>

@@ -29,7 +29,8 @@ test('Skulebarnsoppskriftene links to its archive collection alongside search', 
   ])
   for (const detail of [true, false]) {
     const html = renderToStaticMarkup(<DatasetToolbar itemDataset="skul" detail={detail} />)
-    assert.match(html, /href="\/iiif\/[^"]+"[^>]*>[^]*?Bilet- og lydarkiv<\/a>/)
+    assert.match(html, /href="\/search\?dataset=skul[^"]*"[^>]*>[^]*?Vis i søket<\/a>/)
+    assert.match(html, /href="\/iiif\/[^"]+"[^>]*>[^]*?Utforsk arkivet<\/a>/)
   }
 })
 
