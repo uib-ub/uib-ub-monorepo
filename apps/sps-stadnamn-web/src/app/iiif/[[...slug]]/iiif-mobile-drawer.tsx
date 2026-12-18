@@ -1,4 +1,5 @@
 'use client'
+import { mediaArchiveLabel } from '@/config/navigation'
 import { RoundButton } from '@/components/ui/clickable/round-icon-button'
 import Drawer from '@/components/ui/drawer'
 import { useIIIFSessionStore } from '@/state/zustand/iiif-session-store'
@@ -39,7 +40,7 @@ export default function IIIFMobileDrawer({ manifest, manifestDataset, stats }: {
                     onClick={() => { setDrawerOpen(true); }}
 
                 >{manifest?.type === 'Manifest' ? <PiInfoFill aria-hidden="true" className='text-xl text-neutral-700' /> : <PiArchiveFill aria-hidden="true" className='text-xl text-neutral-700' />}
-                    {manifest?.label ? resolveLanguage(manifest.label) || "[utan namn]" : 'Arkiv'}
+                    {manifest?.label ? resolveLanguage(manifest.label) || "[utan namn]" : mediaArchiveLabel}
                 </RoundButton>
             )}
         </>

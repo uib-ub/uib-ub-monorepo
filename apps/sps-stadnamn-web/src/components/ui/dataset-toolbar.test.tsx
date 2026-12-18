@@ -27,6 +27,10 @@ test('Skulebarnsoppskriftene links to its archive collection alongside search', 
     '/search?dataset=skul&sourceView=on',
     '/iiif/dbf99896-d0a7-372e-805f-7053d4e00b1c',
   ])
+  for (const detail of [true, false]) {
+    const html = renderToStaticMarkup(<DatasetToolbar itemDataset="skul" detail={detail} />)
+    assert.match(html, /href="\/iiif\/[^"]+"[^>]*>[^]*?Bilet- og lydarkiv<\/a>/)
+  }
 })
 
 test('both Grunnord tables and the cadastral registers are available from their parent datasets', () => {

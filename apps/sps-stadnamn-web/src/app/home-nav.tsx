@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { PiCaretRight } from 'react-icons/pi'
-import { helpLinks } from '@/config/navigation'
+import { helpLinks, mediaArchiveLabel } from '@/config/navigation'
 
 const linkClass = 'flex min-h-11 items-center tracking-[-0.015em] no-underline transition-colors hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
 
@@ -24,7 +24,7 @@ export default function HomeNav({ datasetCount, mapCount, archiveCount }: Collec
   const links = [
     { href: '/info/datasets', label: 'Alle datasett', count: datasetCount },
     { href: '/innsamlingskart', label: 'Innsamlingskart', count: mapCount },
-    { href: '/iiif', label: 'Bilet- og lydarkiv', count: archiveCount },
+    { href: '/iiif', label: mediaArchiveLabel, count: archiveCount },
   ]
 
   return (

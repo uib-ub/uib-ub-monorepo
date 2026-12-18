@@ -1,17 +1,31 @@
 'use client'
-import { helpLinks, legalLinks } from "@/config/navigation";
+import { helpLinks, legalLinks, mediaArchiveLabel } from "@/config/navigation";
 import Clickable from "@/components/ui/clickable/clickable";
 import { useCenterParam, useTreeParam, useZoomParam, useQParam, useMode } from "@/lib/param-hooks";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef } from "react";
-import { PiArchive, PiDatabase, PiHouseFill, PiList, PiMapTrifold, PiX } from 'react-icons/pi';
+import { PiArchive, PiDatabase, PiHouseFill, PiList, PiMapPin, PiMapTrifold, PiX } from 'react-icons/pi';
 import { GlobalContext } from "../state/providers/global-provider";
 import { useSessionStore } from "../state/zustand/session-store";
 
 const item = 'px-4 py-2.5 no-underline transition-colors hover:bg-accent-100 text-neutral-900 aria-[current=page]:bg-accent-800 aria-[current=page]:text-white aria-[current=page]:font-semibold'
 
 const row = `${item} flex items-center gap-2`
+
+const collectionLinks = [
+    { href: '/info/datasets', label: 'Datasett', icon: PiDatabase },
+    { href: '/innsamlingskart', label: 'Innsamlingskart', icon: PiMapPin },
+    { href: '/iiif', label: mediaArchiveLabel, icon: PiArchive },
+]
+
+const menuGroups = [
+    { name: 'Hjelp og informasjon', links: helpLinks },
+    { name: 'Samlingar', links: collectionLinks },
+]
+
+// Match specific routes such as /info/datasets before /info.
+const menuLinks = [...legalLinks, ...collectionLinks, ...helpLinks]
 
 function SearchViews({ close }: { close: () => void }) {
     const mode = useMode()
@@ -52,8 +66,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
     const { isMobile } = useContext(GlobalContext)
     const q = useQParam()
     const isSearch = pathname === '/search'
-    const activeHref = ['/search', '/iiif', ...legalLinks.map(link => link.href), '/info/datasets', '/help', '/info']
-        .find(href => pathname === href || pathname.startsWith(href + '/'))
+    const activeHref = menuLinks.find(({ href }) => pathname === href || pathname.startsWith(href + '/'))?.href
     const current = (href: string) => activeHref === href ? 'page' : undefined
     const close = () => setMenuOpen(false)
 
@@ -122,28 +135,20 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                                 </Link>
                             )}
                         </li>
-                        <li>
-                            <Link onClick={close} href="/info/datasets" className={row} aria-current={current('/info/datasets')}>
-                                <PiDatabase aria-hidden="true" />Datasett
-                            </Link>
-                        </li>
-                        <li>
-                            <Link onClick={close} href="/iiif" className={row} aria-current={current('/iiif')}>
-                                <PiArchive aria-hidden="true" />Arkiv
-                            </Link>
-                        </li>
                     </ul>
 
-                    <ul className="border-t border-neutral-200 py-2">
-                        {helpLinks.map(({ href, label, icon: Icon }) => (
-                            <li key={href}>
-                                <Link onClick={close} href={href} aria-current={current(href)}
-                                    className={href.startsWith('https:') ? `${row} external-link` : row}>
-                                    <Icon aria-hidden="true" />{label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    {menuGroups.map(({ name, links }) => (
+                        <ul key={name} aria-label={name} className="border-t border-neutral-200 py-2">
+                            {links.map(({ href, label, icon: Icon }) => (
+                                <li key={href}>
+                                    <Link onClick={close} href={href} aria-current={current(href)}
+                                        className={href.startsWith('https:') ? `${row} external-link` : row}>
+                                        <Icon aria-hidden="true" />{label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ))}
 
                     <ul className="mt-auto border-t border-neutral-200 py-3 text-base">
                         {legalLinks.map(({ href, label }) => (
