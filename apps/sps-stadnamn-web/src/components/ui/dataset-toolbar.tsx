@@ -1,46 +1,43 @@
-import { datasetPresentation, datasetTitles } from "@/config/metadata-config";
-import { treeSettings } from "@/config/server-config";
-import { useMode } from '@/lib/param-hooks';
+import { datasetPresentation, datasetTitles, featureNames } from "@/config/metadata-config";
+import { contentSettings, treeSettings } from "@/config/server-config";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ReactElement } from "react";
-import { PiCaretRight, PiMagnifyingGlass, PiTreeView, PiWall } from "react-icons/pi";
+import { PiArchive, PiCaretRight, PiMagnifyingGlass, PiNotebook, PiTreeView, PiWall } from "react-icons/pi";
 
 const icons: { [key: string]: ReactElement } = {
-    "base": <PiWall className="text-neutral-800" aria-hidden="true" />,
+    base: <PiWall aria-hidden="true" />,
 };
 
-export default function DatasetToolbar({ itemDataset }: { itemDataset: string }) {
-    const mode = useMode()
-    const pathname = usePathname()
-
-    return <nav className="flex flex-wrap gap-2">
-        <Link aria-current={(pathname == '/search' && mode == 'map') ? 'page' : false}
-            href={`/search?dataset=${itemDataset}&sourceView=on`}
-            className="btn btn-outline btn-compact">
-            <PiMagnifyingGlass aria-hidden="true" /> Søk
-        </Link>
-        {Object.entries(datasetPresentation[itemDataset]?.subindices || {}).map(([key, value]) => (
-            <Link key={key} href={`/search?dataset=${key}&mode=list`}
-                className="btn btn-outline btn-compact">
-                {icons[value.icon]} {datasetTitles[key][0].toUpperCase() + datasetTitles[key].slice(1)}
-            </Link>
-        ))}
-
-        {treeSettings[itemDataset] && (
-            <Link
-
-                href={`/search?tree=${itemDataset}`}
-                className="btn btn-outline btn-compact"
-            >
-                <PiTreeView className="text-neutral-800" aria-hidden="true" />Register
-            </Link>
-        )}
-
-        <Link href={`/info/datasets/${itemDataset.split('_')[0]}`} className="btn btn-outline btn-compact">Les meir<span className="sr-only"> om {datasetTitles[itemDataset]}</span><PiCaretRight className="text-primary-700" aria-hidden="true" /></Link>
-
-    </nav>
-
+function searchHref(dataset: string) {
+    const params = new URLSearchParams({ dataset, sourceView: 'on' })
+    if (contentSettings[dataset]?.display === 'table') params.set('mode', 'table')
+    return `/search?${params}`
 }
 
+export default function DatasetToolbar({ itemDataset, detail = false }: { itemDataset: string, detail?: boolean }) {
+    const { archiveUuid, subindices } = datasetPresentation[itemDataset]
+    const button = `btn btn-outline gap-1.5${detail ? '' : ' btn-compact'}`
 
+    return <nav className={detail ? "flex flex-wrap gap-3" : "flex flex-wrap gap-2"} aria-label={datasetTitles[itemDataset]}>
+        <Link href={searchHref(itemDataset)} className={button}>
+            <PiMagnifyingGlass aria-hidden="true" />{detail ? 'Stadnamnsøk' : 'Søk'}
+        </Link>
+        {Object.entries(subindices ?? {}).map(([key, value]) => (
+            <Link key={key} href={searchHref(key)} className={button}>
+                {icons[value.icon]}{detail ? featureNames[value.icon] ?? datasetTitles[key] : datasetTitles[key]}
+            </Link>
+        ))}
+        {archiveUuid && <Link href={`/iiif/${archiveUuid}`} className={button}>
+            <PiArchive aria-hidden="true" />Arkiv
+        </Link>}
+        {itemDataset === 'etym' && <Link href="/etymologi" className={button}>
+            <PiNotebook aria-hidden="true" />{detail ? 'Søk i heile Etymologiregisteret' : datasetTitles.etym}
+        </Link>}
+        {treeSettings[itemDataset] && <Link href={`/search?tree=${itemDataset}`} className={button}>
+            <PiTreeView aria-hidden="true" />Register
+        </Link>}
+        {!detail && <Link href={`/info/datasets/${itemDataset}`} className={button}>
+            Les meir<span className="sr-only"> om {datasetTitles[itemDataset]}</span><PiCaretRight className="text-primary-700" aria-hidden="true" />
+        </Link>}
+    </nav>
+}

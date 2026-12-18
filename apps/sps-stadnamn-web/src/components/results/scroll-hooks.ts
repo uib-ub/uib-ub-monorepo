@@ -1,4 +1,5 @@
 import { GlobalContext } from "@/state/providers/global-provider";
+import { syncReturnTarget } from "@/state/zustand/return-navigation";
 import { useSessionStore } from "@/state/zustand/session-store";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -40,6 +41,7 @@ export function replaceScrollParamInHistory(opts: {
   const next = params.toString();
   const nextUrl = `${basePathname}${next ? `?${next}` : ""}`;
   window.history.replaceState(window.history.state, "", nextUrl);
+  syncReturnTarget();
 }
 
 type ResultsScrollRestoreArgs = {

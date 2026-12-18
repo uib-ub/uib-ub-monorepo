@@ -29,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
 
 
-  return <main id="main" className="bg-neutral-100 w-full h-full">
+  return <main id="main" tabIndex={-1} className="bg-neutral-100 w-full h-full">
 
     {mode == 'table' && (
       <>

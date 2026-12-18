@@ -1,35 +1,67 @@
 'use client'
+import { helpLinks, legalLinks } from "@/config/navigation";
 import Clickable from "@/components/ui/clickable/clickable";
 import { useCenterParam, useTreeParam, useZoomParam, useQParam, useMode } from "@/lib/param-hooks";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef } from "react";
-import { PiArchive, PiChatCircleText, PiDatabase, PiHouseFill, PiInfo, PiList, PiMapTrifoldFill, PiMapTrifoldLight, PiPersonArmsSpread, PiQuestion, PiTableFill, PiTableLight, PiTreeViewFill, PiTreeViewLight, PiX } from 'react-icons/pi';
+import { PiArchive, PiDatabase, PiHouseFill, PiList, PiMapTrifold, PiX } from 'react-icons/pi';
 import { GlobalContext } from "../state/providers/global-provider";
 import { useSessionStore } from "../state/zustand/session-store";
+
+const item = 'px-4 py-2.5 no-underline transition-colors hover:bg-accent-100 text-neutral-900 aria-[current=page]:bg-accent-800 aria-[current=page]:text-white aria-[current=page]:font-semibold'
+
+const row = `${item} flex items-center gap-2`
+
+function SearchViews({ close }: { close: () => void }) {
+    const mode = useMode()
+    const tree = useTreeParam()
+    const zoom = useZoomParam()
+    const center = useCenterParam()
+
+    return (
+        <>
+            <Clickable link href="/search" onClick={close} only={{ zoom, center }}
+                aria-current={!tree && mode === 'map' ? 'page' : undefined} className={row}>
+                <PiMapTrifold aria-hidden="true" />Stadnamnsøk
+            </Clickable>
+            <ul className="text-lg">
+                <li>
+                    <Clickable link href="/search" onClick={close} only={{ tree: 'root', zoom, center }}
+                        aria-current={tree ? 'page' : undefined} className={`${row} pl-11`}>
+                        Hierarkisk vising
+                    </Clickable>
+                </li>
+                <li>
+                    <Clickable link href="/search" onClick={close}
+                        remove={['tree', 'activePoint', 'group', 'init']} add={{ mode: 'table' }}
+                        aria-current={!tree && mode === 'table' ? 'page' : undefined} className={`${row} pl-11`}>
+                        Tabellvising
+                    </Clickable>
+                </li>
+            </ul>
+        </>
+    )
+}
 
 export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean, autocompleteShowing?: boolean }) {
     const menuOpen = useSessionStore((s) => s.menuOpen)
     const setMenuOpen = useSessionStore((s) => s.setMenuOpen)
     const menuRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
-    const searchParams = useSearchParams();
     const { isMobile } = useContext(GlobalContext)
-    const mode = useMode()
-    const modeOutsideSearch = pathname == '/search' ? mode : null
-    const tree = useTreeParam()
-    const isTreeActive = pathname === '/search' && !!tree
-    const isMapActive = modeOutsideSearch === 'map' && !isTreeActive
-    const isTableActive = modeOutsideSearch === 'table' && !isTreeActive
     const q = useQParam()
-    const setDrawerContent = useSessionStore((s) => s.setDrawerContent)
-    const zoom = useZoomParam()
-    const center = useCenterParam()
+    const isSearch = pathname === '/search'
+    const activeHref = ['/search', '/iiif', ...legalLinks.map(link => link.href), '/info/datasets', '/help', '/info']
+        .find(href => pathname === href || pathname.startsWith(href + '/'))
+    const current = (href: string) => activeHref === href ? 'page' : undefined
+    const close = () => setMenuOpen(false)
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setMenuOpen(false);
+                menuRef.current?.querySelector('button')?.focus();
             }
         };
 
@@ -52,20 +84,15 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
         };
     }, [menuOpen, setMenuOpen]);
 
-
-
-
-
     useEffect(() => {
         setMenuOpen(false);
     }, [q, pathname, setMenuOpen]);
 
-
-
-
-
     return (
-        <div ref={menuRef} className={`flex items-center justify-center h-full`} style={{ zIndex: menuOpen ? 10000 : 10000 }}>
+        <div ref={menuRef} className="flex h-full items-center justify-center z-[10000]"
+            onBlur={event => {
+                if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close()
+            }}>
             <button id="menu-button" aria-controls="menu_navbar"
                 aria-label="Meny"
                 aria-expanded={menuOpen}
@@ -75,140 +102,61 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
 
             <div
                 id="menu_navbar"
-                className={`bg-neutral-50 w-[calc(100svw-5rem)] xl:w-[calc(25svw-0.5rem)] xl:rounded-r-md shadow-lg overscroll-none h-[100svh] overflow-y-auto fixed top-0 bottom-0 left-0 transition-transform duration-300 ease-in-out ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                inert={!menuOpen}
+                className={`bg-neutral-50 w-[calc(100svw-3rem)] max-w-sm xl:w-[calc(25svw-0.5rem)] xl:rounded-r-md shadow-lg overscroll-none h-[100svh] overflow-y-auto scroll-pt-14 fixed top-0 bottom-0 left-0 transition-transform duration-300 ease-in-out ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
 
-                <nav id="top" className="text-xl pb-6 flex flex-col">
-                    <div className="flex items-center ml-14 h-14 px-2 ml-auto">
-                        <Link href="/" className="text-xl no-underline flex items-center gap-3 w-full ml-auto">stadnamn.no<PiHouseFill className="text-neutral-800 mr-3" aria-hidden="true" /> </Link>
-
+                <nav id="top" aria-label="Hovudmeny" className="flex min-h-full flex-col text-xl">
+                    <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-end bg-neutral-50 pl-14 pr-5">
+                        <Link onClick={close} href="/" className="flex items-center gap-3 no-underline">
+                            stadnamn.no<PiHouseFill className="text-neutral-800" aria-hidden="true" />
+                        </Link>
                     </div>
 
-                    <div className="flex flex-col w-full gap-0">
-                        <div className="flex flex-col w-full gap-0">
-                            <Clickable
-                                link
-                                href="/search"
-                                onClick={() => setMenuOpen(false)}
-                                aria-current={isMapActive ? 'page' : undefined}
-                                only={{ zoom, center }}
-                                className={`w-full flex items-center gap-2 px-4 py-3 transition-colors no-underline cursor-pointer text-xl text-left
-                                ${isMapActive
-                                        ? 'bg-accent-800 text-white font-semibold'
-                                        : 'hover:bg-accent-100 text-neutral-900'
-                                    }`}
-                            >
-                                {isMapActive
-                                    ? <PiMapTrifoldFill className="text-xl" aria-hidden="true" />
-                                    : <PiMapTrifoldLight className="text-xl" aria-hidden="true" />}
-                                Stadnamnkart
-                            </Clickable>
-                            <Clickable
-                                onClick={() => {
-                                    setMenuOpen(false)
-                                }}
-                                only={{ tree: 'root', zoom, center }}
-                                href="/search"
-                                link
-                                aria-current={isTreeActive ? 'page' : undefined}
-                                className={`w-full flex items-center gap-2 px-4 py-3 transition-colors no-underline cursor-pointer text-xl text-left
-                                ${isTreeActive
-                                        ? 'bg-accent-800 text-white font-semibold'
-                                        : 'hover:bg-accent-100 text-neutral-900'
-                                    }`}
-                            >
-                                {isTreeActive
-                                    ? <PiTreeViewFill className="text-xl" aria-hidden="true" />
-                                    : <PiTreeViewLight className="text-xl" aria-hidden="true" />}
-                                Hierarkisk vising
-                            </Clickable>
-                            <Clickable
-                                href="/search"
-                                link
-                                onClick={() => setMenuOpen(false)}
-                                aria-current={isTableActive ? 'page' : undefined}
-                                remove={['tree', 'activePoint', 'group', 'init']}
-                                add={{ mode: 'table' }}
-                                className={`w-full flex items-center gap-2 px-4 py-3 transition-colors no-underline cursor-pointer text-xl text-left
-                                ${isTableActive
-                                        ? 'bg-accent-800 text-white font-semibold'
-                                        : 'hover:bg-accent-100 text-neutral-900'
-                                    }`}
-                            >
-                                {isTableActive
-                                    ? <PiTableFill className="text-xl" aria-hidden="true" />
-                                    : <PiTableLight className="text-xl" aria-hidden="true" />}
-                                Tabellvising
-                            </Clickable>
-                            <Link scroll={false}
-                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/iiif' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                href="/iiif"
-                                aria-current={pathname === '/iiif' ? 'page' : undefined}
-                            >
-                                <PiArchive className="text-xl" aria-hidden="true" />Arkiv
-                            </Link>
-                        </div>
-                        <hr className="w-full h-px bg-neutral-200 border-0 my-0" />
-                        <div className="flex flex-col gap-0 w-full pb-0">
-                            <Link scroll={false}
-                                className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/help' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                href="/help"
-                                aria-current={pathname === '/help' ? 'page' : undefined}
-                            >
-                                <PiQuestion className="text-xl" aria-hidden="true" />Søketips
-                            </Link>
-                            <Link
-                                scroll={false}
-                                className="flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 override-external-icon"
-                                href="https://dialog.uib.no/UIB-61"
-                            >
-                                <PiChatCircleText className="text-xl" aria-hidden="true" />Tilbakemelding
-                            </Link>
-                            <div className="flex flex-col w-full border-y border-neutral-200">
-                                <Link scroll={false}
-                                    className={`flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/info' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                    href="/info"
-                                    aria-current={pathname === '/info' ? 'page' : undefined}
-                                >
-                                    <PiInfo className="text-xl" aria-hidden="true" />Informasjon
+                    <ul className="pb-2">
+                        <li>
+                            {isSearch ? (
+                                <SearchViews close={close} />
+                            ) : (
+                                <Link onClick={close} href="/search" className={row}>
+                                    <PiMapTrifold aria-hidden="true" />Stadnamnsøk
                                 </Link>
-                                {/* Datasett */}
-                                <Link scroll={false}
-                                    className={`flex items-center gap-2 px-4 py-3 pl-10 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/info/datasets' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                    href="/info/datasets"
-                                    aria-current={pathname === '/info/datasets' ? 'page' : undefined}
-                                >
-                                    Datasett
-                                </Link>
-                                <Link scroll={false}
-                                    className={`flex items-center gap-2 px-4 py-3 pl-10 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/info/privacy' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                    href="/info/privacy"
-                                    aria-current={pathname === '/info/privacy' ? 'page' : undefined}
-                                >
-                                    Personvern
-                                </Link>
-                                <Link scroll={false}
-                                    className={`flex items-center gap-2 px-4 py-3 pl-10 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900 ${pathname === '/info/license' ? 'bg-accent-800 text-white font-semibold' : ''}`}
-                                    href="/info/license"
-                                    aria-current={pathname === '/info/license' ? 'page' : undefined}
-                                >
-                                    Opphavsrett
-                                </Link>
-                            </div>
-                            <Link
-                                scroll={false}
-                                className="flex items-center gap-2 px-4 py-3 w-full transition-colors no-underline hover:bg-accent-100 text-neutral-900"
-                                href="https://uustatus.no/nn/erklaringer/publisert/075fa5bb-f135-4383-a4e2-0d60482e2042"
-                            >
-                                <PiPersonArmsSpread className="text-xl" aria-hidden="true" />Tilgjengelegheitserklæring
+                            )}
+                        </li>
+                        <li>
+                            <Link onClick={close} href="/info/datasets" className={row} aria-current={current('/info/datasets')}>
+                                <PiDatabase aria-hidden="true" />Datasett
                             </Link>
-                        </div>
-                    </div>
+                        </li>
+                        <li>
+                            <Link onClick={close} href="/iiif" className={row} aria-current={current('/iiif')}>
+                                <PiArchive aria-hidden="true" />Arkiv
+                            </Link>
+                        </li>
+                    </ul>
+
+                    <ul className="border-t border-neutral-200 py-2">
+                        {helpLinks.map(({ href, label, icon: Icon }) => (
+                            <li key={href}>
+                                <Link onClick={close} href={href} aria-current={current(href)}
+                                    className={href.startsWith('https:') ? `${row} external-link` : row}>
+                                    <Icon aria-hidden="true" />{label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <ul className="mt-auto border-t border-neutral-200 py-3 text-base">
+                        {legalLinks.map(({ href, label }) => (
+                            <li key={href}>
+                                <Link onClick={close} href={href} aria-current={current(href)}
+                                    className={`${item} block [overflow-wrap:anywhere] ${href.startsWith('https:') ? 'external-link' : ''}`}>
+                                    {label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
                 </nav>
             </div>
-
-
-
         </div>
     )
-
 }

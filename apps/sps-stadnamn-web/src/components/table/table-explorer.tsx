@@ -40,13 +40,8 @@ export default function TableExplorer() {
     const joinWithSlash = (adm: string | string[]) => Array.isArray(adm) ? adm.join('/') : adm;
 
     const formatArea = (source: Record<string, any>) => {
-        const adm2 = joinWithSlash(source?.adm2) || '';
-        const adm3 = source?.adm3?.length ? ` - ${joinWithSlash(source.adm3)}` : '';
-        const adm1 = joinWithSlash(source?.adm1) || '';
-        const comma = adm2 ? ', ' : '';
-        const area = `${adm2}${adm3}${comma}${adm1}`.trim();
-
-        return area || '-';
+        const region = [source.adm2, source.adm3].filter(Boolean).map(joinWithSlash).join(' - ');
+        return [region, joinWithSlash(source.adm1)].filter(Boolean).join(', ') || '-';
     };
 
     const getDatasetTitle = (index?: string) => {
@@ -60,7 +55,7 @@ export default function TableExplorer() {
             return getDatasetTitle(index);
         }
 
-        let value = key.split('.').reduce((o: Record<string, any> | undefined, k: string) => (o || {})[k], source);
+        let value = getValueByPath(source, key);
 
         if (value && key == 'datasets') {
             value = value.map((dataset: string) => dataset.toUpperCase())
@@ -68,10 +63,11 @@ export default function TableExplorer() {
 
 
         if (Array.isArray(value)) {
+            if (!value.length) return '-';
             // Limit to 10 values
             return value.slice(0, 10).join(', ') + (value.length > 10 ? '...' : '');
         }
-        return value || '-';
+        return value === 0 ? 0 : value || '-';
     }
 
 

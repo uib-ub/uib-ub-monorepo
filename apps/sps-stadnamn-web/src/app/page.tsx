@@ -1,168 +1,71 @@
-import UiBLogo from "@/components/svg/UiBLogo"
-import { PiMapTrifoldFill } from 'react-icons/pi';
-import Image from 'next/image';
-import Link from 'next/link';
-import { datasetTitles, datasetPresentation, publishDates, datasetShortDescriptions } from '@/config/metadata-config';
-import Footer from '../components/layout/footer';
-import HomeNavCards from "./home-nav-cards";
-import { fetchStats } from "./api/_utils/stats";
-import Header from "./header";
-import HomeSearchInput from "./home-search-input";
+import UiBLogo from '@/components/svg/UiBLogo'
+import Link from 'next/link'
+import Footer from '@/components/layout/footer'
+import HomeDatasets from './home-datasets'
+import HomeNav from './home-nav'
+import { helpLinks } from '@/config/navigation'
+import { listedDatasets } from '@/config/metadata-config'
+import { mapCount } from './innsamlingskart/catalogue'
+import { fetchStats } from './api/_utils/stats'
+import HomeSearchInput from './home-search-input'
+import styles from './home.module.css'
 
 export default async function Home() {
-  const { iiifStats, datasets, totalHits, groupCount } = await fetchStats()
-  const cards = [ 'bsn', 'hord', 'rygh', 'leks'].map(code => {
-    const info = datasetPresentation[code]
-    return { img: info.img, alt: info.alt, imageAttribution: info.imageAttribution, title: datasetTitles[code], code: code, description: datasetShortDescriptions[code], subindices: info.subindices, initMode: info.initMode }
-  }
-  )
-
-  const newest = Object.entries(publishDates).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 2).map(entry => entry[0]).map(code => {
-    const info = datasetPresentation[code]
-    return { img: info.img, alt: info.alt, imageAttribution: info.imageAttribution, title: datasetTitles[code], code: code, description: datasetShortDescriptions[code], subindices: info.subindices, initMode: info.initMode }
-  }
-  )
+  const [{ iiifStats, totalHits, groupCount }, maps] = await Promise.all([fetchStats(), mapCount()])
 
   return (
     <>
-    <Header/>
-<main 
-  id="main" 
-  tabIndex={-1} 
-  className="flex flex-col grow-1 items-center justify-center carta-marina  w-full flex-grow relative ">
-  
-  <div className={`bg-neutral-50/75 w-full pt-4 md:pt-8 pb-24`}>
-  <div className={`flex flex-col gap-3 relative z-20 px-4`}>
-  <div className="flex flex-col w-full lg:w-auto gap-8 md:p-8 lg:py-8 self-center md:bg-neutral-50/90 md:rounded-full md:aspect-square my-0 md:my-16 lg:my-0 md:shadow-lg self align-middle justify-center">
-  <div className="flex flex-col gap-8 md:px-8">
-  <div className="flex flex-col gap-8">
-    <div className="flex flex-col gap-6 lg:mt-32">
-  <h1 className="self-center text-5xl text-neutral-950 sr-only md:not-sr-only !px-2 font-serif">Stadnamnsøk</h1>
-  
-  <HomeSearchInput />
-  </div>
-
-
-
-  <div className="flex flex-col items-center gap-3 lg:gap-6 bg-neutral-50/90 p-4 py-8 rounded-lg lg:bg-transparent lg:p-0">
-  <div className="flex flex-col lg:flex-row items-end justify-center lg:gap-12 gap-3">
-  <div className="flex flex-col items-center gap-2">
-    <span className="uppercase tracking-widest text-neutral-950 lg:text-sm font-semibold">Namnegrupper</span>
-    <span className="lg:text-3xl text-4xl text-neutral-950" style={{ fontVariantNumeric: "tabular-nums" }}>
-      {groupCount?.toLocaleString('nb-NO')}
-    </span>
-  </div>
-  <div className="flex flex-col items-center gap-2">
-    <span className="uppercase tracking-widest text-neutral-900 lg:text-sm font-semibold">Kjeldepostar</span>
-    <span className="lg:text-3xl text-4xl text-neutral-950" style={{ fontVariantNumeric: "tabular-nums" }}>
-      {totalHits?.toLocaleString('nb-NO')}
-    </span>
-  </div>
-</div>
-    <div className="flex w-full justify-center">
-      <Link
-        href="/search"
-        className="text-neutral-950 no-underline lg:mb-16 mt-6 lg:mt-2 w-full lg:w-auto h-14 lg:h-auto text-3xl pr-12 pl-8 py-4 lg:py-2 lg:pr-8 lg:pl-6 rounded-lg md:rounded-full flex items-center gap-3 transition-colors duration-200 justify-center"
-      >
-        <PiMapTrifoldFill className="text-4xl" aria-hidden="true" />
-        Kart
-      </Link>
-    </div>
-  </div>
-  
-
-  </div>
-  </div>
-
-
-
-</div>
-
-  <HomeNavCards iiifStats={iiifStats} datasets={datasets}/>
-    </div>
-    </div>
-
-
-
-<div className="flex items-center self-center justify-center flex-col lg:flex-row gap-12 relative z-20 bg-neutral-950/80 w-full py-16 text-white">
-  <div className="flex flex-col md:flex-row items-center gap-6 text-white "><UiBLogo/><div className="flex flex-col gap-1 text-center md:text-left"><h2 className="tracking-widest font-serif uppercase">Universitetet i Bergen</h2><em className="font-serif">Universitetsbiblioteket</em></div>
-  </div>
-  <div className="flex flex-col md:flex-row gap-6 jusitfy-between text-center">
-  <div className="flex flex-col"><span className="font-semibold">Språksamlingane</span>
-  <Link href="https://spraksamlingane.no" className="text-sm">spraksamlingane.no</Link></div>
-  <div className="flex flex-col"><span className="font-semibold">Digital utvikling</span>
-  <Link href="https://uib.no/digitalutvikling" className="text-sm">uib.no/digitalutvikling</Link></div>
-
-  </div>
-  </div>
-  <div className="flex flex-col items-center gap-24 relative z-20 px-4 py-24 bg-neutral-50/75 w-full">
-  <section data-nosnippet className="flex flex-col container gap-6" aria-labelledby="recently_added">
-    <h2 id="recently_added" className="font-semibold font-serif text-3xl text-neutral-950 text-center">Sist lagt til</h2>
-    <ul className="flex flex-col gap-6 lg:grid lg:grid-cols-2">
-      {newest.map((card, index) => (
-        <li key={index} className="bg-white shadow-lg p-4 lg:col-span-1 items-start rounded-lg">
-          <Link className="no-underline group flex flex-col md:flex-row lg:flex-row" href={`search?dataset=${card.code}`}>
-            <div className="overflow-hidden w-full md:h-[18rem] md:w-[18rem] shrink-0 aspect-square rounded-md">
-              <div className={`h-full ${card.img.endsWith('.svg') ? 'bg-neutral-100' : ''}`}>
-                <Image 
-                  src={card.img} 
-                  alt="" 
-                  height="512" 
-                  width="512" 
-                  className={`w-full h-full sepia-[25%] grayscale-[50%] border-2 border-neutral-200 rounded-md ${
-                    card.img.endsWith('.svg') 
-                      ? 'object-contain p-4' 
-                      : 'object-cover'
-                  }`}
-                />
-              </div>
+      <main id="main" tabIndex={-1} className="grow bg-white text-neutral-950">
+        <div className={`carta-marina border-b border-neutral-300 ${styles.hero}`}>
+          <div className="mx-auto w-[89%] max-w-[74rem] pb-5 pt-14 md:w-[88%] md:pb-11 md:pt-15">
+            <h1 className="font-serif text-[clamp(2.3125rem,12.4vw,3.75rem)] leading-[1.09] tracking-[-0.052em] md:text-[clamp(3.5rem,6vw,5.3125rem)]">stadnamn.no</h1>
+            <HomeSearchInput />
+            <div className="mt-3 flex max-w-[52.625rem] flex-col flex-wrap items-center gap-x-4 gap-y-1 md:mt-4 md:flex-row md:justify-between">
+              <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[clamp(0.8125rem,3.65vw,1rem)] text-neutral-900 md:justify-start md:gap-x-3 md:text-[1.03125rem] lg:gap-x-4 [&_strong]:font-semibold">
+                {groupCount != null && <span><strong>{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
+                {groupCount != null && totalHits != null && <span aria-hidden="true" className="size-[3px] rounded-full bg-neutral-400" />}
+                {totalHits != null && <span><strong>{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
+              </p>
+              <nav aria-label="Hjelp og informasjon" className="flex flex-wrap justify-center gap-x-5 text-sm md:gap-x-4 md:text-base lg:gap-x-6">
+                {helpLinks.map(({ href, label }) => (
+                  <Link key={href} href={href}
+                    className="py-2 text-neutral-900 decoration-1 decoration-neutral-500 underline-offset-[5px] hover:text-neutral-950 hover:decoration-neutral-900">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
             </div>
-            <div className="py-4 md:px-6 pb-0 flex flex-col">
-              <h3 className="text-2xl group-hover:underline decoration-2 decoration-primary-400 underline-offset-4">{card.title}</h3>
-              <p className="pt-2 text-small">{card.description}</p>
-              <div id={card.code + "_attribution"} className="text-xs text-neutral-700 mt-auto">Illustrasjon: {card.imageAttribution}</div>
+            <HomeNav
+              datasetCount={listedDatasets.length}
+              mapCount={maps}
+              archiveCount={iiifStats && iiifStats.images + iiifStats.audio}
+            />
+          </div>
+        </div>
+
+        <HomeDatasets />
+
+        <div className="flex w-full flex-col items-center justify-center gap-12 bg-neutral-900 py-16 text-white lg:flex-row">
+          <div className="flex flex-col items-center gap-6 md:flex-row">
+            <UiBLogo />
+            <div className="flex flex-col gap-1 text-center md:text-left">
+              <h2 className="font-serif uppercase tracking-widest">Universitetet i Bergen</h2>
+              <em className="font-serif">Universitetsbiblioteket</em>
             </div>
-          </Link>
-        </li>
-      ))}
-    </ul>
-</section>
-  <section data-nosnippet className="flex flex-col container gap-6" aria-labelledby="dataset_showcase">
-    <h2 id="dataset_showcase" className="font-semibold font-serif text-3xl text-neutral-950 text-center">Utvalde datasett</h2>
-    <ul className="flex flex-col gap-6 lg:grid lg:grid-cols-2">
-      {cards.map((card, index) => (
-        <li key={index} className="bg-white shadow-lg p-4 lg:col-span-1 items-start rounded-lg">
-          <Link className="no-underline group flex flex-col md:flex-row lg:flex-row" href={`search?dataset=${card.code}`}>
-            <div className="overflow-hidden w-full md:h-[18rem] md:w-[18rem] shrink-0 aspect-square rounded-md">
-              <div className={`h-full ${card.img.endsWith('.svg') ? 'bg-neutral-100' : ''}`}>
-                <Image 
-                  src={card.img} 
-                  alt="" 
-                  height="512" 
-                  width="512" 
-                  className={`w-full h-full sepia-[25%] grayscale-[50%] border-2 border-neutral-200 rounded-md ${
-                    card.img.endsWith('.svg') 
-                      ? 'object-contain p-4' 
-                      : 'object-cover'
-                  }`}
-                />
-              </div>
+          </div>
+          <div className="flex flex-col gap-6 text-center md:flex-row">
+            <div className="flex flex-col">
+              <span className="font-semibold">Språksamlingane</span>
+              <Link href="https://spraksamlingane.no" className="text-sm">spraksamlingane.no</Link>
             </div>
-            <div className="py-4 md:px-6 pb-0 flex flex-col">
-              <h3 className="text-2xl group-hover:underline decoration-2 decoration-primary-400 underline-offset-4">{card.title}</h3>
-              <p className="pt-2 text-small">{card.description}</p>
-              <div id={card.code + "_attribution"} className="text-xs text-neutral-700 mt-auto">Illustrasjon: {card.imageAttribution}</div>
+            <div className="flex flex-col">
+              <span className="font-semibold">Digital utvikling</span>
+              <Link href="https://uib.no/digitalutvikling" className="text-sm">uib.no/digitalutvikling</Link>
             </div>
-          </Link>
-        </li>
-      ))}
-    </ul>
-</section>
-    </div>
-  
-    
-</main>
-      <Footer/>
-      </>
-  );
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
 }

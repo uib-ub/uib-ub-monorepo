@@ -1,0 +1,83 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { PiCaretRight } from 'react-icons/pi'
+import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
+
+const newest = Object.keys(publishDates)
+  .filter(code => datasetPresentation[code])
+  .sort((a, b) => publishDates[b].localeCompare(publishDates[a]))
+  .slice(0, 2)
+
+function SchoolchildrenNews() {
+  const { img, alt, imageAttribution } = datasetPresentation.skul
+  return (
+    <article aria-labelledby="skul-news" className="grid items-center gap-5 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
+      <figure>
+        <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
+          className="w-full rounded-sm" />
+        <figcaption className="mt-2.5 text-xs text-neutral-700">{imageAttribution}</figcaption>
+      </figure>
+      <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5 md:pb-5">
+        <h2 id="skul-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
+          Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv
+        </h2>
+        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
+          Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
+        </p>
+        <div className="flex flex-wrap items-start gap-x-7 gap-y-4 pt-2 font-semibold max-md:flex-col md:items-center">
+          <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
+            Les meir hos Kulturdirektoratet
+          </a>
+          <Link className="btn btn-outline min-h-11 gap-2.5 text-base font-semibold" href="/info/datasets/skul">
+            Om {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="text-primary-700" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function DatasetSection({ id, title, codes }: { id: string, title: string, codes: string[] }) {
+  return (
+    <section data-nosnippet className="border-t border-neutral-300 pt-7 sm:pt-9" aria-labelledby={id}>
+      <h2 id={id} className="font-serif text-2xl sm:text-3xl">{title}</h2>
+      <ul className="mt-6 grid gap-y-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-10">
+        {codes.map(code => {
+          const { img, imagePosition, imageAttribution, imageLicense } = datasetPresentation[code]
+          const isLogo = img.endsWith('.svg')
+          return (
+            <li key={code}>
+              <Link href={`/info/datasets/${code}`} aria-labelledby={`${id}-${code}`}
+                className="group flex h-full flex-col gap-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 sm:flex-row sm:gap-5">
+                <div className="relative aspect-video shrink-0 overflow-hidden rounded-sm bg-neutral-100 sm:aspect-auto sm:min-h-40 sm:w-[30%]">
+                  <Image src={img} alt="" fill sizes="(min-width: 1024px) 176px, (min-width: 640px) 30vw, 100vw"
+                    style={{ objectPosition: imagePosition }}
+                    className={isLogo ? 'object-contain p-4' : 'object-cover'} />
+                </div>
+                <div className="flex min-w-0 flex-col gap-2 sm:py-1">
+                  <h3 id={`${id}-${code}`} className="text-xl font-semibold leading-tight decoration-primary-600 sm:text-2xl decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
+                    {datasetTitles[code]}<PiCaretRight aria-hidden="true" className="ml-1 inline text-base text-primary-700" />
+                  </h3>
+                  <p className="text-neutral-900">{datasetShortDescriptions[code]}</p>
+                  <span className="mt-auto pt-2 text-xs text-neutral-700">
+                    {imageAttribution}{imageLicense && ` (utsnitt) · ${imageLicense.name}`}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+export default function HomeDatasets() {
+  return (
+    <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-14 lg:pb-16">
+      <SchoolchildrenNews />
+      <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
+      <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
+    </div>
+  )
+}

@@ -16,6 +16,7 @@ import useSearchData from "@/state/hooks/search-data";
 import { GlobalContext } from "@/state/providers/global-provider";
 import { useMapSettings } from '@/state/zustand/persistent-map-settings';
 import { useNotificationStore } from "@/state/zustand/notification-store";
+import { syncReturnTarget } from "@/state/zustand/return-navigation";
 import { useSessionStore } from "@/state/zustand/session-store";
 import { useQueries } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
@@ -1158,6 +1159,7 @@ export default function MapExplorer() {
               // Update URL without triggering router events
               const newUrl = `${window.location.pathname}?${newParams.toString()}`;
               window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
+              syncReturnTarget();
 
             },
           })

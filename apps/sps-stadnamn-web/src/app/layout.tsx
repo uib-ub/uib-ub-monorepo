@@ -66,9 +66,6 @@ export default async function RootLayout({
         {/* Remove the Image component since we're using CSS background-image */}
 
         <GlobalProvider isMobile={isMobile} sosiVocab={sosiVocab || {}} coordinateVocab={coordinateVocab || {}}>
-          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[5001] focus:top-1 focus:py-3 focus:px-6 bg-primary-700 text-white no-underline self-center">
-            Gå til hovudinnhald
-          </a>
           <QueryProvider>
             {children}
           </QueryProvider>

@@ -47,7 +47,13 @@ export function getValueByPath(obj: any, path: string | undefined): any {
     }
 
     // No reduce needed if field instead of _source
-    return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+    return path.split('.').reduce((acc, part) => {
+      // In _source, fields such as rawData.BIBLIOGRAFI.TITTEL cross an array of records.
+      if (Array.isArray(acc) && !(part in acc)) {
+        return [...new Set(acc.flatMap(item => item?.[part] ?? []))]
+      }
+      return acc?.[part]
+    }, obj);
 
   }
 

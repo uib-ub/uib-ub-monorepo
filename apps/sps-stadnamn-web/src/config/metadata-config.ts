@@ -18,12 +18,14 @@ export interface DatasetPresentation {
     img: string;
     alt: string;
     imageAttribution: string;
+    imagePosition?: string;
     imageLicense?: { name: string, url: string };
     imageUrl?: { name: string, url: string };
     license: { name: string, url: string };
     attribution: string;
     links?: { title?: string, href: string, text?: string }[];
     subindices?: SubindexPresentation;
+    archiveUuid?: string;
     initMode?: string;
   }
 }
@@ -72,7 +74,7 @@ export const datasetTitles: DatasetTitles = {
   seta: "Seternamnarkivet",
   osm: "OpenStreetMap 2019",
   wikidata: "Wikidata",
-  //etym: "Etymologiregisteret"
+  etym: "Etymologiregisteret",
 }
 
 export const datasetDescriptions: Record<string, string> = {
@@ -88,7 +90,7 @@ export const datasetDescriptions: Record<string, string> = {
   m1838: "Matrikkelen av 1838 er eit landsomfattande register over jordeigedomar og namna og verdien deira. Dette var den første nye matrikkelen sidan 1665. Registeret omfattar nesten 43 000 gardar og 110 000 bruk, alle med namn, matrikkel- og løpenummer. Matrikkelen er den første heilnorske matrikkelen og dekkjer heile landet unnateke Finnmark, som ikkje vart matrikulert før om lag 150 år seinare.",
   m1886: "Matrikkelen av 1886 er ei oversikt over jordeigedomar i heile landet, med namn, matrikkelnummer og verdi. Som noko nytt vart gardsnummer og bruksnummer tekne i bruk. Alle landets fylke, unnateke Finnmark, er dekte. For kvart bruksnummer er gjeve gards- og bruksnamn, i alt nesten 208 000 matriklar. Matrikkelen vert rekna som den første moderne matrikkelen, fastsett etter det systemet vi kjenner i dag.",
   mu1950: "Matrikkelutkastet av 1950 var førebuinga til ein ny matrikkel for heile Noreg, men arbeidet vart aldri fullført. I staden vart kommunale eigedomsregister nytta. Utkastet dekkjer over 767 000 matriklar frå landkommunane i alle fylke unnateke Finnmark. Kvar matrikkel er oppgjeven med gards- og bruksnamn, matrikkelnummer og verdi.",
-  skul: "Skulebarnsoppskriftene var ein landsdekkjande dugnad i perioden 1931–1935, der skuleelevar samla inn stadnamn frå eigne bruk. Det vart samla inn stadnamn frå i alt 9700 matrikkelgardar i 13 fylke. Innsamlingsprosjektet vart organisert av namnegranskaren Gustav Indrebø (1889–1942), og omfattar totalt over 1 million namn. Dette datasettet omfattar inntil vidare berre fylka Nordland og Troms.",
+  skul: "I åra 1931–1935 samla skuleelevar inn stadnamn frå eigne bruk. Namnegranskaren Gustav Indrebø (1889–1942) organiserte den landsdekkjande dugnaden. Til saman samla elevane inn over ein million namn frå 9 700 matrikkelgardar i 13 fylke.\n\nDu kan søkje etter stadnamn både med og utan koordinatar. Førebels har vi berre koordinatar for namn frå Nordland og Troms.",
   sof: "Stadnamnsamlinga frå Fylkesarkivet i Sogn og Fjordane, no overført til Fylkesarkivet i Vestland, er resultatet av ei stor innsamling på 1980-talet frå Sogn og Fjordane og Møre og Romsdal. Supplerande innsamlingar vart òg gjorde i enkelte kommunar seinare.",
   tot: "Totennamn er ei samling av namn på gardar, bruk, småbruk, forsvunne stadnamn, skogteigar og jorder frå heile Toten. Materialet byggjer på kjeldemateriale samla inn til Norsk stadnamnarkiv ved Universitetet i Oslo. Arbeidet vart utført av Trond Nygård på oppdrag frå dåverande Seksjon for namnegransking. Prosjektet vart avslutta i 2007. Kartfesting vart gjort ved Språksamlingane i 2024.",
   ssr2016: "Datasettet Sentralt stadnamnregister 2016 byggjer på Kartverket sitt første gratis stadnamndatasett, opphavleg lansert i 2000. Stadnamna var del av søkjetenesta Norgesglaset, der det var mogleg å søkje på alle gateadresser i Noreg eller i ca. 700 000 stadnamn. Kartgrunnlaget til stadnamndatasettet var fem landsdekkjande kartseriar i målestokkane 1:2 millionar, 1:1 million, 1:250 000, 1:50 000 og 1:5 000. Norgesglaset vart i 2015 erstatta av tenesta Norgeskart, og i 2016 vart det noverande SSR lansert med ny datastruktur.",
@@ -105,13 +107,13 @@ export const datasetDescriptions: Record<string, string> = {
   snor: "Eit landsdekkjande datasett knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på og registrere stadnamn som elles ville gå tapt. Per 2025 inneheld basen namn frå 158 kommunar, der meir enn 95 kommunar har over 50 registrerte namn kvar. Alle innsamlings- og registreringsprosjekt som får støtte gjennom tilskotsordninga, må leggje inn stadnamna i denne databasen.",
   herad: "Heradsregisteret er ei omfattande samling i Norsk stadnamnarkiv som inneheld om lag 400 000 stadnamn frå heile Noreg. Kvar oppslag i registeret inneheld informasjon om namnet, uttalen, administrativ tilhøyrsle og kartreferansar. Tilleggsinformasjon om namnet eller lokaliteten er vanleg. Samlinga var grunnstamma i \"Den nasjonale stadnamnbasen\" og bidreg med unik dokumentasjon av norske stadnamn.",
   seta: "Seternamnarkivet er ei omfattande samling som inneheld 50 000 namn på setrar. Samlinga var opphavleg organisert i to seddelsamlingar — ei ordna etter herad og ei for heile landet. Registeret vart skanna i samband med Dokumentasjonsprosjektet og inngjekk i skanna versjon som del av \"Den nasjonale stadnamnbasen\".",
-  etym: ""
+  etym: "Etymologiregisteret byggjer på arkivkort frå Ortnamnsarkivet i Uppsala. Korta viser kva bøker og artiklar som omtalar nordiske stadnamn og namneledd. Du kan òg søkje i litteraturlista over kjeldene som korta viser til.",
 }
 
 export const datasetShortDescriptions: Record<string, string> = {
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
-  ssr: "Kartverket sitt offisielle register over stadnamn i Noreg. Språksamlingane hentar inn data minst ein gong i året, og organiserer oppslaga etter stadnamnnummer.",
+  ssr: "Kartverket sitt offisielle register over stadnamn i Noreg. Oppslaga er ordna etter stadnamnnummer.",
   wikidata: "",
   bsn: "Oppretta på 1950-talet, inneheld informasjon om namn på om lag 190 000 bustader frå dei fleste fylkene i Noreg.",
   hord: "Ei samling av 179 000 stadnamn frå tidlegare Hordaland fylke, inkludert smånamn for åkrar, utmark, lier, tjørn og fjell.",
@@ -128,7 +130,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   nrk: "NRK sitt stadnamnarkiv frå 1960 inneheld tilrådd uttale for 2000 stadnamn i Noreg. Uttalen kan ha endra seg sidan den gong.",
   m2010: "Eit datasett basert på GAB-registeret (Grunneiendom-, adresse- og bygningsregisteret), som var eit offentleg register over faste eigedomar i Noreg.",
   gn2019: "GeoNames 2019 gjev over 600 000 norske stadnamn med koordinater, høgd, administrative inndelingar og språkvariantar.",
-  geonames: "GeoNames er ein brukarstyrt geografisk database grunnlagd i 2005 og tilgjengeleg via ulike nettenester under Creative Commons-lisens. Databasen inneheld over 25 millionar geografiske namn for meir enn 11,8 millionar unike stader globalt, med meir enn 600 000 norske stadnamn. Data inkluderer namn på fleire språk, koordinater, høgd over havet, folketal, administrative inndelingar og postnummer. Alle koordinater nyttar World Geodetic System 1984 (WGS84). Brukarar kan redigere og forbetre databasen gjennom eit wiki-grensesnitt, noko som gjer GeoNames til eit levande og stadig oppdatert geografisk oppslagsverk.",
+  geonames: "GeoNames er ein internasjonal database med over 600 000 norske stadnamn, koordinatar og namn på fleire språk.",
   ft1900: "Folketeljinga 1900 inneheld ca. 160 000 stadnamn brukt i befolkningsstatistikk, tilgjengeleg i Digitalarkivet.",
   ft1910: "Folketeljinga 1910 inneheld ca. 175 000 stadnamn og informasjon om statsborgarskap, tilgjengeleg i Digitalarkivet.",
   frogn: "",
@@ -138,7 +140,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   snor: "Datasettet knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på namn som elles ville gå tapt.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
-  etym: ""
+  etym: "Arkivkort frå Uppsala som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
 
 }
 
@@ -160,6 +162,7 @@ export const publishDates: Record<string, string> = {
   tot: "2024-08-26",
   ssr2016: "2024-09-10",
   ssr: "2026-02-03",
+  etym: "2026-12-16",
   nrk: "2025-03-06",
   gn2019: "2025-03-13",
   geonames: "2025-10-30",
@@ -173,7 +176,6 @@ export const publishDates: Record<string, string> = {
   snor: "2025-04-25",
   herad: "2025-04-25",
   seta: "2025-04-25",
-  //etym: "2026-05-05"
 }
 
 
@@ -221,6 +223,9 @@ export const datasetPresentation: DatasetPresentation = {
   },
   rygh: {
     img: "/datasets/Prof_oluf_rygh.jpg",
+    subindices: {
+      rygh_g: { icon: "base" }
+    },
     alt: "Oluf Rygh, portrettfoto",
     imageAttribution: "Noregs geografiske oppmåling; retusjering: J. Nordhagen.",
     attribution: "Riksarkivet og Dokumentasjonsprosjektet. Berika av Språksamlingane",
@@ -240,10 +245,7 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
     attribution: "Berit Sandnes. Berika av Språksamlingane",
     subindices: {
-      leks_g: {
-        initMode: "list",
-        icon: "base"
-      }
+      leks_g: { icon: "base" }
     },
   },
   m1838: {
@@ -268,6 +270,7 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   },
   skul: {
+    archiveUuid: "dbf99896-d0a7-372e-805f-7053d4e00b1c",
     img: "/datasets/ubb-kk-n-520-005_sm.jpg",
     alt: "Interiør frå klasserom, jenteklasse",
     imageAttribution: "Avdeling for spesialsamlingar, Universitetsbiblioteket i Bergen",
@@ -384,9 +387,12 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   },
   etym: {
-    img: "/datasets/etym.png",
-    alt: "Etymologiregisteret",
-    imageAttribution: "",
+    img: "/datasets/etym-flag-countryside.jpg",
+    alt: "Det svenske flagget over ein kornåker",
+    imagePosition: "left top",
+    imageAttribution: "Håkan Dahlström",
+    imageUrl: { name: "Flag countryside", url: "https://commons.wikimedia.org/wiki/File:Flag_countryside_(3707792202).jpg" },
+    imageLicense: { name: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
     attribution: "Språksamlingane",
     license: licenses.ccby4,
   },
@@ -413,6 +419,10 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   }
 }
+
+export const listedDatasets = Object.keys(datasetTitles).filter(key =>
+  key !== 'all' && !key.includes('_') && datasetPresentation[key]
+)
 
 export const subpages: Record<string, string[]> = {
   leks: ["Nokre ord om nemningar, namngjeving og namnegransking", "Område- og bygdenamn", "Gards- og andre bustadnamn", "Elvenamn", "Innsjønamn", "Fjordnamn", "Øynamn", "Fjellnamn", "Seternamn"]

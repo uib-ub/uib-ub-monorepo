@@ -130,27 +130,27 @@
 
 
 
-  .carta-marina::before {
-    @apply absolute inset-0 z-[-1] h-full w-full;
-    content: '';
-    @apply bg-[url('/Carta_Marina_compressed.webp')] bg-cover bg-no-repeat bg-[center_40%];
-    animation: fadeIn 2s ease-in forwards;
-  }
-
   .carta-marina {
-    isolation: isolate;
+    @apply relative isolate bg-neutral-50;
   }
 
+  /* Keep Norway above the search controls and fade the map behind the cards. */
+  .carta-marina::before {
+    content: '';
+    @apply absolute inset-y-0 right-0 -z-10 bg-[url('/Carta_Marina_compressed.webp')] bg-no-repeat;
+    left: 49%;
+    background-size: max(125%, 43rem) auto;
+    background-position: 25% calc(50% - 10rem);
+    mask-image: linear-gradient(to right, transparent, black 45%),
+                linear-gradient(to bottom, black 45%, transparent);
+    mask-composite: intersect;
+    opacity: 0.22;
 
-  @screen md {
-    .carta-marina::before {
-      @apply bg-[center_25%];
+    @media (min-width: 40rem) {
+      background-position: 20% calc(50% - 6rem);
+      opacity: 0.28;
     }
   }
-
-
-
-
 
   .map-marker:hover>* {
     opacity: 1 !important;

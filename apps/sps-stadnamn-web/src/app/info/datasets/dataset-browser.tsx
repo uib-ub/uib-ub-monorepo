@@ -1,11 +1,12 @@
 'use client'
+import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import DatasetToolbar from '@/components/ui/dataset-toolbar';
-import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, typeNames } from '@/config/metadata-config';
+import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, listedDatasets, typeNames } from '@/config/metadata-config';
 import { fieldConfig } from '@/config/search-config';
 import { GlobalContext } from '@/state/providers/global-provider';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import VirtualKeyboard from '@/components/form/virtual-keyboard';
 import { PiCaretDownBold, PiCaretUpBold, PiMagnifyingGlass } from 'react-icons/pi';
 import DatasetStats from './dataset-stats';
@@ -39,10 +40,8 @@ export default function DatasetBrowser() {
 
   const allFeatures = Object.keys(featureNames);
   const allTypes = Object.keys(typeNames);
-  const totalValidDatasets = Object.keys(datasetTitles)
-    .filter(dataset => !dataset.includes("_") && dataset !== 'search' && dataset !== 'all').length;
+  const totalValidDatasets = listedDatasets.length
 
-  const [filteredDatasets, setFilteredDatasets] = useState<string[]>([])
   const { isMobile } = useContext(GlobalContext)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -103,46 +102,25 @@ export default function DatasetBrowser() {
     updateURL(selectedFilters, newSearchTerm, expandedOption);
   };
 
-  useEffect(() => {
-    const titleMatch: string[] = []
-    const contentMatch: string[] = []
-    const first_filtering = Object.keys(datasetTitles).filter(dataset => !dataset.includes("_"))
-      .filter(dataset => dataset != 'search' && dataset != 'all')
-      .filter(dataset =>
-        selectedFilters.every(filter => {
-          // Check if it's a feature
-          if (Object.keys(featureNames).includes(filter)) {
-            return (datasetFeatures as { [key: string]: string[] })[dataset]?.includes(filter);
-          }
-          // Check if it's a type
-          if (Object.keys(typeNames).includes(filter)) {
-            return (datasetTypes as { [key: string]: string[] })[dataset]?.includes(filter);
-          }
-          // If it's neither, it must be a field - check in fieldConfig
-          const fieldEntry = Object.values(fieldConfig.all).find(f => f.label === filter);
-          return fieldEntry?.datasets?.includes(dataset) || false;
-        })
-      )
-    // Datasets match
-    if (searchTerm?.length) {
+  const filteredDatasets = useMemo(() => {
+    const matches = listedDatasets.filter(dataset => selectedFilters.every(filter => {
+      if (Object.hasOwn(featureNames, filter)) return datasetFeatures[dataset]?.includes(filter)
+      if (Object.hasOwn(typeNames, filter)) return datasetTypes[dataset]?.includes(filter)
+      const field = Object.values(fieldConfig.all).find(f => f.label === filter)
+      return field?.datasets?.includes(dataset)
+    }))
 
-      first_filtering.forEach(dataset => {
-        if (datasetTitles[dataset].toLowerCase().includes(searchTerm.toLowerCase())) {
-          titleMatch.push(dataset)
-        }
-        else if (datasetDescriptions[dataset]?.toLowerCase().includes(searchTerm.toLowerCase())) {
-          contentMatch.push(dataset)
-        }
-      })
+    if (!searchTerm) return matches
 
-      setFilteredDatasets([...titleMatch, ...contentMatch])
+    const term = searchTerm.toLowerCase()
+    const titles: string[] = []
+    const descriptions: string[] = []
+    for (const dataset of matches) {
+      if (datasetTitles[dataset].toLowerCase().includes(term)) titles.push(dataset)
+      else if (datasetDescriptions[dataset]?.toLowerCase().includes(term)) descriptions.push(dataset)
     }
-    else {
-      setFilteredDatasets(first_filtering)
-    }
-  }
-    , [searchTerm, selectedFilters])
-
+    return [...titles, ...descriptions]
+  }, [searchTerm, selectedFilters])
 
   useEffect(() => {
     fetch('/api/stats').then(response => response.json()).then(data => {
@@ -308,7 +286,7 @@ export default function DatasetBrowser() {
         <h2 className='!text-neutral-800 font-semibold !text-base !mt-0 !p-0 xl:!h-8 !mb-2 items-center flex !font-sans sr-only xl:not-sr-only'>Treff: {filteredDatasets.length} / {totalValidDatasets}</h2>
 
         <ul className="flex flex-col w-full divide-y divide-neutral-200 !p-0 !list-none">
-          {filteredDatasets.filter(datasset => datasetPresentation[datasset]).map((itemDataset) => (
+          {filteredDatasets.map((itemDataset) => (
             <li key={itemDataset} className={`w-full !py-4 ${searchParams.get('dataset') == itemDataset ? 'bg-accent-50 border-accent-200' : ''}`}>
               <div className="grid grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[10rem_minmax(0,1fr)] gap-x-4 items-start xl:items-stretch">
                 <div className={`w-20 xl:w-40 h-20 xl:h-auto xl:self-stretch ${datasetPresentation[itemDataset].img.endsWith('.svg') ? 'bg-neutral-100 p-2 rounded' : ''}`}>
@@ -317,12 +295,12 @@ export default function DatasetBrowser() {
                     alt=""
                     width="256"
                     height="256"
-                    className={`w-full h-full object-cover sepia-[25%] grayscale-[50%] rounded ${datasetPresentation[itemDataset].img.endsWith('.svg')
-                        ? 'object-contain'
-                        : 'object-cover'
-                      }`}
+                    style={{ objectPosition: datasetPresentation[itemDataset].imagePosition }}
+                    className={`w-full h-full rounded ${datasetPresentation[itemDataset].img.endsWith('.svg') ? 'object-contain' : 'object-cover'} ${datasetPresentation[itemDataset].imageLicense ? '' : 'sepia-[25%] grayscale-[50%]'}`}
                   />
-                  <small id={itemDataset + "_attribution"} className="text-neutral-700 text-xs p-1 sr-only">{datasetPresentation[itemDataset].imageAttribution}</small>
+                  {!datasetPresentation[itemDataset].imageLicense && (
+                    <small className="sr-only">{datasetPresentation[itemDataset].imageAttribution}</small>
+                  )}
                 </div>
 
                 {/* Content column */}
@@ -354,6 +332,11 @@ export default function DatasetBrowser() {
                     {datasetShortDescriptions[itemDataset]}
                   </p>
                   <DatasetToolbar itemDataset={itemDataset} />
+                </div>
+              )}
+              {datasetPresentation[itemDataset].imageLicense && (
+                <div className="mt-3 text-xs xl:ml-44">
+                  <DatasetImageCredit dataset={itemDataset} thumbnail />
                 </div>
               )}
             </li>

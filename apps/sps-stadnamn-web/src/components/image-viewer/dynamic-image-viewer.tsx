@@ -18,7 +18,31 @@ function assertAllowedIiifUrl(url: URL) {
   }
 }
 
-const DynamicImageViewer = ({ images, manifestDataset, manifestId }: { images: Record<string, any>[], manifestDataset: string, manifestId: string }) => {
+const norwegian = {
+  loading: 'Lastar inn bilde', error: 'Kunne ikke laste bildet',
+  zoomOut: 'Zoom ut', zoomIn: 'Zoom inn', reset: 'Nullstill zoom',
+  full: 'Fullskjerm', exit: 'Lukk fullskjerm', prev: 'Forrige side', next: 'Neste side',
+}
+
+const labels = {
+  nb: { ...norwegian, loading: 'Laster inn bilde' },
+  nn: { ...norwegian, loading: 'Lastar inn bilete', error: 'Kunne ikkje laste biletet', prev: 'Førre side' },
+  en: {
+    loading: 'Loading image', error: 'Could not load the image',
+    zoomOut: 'Zoom out', zoomIn: 'Zoom in', reset: 'Reset zoom',
+    full: 'Full screen', exit: 'Exit full screen', prev: 'Previous page', next: 'Next page',
+  },
+}
+
+type ViewerProps = {
+  images: Record<string, any>[]
+  manifestDataset: string
+  manifestId: string
+  lang?: keyof typeof labels
+}
+
+const DynamicImageViewer = ({ images, manifestDataset, manifestId, lang }: ViewerProps) => {
+  const t = lang ? labels[lang] : norwegian
   const viewerRef = useRef<HTMLDivElement | null>(null);
   const viewer = useRef<OpenSeadragon.Viewer | null>(null);
   const [numberOfPages, setNumberOfPages] = useState(0);
@@ -208,36 +232,36 @@ const DynamicImageViewer = ({ images, manifestDataset, manifestId }: { images: R
   return (
     <div className='w-full h-full relative'>
       {error ? (
-        <div className="pt-10"><ErrorMessage error={{ error }} message="Kunne ikke laste bildet" /></div>
+        <div className="pt-10"><ErrorMessage error={{ error }} message={t.error} /></div>
       ) : isLoading ? (
         <div className='absolute top-0 left-0 w-full h-full text-white bg-neutral-950/40 flex items-center justify-center z-[1000]'>
-          <Spinner status="Lastar inn bilde" className='w-20 h-20' />
+          <Spinner status={t.loading} className='w-20 h-20' />
         </div>
       ) : null}
       {(!isMobile || snappedPosition != 'middle') && <div className={`absolute right-0 flex z-[1000] gap-2 p-2 text-white`}>
         {!isMobile && <>
           <RoundIconButton
             onClick={() => viewer.current?.viewport.zoomBy(0.5)}
-            label="Zoom ut">
+            label={t.zoomOut}>
             <PiMagnifyingGlassMinusBold className='text-xl xl:text-base' />
           </RoundIconButton>
           <RoundIconButton
           onClick={() => viewer.current?.viewport.zoomBy(1.5)}
-          label="Zoom inn">
+          label={t.zoomIn}>
           <PiMagnifyingGlassPlusBold className='text-xl xl:text-base' />
         </RoundIconButton>
           </>}
         {(!isMobile || !navOpen) && (
           <RoundIconButton
             onClick={() => viewer.current?.viewport.goHome()}
-            label="Nullstill zoom">
+            label={t.reset}>
             <PiArrowClockwiseBold className='text-xl xl:text-base' />
           </RoundIconButton>
         )}
         {(!isMobile || !navOpen) && (
           <RoundIconButton
             onClick={handleFullscreenClick}
-            label="Fullskjerm">
+            label={t.full}>
             <PiCornersOutBold className='text-xl xl:text-base' />
           </RoundIconButton>
         )}
@@ -251,14 +275,14 @@ const DynamicImageViewer = ({ images, manifestDataset, manifestId }: { images: R
         <IconButton
           className="p-3"
           onClick={() => handleGoToPage(currentPage - 1)}
-          label="Forrige side">
+          label={t.prev}>
           <PiCaretLeftFill aria-hidden="true" />
         </IconButton>
         <span className='text-base'>{`${currentPage + 1}/${numberOfPages}`}</span>
         <IconButton
           className="p-3"
           onClick={() => handleGoToPage(currentPage + 1)}
-          label="Neste side">
+          label={t.next}>
           <PiCaretRightFill aria-hidden="true" />
         </IconButton>
 
@@ -270,7 +294,7 @@ const DynamicImageViewer = ({ images, manifestDataset, manifestId }: { images: R
             <RoundIconButton
               onClick={handleFullscreenClick}
 
-              label="Lukk fullskjerm">
+              label={t.exit}>
               <PiXBold aria-hidden="true" />
             </RoundIconButton>
           </div>
