@@ -9,12 +9,12 @@ function links(itemDataset: string, detail = true) {
   return Array.from(html.matchAll(/href="([^"]+)"/g), match => match[1].replaceAll('&amp;', '&'))
 }
 
-test('every dataset page has the overview actions without a link to itself', () => {
+test('the dataset list and the dataset page offer the same actions', () => {
   for (const key of Object.keys(datasetPresentation).filter(key => key !== 'all')) {
     const detail = links(key)
     assert.ok(detail.includes(`/search?dataset=${key}&sourceView=on`) ||
       detail.includes(`/search?dataset=${key}&sourceView=on&mode=table`), key)
-    assert.deepEqual(links(key, false), [...detail, `/info/datasets/${key}`])
+    assert.deepEqual(links(key, false), detail)
   }
 })
 

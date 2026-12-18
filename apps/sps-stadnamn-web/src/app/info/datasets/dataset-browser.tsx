@@ -1,9 +1,10 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { PiCaretDownBold, PiMagnifyingGlass } from 'react-icons/pi'
+import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
 import VirtualKeyboard from '@/components/form/virtual-keyboard'
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import DatasetToolbar from '@/components/ui/dataset-toolbar'
@@ -48,15 +49,22 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
   const logo = info.img.endsWith('.svg')
   const date = publishDates[code]
 
-  return <li className={`grid grid-cols-[clamp(4rem,17vw,5rem)_minmax(0,1fr)] items-center gap-x-3 gap-y-3 py-4
-    sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-6 sm:py-5 lg:grid-cols-[9rem_minmax(0,1fr)_auto] lg:py-6
+  // Beside the text, the image fills the row so its bottom edge lines up with the toolbar.
+  return <li className={`grid grid-cols-[clamp(4rem,40vw-4rem,7rem)_minmax(0,1fr)] items-center gap-3 py-5
+    min-[480px]:grid-cols-[9rem_minmax(0,1fr)] min-[480px]:grid-rows-[1fr_auto] min-[480px]:items-start min-[480px]:gap-x-4
+    sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:py-6
     ${highlighted ? 'bg-accent-50' : ''}`}>
-    <Image src={info.img} alt="" width={288} height={216} style={{ objectPosition: info.imagePosition }}
-      className={`aspect-[4/3] w-full rounded-md bg-neutral-100 sm:row-span-2 sm:self-start lg:row-span-1 lg:self-center ${logo ? 'object-contain p-2' : 'object-cover'}`} />
-    <div className="contents min-w-0 sm:flex sm:flex-col sm:gap-2">
+    <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:row-span-2 min-[480px]:aspect-auto min-[480px]:min-h-27 min-[480px]:self-stretch sm:min-h-33 lg:min-h-40">
+      <Image src={info.img} alt="" fill sizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px"
+        style={{ objectPosition: info.imagePosition }} className={logo ? 'object-contain p-2' : 'object-cover'} />
+    </div>
+    <div className="contents min-w-0 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2">
       <div className="min-w-0">
         <h3 className="m-0 py-0 text-xl font-semibold leading-tight text-neutral-950 [overflow-wrap:anywhere] sm:text-2xl">
-          {datasetTitles[code]}
+          <Link href={`/info/datasets/${code}`}
+            className="rounded-sm no-underline decoration-primary-600 decoration-2 underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800">
+            {datasetTitles[code]}<PiCaretRight aria-hidden className="ml-1 inline text-base text-primary-700" />
+          </Link>
         </h3>
         <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-neutral-800 sm:gap-x-5">
           {count != null && <span><strong className="font-semibold">{count.toLocaleString('nb-NO')}</strong> oppslag</span>}
@@ -68,7 +76,7 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
         ? <div className="col-span-full text-xs"><DatasetImageCredit dataset={code} thumbnail /></div>
         : <span className="sr-only">{info.imageAttribution}</span>}
     </div>
-    <div className="col-span-full min-w-0 sm:col-start-2 lg:col-auto lg:max-w-md">
+    <div className="col-span-full min-w-0 min-[480px]:col-start-2">
       <DatasetToolbar itemDataset={code} />
     </div>
   </li>

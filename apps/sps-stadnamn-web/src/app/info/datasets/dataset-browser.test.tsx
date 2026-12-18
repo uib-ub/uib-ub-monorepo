@@ -21,7 +21,6 @@ test('dataset results group the description, publication date and actions in a l
   assert.ok(item)
   assert.match(item, /<time dateTime="2024-02-07">07\.02\.2024<\/time>/i)
   assert.match(item, /href="\/search\?dataset=hord/)
-  assert.match(item, /href="\/info\/datasets\/hord"/)
+  assert.match(item, /<h3[^>]*><a[^>]*href="\/info\/datasets\/hord"[^>]*>Hordanamn/)
   assert.match(item, /aria-label="Vis i søket – Hordanamn"/)
-  assert.match(item, /aria-label="Les meir om Hordanamn"/)
 })
