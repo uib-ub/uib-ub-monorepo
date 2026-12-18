@@ -8,7 +8,10 @@ import { ContextDefinition } from 'jsonld'
 import { endpointUrl } from '@shared/clients/sparql-chc-client'
 import { setQuery } from './set-query'
 import { constructIIIFCollection } from '@shared/mappers/iiif/constructIIIFCollection'
-import { SearchHit, SearchResponseBody } from '@elastic/elasticsearch/lib/api/types'
+import { estypes } from '@elastic/elasticsearch'
+
+type SearchHit = estypes.SearchHit
+type SearchResponseBody = estypes.SearchResponseBody
 import { JsonLdObj } from 'jsonld/jsonld-spec'
 
 const route = new OpenAPIHono()

@@ -2,6 +2,8 @@
   "extends": "typescript-config/base.json",
   "compilerOptions": {
     "isolatedModules": false,
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {

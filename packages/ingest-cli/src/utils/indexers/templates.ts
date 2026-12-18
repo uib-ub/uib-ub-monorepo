@@ -1,4 +1,6 @@
-import { IndicesPutIndexTemplateRequest } from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch'
+
+type IndicesPutIndexTemplateRequest = estypes.IndicesPutIndexTemplateRequest
 import { mappings } from './mappings';
 import { chcDataFieldTemplateComponent, chcCorePropertiesTemplateComponent, chcLabelTemplateComponent, chcMemberOfTemplateComponent, chcOwnersTemplateComponent, chcProductionTemplateComponent, chcSourceSettings } from './mappings/chc';
 

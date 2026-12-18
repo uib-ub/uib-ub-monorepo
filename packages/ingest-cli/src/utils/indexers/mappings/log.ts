@@ -1,4 +1,6 @@
-import { IndicesPutIndexTemplateRequest } from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch'
+
+type IndicesPutIndexTemplateRequest = estypes.IndicesPutIndexTemplateRequest
 
 export const logMappings: IndicesPutIndexTemplateRequest = {
   "name": "log-mappings",

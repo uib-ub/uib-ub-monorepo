@@ -52,10 +52,11 @@ app.get('/', (c) => {
 app.get('/items/:id', (c) => {
   const id = c.req.param('id')
   // Preserve query params in the redirect
-  const queryParams = c.req.query();
-  const queryString = Object.keys(queryParams).length > 0
-    ? '?' + new URLSearchParams(queryParams).toString()
-    : '';
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(c.req.query())) {
+    if (value !== undefined) search.append(key, value)
+  }
+  const queryString = search.size > 0 ? `?${search.toString()}` : ''
   return c.redirect(`/object/${id}${queryString}`, 301);
 })
 app.route('/object', items)

@@ -31,7 +31,15 @@
   },
   "overrides": {
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "ajv": {
+      "fast-uri": "3.1.9"
+    },
+    "@digitalbazaar/http-client": {
+      "undici": "6.29.2"
+    },
+    "css-what": "^8.1.0",
+    "node-html-markdown": "^0.1.6"
   },
   "packageManager": "npm@11.5.2"
 }

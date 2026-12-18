@@ -21,7 +21,8 @@ FROM oven/bun:${BUN_VERSION}-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 
-RUN addgroup --system honojs && \
+RUN addgroup --system honojs && \ 
+  apk upgrade --no-cache && \
   adduser --system --ingroup honojs honojs --uid 1001
 
 COPY --from=installer --chown=honojs:honojs /app /app
