@@ -44,8 +44,12 @@ export const sortOptions = {
   dato: 'Først lagt til',
 }
 
-const collator = new Intl.Collator('nn', { numeric: true, sensitivity: 'base' })
+// Browsers without Nynorsk collation must still sort æ, ø and å last, as the server does.
+const collator = new Intl.Collator(['nn', 'nb', 'no'], { numeric: true, sensitivity: 'base' })
 
+const byName = (a: string, b: string) => collator.compare(datasetTitles[a], datasetTitles[b])
+
+// By default the hits are sorted by name, with title hits before description hits in text searches.
 export function findDatasets(params: URLSearchParams, counts: DatasetCounts) {
   const selected = filters.flatMap(group => {
     const values = params.getAll(group.key)
@@ -61,17 +65,16 @@ export function findDatasets(params: URLSearchParams, counts: DatasetCounts) {
       text?.normalize().toLowerCase().includes(term))) descriptions.push(code)
   }
 
-  const hits = [...titles, ...descriptions]
+  const hits = [...titles.sort(byName), ...descriptions.sort(byName)]
   const sort = params.get('sort') ?? ''
   const direction = sort.startsWith('-') ? -1 : 1
   const key = sort.replace(/^-/, '')
   if (Object.hasOwn(sortOptions, sort)) {
     hits.sort((a, b) => {
-      const byName = collator.compare(datasetTitles[a], datasetTitles[b])
-      if (key === 'namn') return direction * byName
+      if (key === 'namn') return direction * byName(a, b)
       const first = key === 'dato' ? publishDates[a] : counts[a]?.doc_count
       const second = key === 'dato' ? publishDates[b] : counts[b]?.doc_count
-      if (first === second) return byName
+      if (first === second) return byName(a, b)
       if (first == null) return 1
       if (second == null) return -1
       return direction * (first < second ? -1 : 1)

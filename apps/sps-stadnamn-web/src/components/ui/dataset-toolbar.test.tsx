@@ -4,17 +4,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { datasetPresentation } from '@/config/metadata-config'
 import DatasetToolbar from './dataset-toolbar'
 
-function links(itemDataset: string, detail = true) {
-  const html = renderToStaticMarkup(<DatasetToolbar itemDataset={itemDataset} detail={detail} />)
+function links(itemDataset: string) {
+  const html = renderToStaticMarkup(<DatasetToolbar itemDataset={itemDataset} />)
   return Array.from(html.matchAll(/href="([^"]+)"/g), match => match[1].replaceAll('&amp;', '&'))
 }
 
-test('the dataset list and the dataset page offer the same actions', () => {
+test('every dataset page links to its search view', () => {
   for (const key of Object.keys(datasetPresentation).filter(key => key !== 'all')) {
-    const detail = links(key)
-    assert.ok(detail.includes(`/search?dataset=${key}&sourceView=on`) ||
-      detail.includes(`/search?dataset=${key}&sourceView=on&mode=table`), key)
-    assert.deepEqual(links(key, false), detail)
+    const hrefs = links(key)
+    assert.ok(hrefs.includes(`/search?dataset=${key}&sourceView=on`) ||
+      hrefs.includes(`/search?dataset=${key}&sourceView=on&mode=table`), key)
   }
 })
 
@@ -27,11 +26,9 @@ test('Skulebarnsoppskriftene links to its archive collection alongside search', 
     '/search?dataset=skul&sourceView=on',
     '/iiif/dbf99896-d0a7-372e-805f-7053d4e00b1c',
   ])
-  for (const detail of [true, false]) {
-    const html = renderToStaticMarkup(<DatasetToolbar itemDataset="skul" detail={detail} />)
-    assert.match(html, /href="\/search\?dataset=skul[^"]*"[^>]*>[^]*?Vis i søket<\/a>/)
-    assert.match(html, /href="\/iiif\/[^"]+"[^>]*>[^]*?Utforsk arkivet<\/a>/)
-  }
+  const html = renderToStaticMarkup(<DatasetToolbar itemDataset="skul" />)
+  assert.match(html, /href="\/search\?dataset=skul[^"]*"[^>]*>[^]*?Vis i søket<\/a>/)
+  assert.match(html, /href="\/iiif\/[^"]+"[^>]*>[^]*?Utforsk arkivet<\/a>/)
 })
 
 test('both Grunnord tables and the cadastral registers are available from their parent datasets', () => {

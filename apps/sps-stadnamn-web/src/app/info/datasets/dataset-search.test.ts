@@ -7,11 +7,13 @@ function search(query: string) {
   return findDatasets(new URLSearchParams(query), {})
 }
 
-test('an empty dataset search keeps the catalogue order, with title hits first for text searches', () => {
-  assert.deepEqual(search(''), listedDatasets)
+test('datasets are sorted by name by default, with title hits first for text searches', () => {
+  assert.deepEqual(search('').toSorted(), listedDatasets.toSorted())
+  assert.deepEqual(search(''), search('sort=namn'))
   const hits = search('search=+NoRsKe+')
   assert.equal(hits[0], 'rygh')
   assert.ok(hits.includes('geonames'))
+  assert.notDeepEqual(hits, search('search=norske&sort=namn'))
   assert.deepEqual(search('search=zzzzzzzz'), [])
 })
 

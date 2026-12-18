@@ -6,8 +6,6 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
 import VirtualKeyboard from '@/components/form/virtual-keyboard'
-import DatasetImageCredit from '@/components/ui/dataset-image-credit'
-import DatasetToolbar from '@/components/ui/dataset-toolbar'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, listedDatasets, publishDates } from '@/config/metadata-config'
 import { filters, findDatasets, sortOptions, type DatasetCounts } from './dataset-search'
 
@@ -49,12 +47,12 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
   const logo = info.img.endsWith('.svg')
   const date = publishDates[code]
 
-  // Beside the text, the image fills the row so its bottom edge lines up with the toolbar.
-  return <li className={`grid grid-cols-[clamp(4rem,40vw-4rem,7rem)_minmax(0,1fr)] items-center gap-3 py-5
-    min-[480px]:grid-cols-[9rem_minmax(0,1fr)] min-[480px]:grid-rows-[1fr_auto] min-[480px]:items-start min-[480px]:gap-x-4
-    sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:py-6
+  // The title link is stretched over the whole item, so the item must not contain other links.
+  return <li className={`relative grid grid-cols-[clamp(4rem,40vw-4rem,7rem)_minmax(0,1fr)] items-center gap-3 py-5
+    min-[480px]:grid-cols-[9rem_minmax(0,1fr)] min-[480px]:items-start min-[480px]:gap-x-4
+    sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[12rem_minmax(0,1fr)]
     ${highlighted ? 'bg-accent-50' : ''}`}>
-    <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:row-span-2 min-[480px]:aspect-auto min-[480px]:min-h-27 min-[480px]:self-stretch sm:min-h-33 lg:min-h-40">
+    <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:aspect-3/2">
       <Image src={info.img} alt="" fill sizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px"
         style={{ objectPosition: info.imagePosition }} className={logo ? 'object-contain p-2' : 'object-cover'} />
     </div>
@@ -62,7 +60,7 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
       <div className="min-w-0">
         <h3 className="m-0 py-0 text-xl font-semibold leading-tight text-neutral-950 [overflow-wrap:anywhere] sm:text-2xl">
           <Link href={`/info/datasets/${code}`}
-            className="rounded-sm no-underline decoration-primary-600 decoration-2 underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800">
+            className="no-underline decoration-primary-600 decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-800">
             {datasetTitles[code]}<PiCaretRight aria-hidden className="ml-1 inline text-base text-primary-700" />
           </Link>
         </h3>
@@ -72,12 +70,9 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
         </div>
       </div>
       {datasetShortDescriptions[code] && <p className="col-span-full max-w-[80ch] text-pretty pb-0 text-neutral-900">{datasetShortDescriptions[code]}</p>}
-      {info.imageLicense
-        ? <div className="col-span-full text-xs"><DatasetImageCredit dataset={code} thumbnail /></div>
-        : <span className="sr-only">{info.imageAttribution}</span>}
-    </div>
-    <div className="col-span-full min-w-0 min-[480px]:col-start-2">
-      <DatasetToolbar itemDataset={code} />
+      <span className={info.imageLicense ? 'col-span-full text-xs text-neutral-700' : 'sr-only'}>
+        {info.imageAttribution}{info.imageLicense && ` (utsnitt) · ${info.imageLicense.name}`}
+      </span>
     </div>
   </li>
 }
@@ -172,9 +167,9 @@ export default function DatasetBrowser() {
         </h2>
         {hits.length > 0 && <label className="flex max-w-full flex-wrap items-center gap-2 text-sm">
           <span className="sr-only min-[480px]:not-sr-only">Sorter etter</span>
-          <select value={sort ?? ''} onChange={event => change('sort', event.target.value)}
+          <select value={sort ?? (query.trim() ? '' : 'namn')} onChange={event => change('sort', event.target.value)}
             className="min-h-11 max-w-full rounded-md border border-neutral-400 bg-white px-2 text-base focus:outline-2 focus:outline-accent-700 sm:min-h-10">
-            <option value="">Standard</option>
+            {query.trim() && <option value="">Beste treff</option>}
             {Object.entries(sortOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>}
