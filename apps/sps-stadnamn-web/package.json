@@ -11,7 +11,7 @@
   "dependencies": {
     "@mdx-js/loader": "3.1.1",
     "@mdx-js/react": "3.1.1",
-    "@next/mdx": "16.4.6",
+    "@next/mdx": "16.5.2",
     "@radix-ui/react-alert-dialog": "1.2.1",
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@radix-ui/react-tooltip": "1.4.1",
@@ -22,7 +22,7 @@
     "jspdf": "4.2.1",
     "jszip": "3.10.2",
     "leaflet": "1.9.4",
-    "next": "16.4.6",
+    "next": "16.5.2",
     "next-mdx-remote": "6.0.0",
     "next-plausible": "3.12.5",
     "openseadragon": "6.1.1",
