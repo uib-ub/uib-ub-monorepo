@@ -1,7 +1,10 @@
+@layer theme, base, clover, components, utilities;
+
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 @import 'tw-animate-css';
+@import '@nulib/clover/styles.css';
 @import '../../registry/uib-ub/items/content-grid/components/styles/content-grid.css';
 
 /* UIB design tokens / palettes */

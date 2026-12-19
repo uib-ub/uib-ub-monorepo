@@ -3,30 +3,26 @@
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 
-const Image = dynamic(
-  () => import('@samvera/clover-iiif/image').then((Clover) => Clover.default),
-  {
-    ssr: false,
-    loading: () => <div className="w-full aspect-video bg-gray-100 animate-pulse" />,
-  },
-);
+const Canvas = dynamic(() => import('@nulib/clover/canvas').then((mod) => mod.Canvas), {
+  ssr: false,
+  loading: () => <div className="w-full aspect-video bg-gray-100 animate-pulse" />,
+});
 
-const customTheme = {
-  showNavigator: false,
-  showHomeControl: true,
-  showControlPanel: true,
-  showZoomControl: true,
-  showFullPageControl: true,
-  showNavigationControl: true,
-  showRotationControl: false,
-};
+/**
+ * In Clover 3.x these were `openSeadragonConfig` toggles. Clover 4 has one
+ * control bar on the Canvas: `navigator` for the overview, and `controls`
+ * for the view controls (zoom, full page and the home/reset control are
+ * on by default; rotation is left off, as before).
+ */
+const canvasControls = { rotation: false } as const;
 
 export const IIIFImage = ({ src, className }: { src: string, className?: string }) => {
   return (
     <div className={cn('iiif-image-wrapper block w-full h-96', className)}>
-      <Image
+      <Canvas
         src={src}
-        openSeadragonConfig={customTheme}
+        navigator
+        controls={canvasControls}
       />
     </div>
   );
