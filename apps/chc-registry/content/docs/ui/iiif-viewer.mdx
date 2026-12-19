@@ -3,16 +3,16 @@ title: IIIF Viewer
 description: A IIIF viewer component
 ---
 
-Based on [Clover](https://samvera-labs.github.io/clover-iiif) by Samvera Labs.
+Based on [Clover](https://clover.iiif.library.northwestern.edu) by Northwestern University Libraries.
 
 ## Preview
 
 <Tabs items={['preview', 'code']}>
   <Tab>
-    <ComponentPreview name='iiif-viewer-demo'/>
+    <ComponentPreview name='iiif-manifest-demo'/>
   </Tab>
   <Tab>
-    <ComponentSource name='iiif-viewer-demo' />
+    <ComponentSource name='iiif-manifest-demo' />
   </Tab>
 </Tabs>
 
@@ -42,12 +42,12 @@ pnpm dlx shadcn@latest add https://chc-registry.vercel.app/r/iiif-viewer.json
 <Tabs items={['npm', 'pnpm']}>
   <Tab>
     ```sh
-npm install @samvera/clover-iiif
+npm install @nulib/clover
     ```
   </Tab>
   <Tab>
     ```sh 
-pnpm add @samvera/clover-iiif
+pnpm add @nulib/clover
     ```
   </Tab>
 </Tabs>
@@ -73,7 +73,7 @@ export const cn = (...inputs: ClassValue[]) => {
 
 ## i18n (translations)
 
-Clover ships with built-in i18n support. This registry configures it once at the app level so all `IIIFManifest` usages share the same translations.
+Clover ships with built-in i18n support. This registry configures it once at the app level so all IIIF viewer usages share the same translations.
 
 In a Next.js app using this component:
 
@@ -81,7 +81,7 @@ In a Next.js app using this component:
 // src/lib/clover-i18n.tsx
 'use client';
 
-import { initCloverI18n } from '@samvera/clover-iiif/i18n';
+import { initCloverI18n } from '@nulib/clover';
 
 let initialized = false;
 
@@ -114,4 +114,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-You can change the default language or add custom translations by updating the `initCloverI18n` call. See the official Clover docs for more options: https://samvera-labs.github.io/clover-iiif/docs/i18n
+You can change the default language or add custom translations by updating the `initCloverI18n` call. See the official Clover docs for more options: https://clover.iiif.library.northwestern.edu/docs/i18n

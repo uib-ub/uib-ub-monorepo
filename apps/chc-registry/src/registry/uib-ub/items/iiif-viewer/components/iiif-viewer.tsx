@@ -1,72 +1,47 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Skeleton } from '@/components/ui/skeleton';
 
-export const IIIFViewerSkeleton = () => (
-  <div className='absolute inset-0 flex items-center justify-center'>
-    <Skeleton className='flex items-center justify-center w-full h-full fade-in'>
-      Loading...
-    </Skeleton>
-  </div>
-);
-
-const Viewer = dynamic(
-  () => import('@samvera/clover-iiif/viewer').then((Clover) => Clover.default),
-  {
-    ssr: false,
-    loading: IIIFViewerSkeleton,
-  },
-);
-
-const customTheme = {
-  colors: {
-    /**
-     * Black and dark grays in a light theme.
-     * All must contrast to 4.5 or greater with `secondary`.
-     */
-    primary: "var(--color-bg-6)",
-    primaryMuted: "var(--color-bg-4)",
-    primaryAlt: "var(--color-bg-5)",
-
-    /**
-     * Key brand color(s).
-     * `accent` must contrast to 4.5 or greater with `secondary`.
-     */
-    accent: "var(--color-fg-4)",
-    accentMuted: "var(--color-fg-2)",
-    accentAlt: "var(--color-fg-3)",
-
-    /**
-     * White and light grays in a light theme.
-     * All must must contrast to 4.5 or greater with `primary` and  `accent`.
-     */
-    secondary: "var(--color-neutral-50)",
-    secondaryMuted: "var(--color-neutral-200)",
-    secondaryAlt: "var(--color-neutral-300)",
-  },
-  fonts: {
-    sans: "'Myriad Pro', 'Open Sans', sans-serif",
-    display: "'EB Garamond', Georgia, serif",
-  },
-};
-
-const options = {
-  canvasHeight: 'auto',
-  showIIIFBadge: false,
-  customLoadingComponent: () => (
-    <IIIFViewerSkeleton />
+const Viewer = dynamic(() => import('@nulib/clover'), {
+  ssr: false,
+  loading: () => (
+    <div className='absolute inset-0 flex items-center justify-center'>
+      <div className='flex items-center justify-center w-full h-full animate-pulse text-muted-foreground'>
+        Loading...
+      </div>
+    </div>
   ),
-};
+});
+
+/**
+ * Clover 4 themes through CSS custom properties (see
+ * https://clover.iiif.library.northwestern.edu/docs/styling), mapped to the UIB
+ * palette. These win over `@nulib/clover/styles.css` because the `clover` layer
+ * sits after Tailwind's in the `@layer` order of globals.css.
+ */
+const cloverTheme = {
+  '--clover-color-primary': 'var(--color-bg-6)',
+  '--clover-color-primary-muted': 'var(--color-bg-4)',
+  '--clover-color-primary-alt': 'var(--color-bg-5)',
+  '--clover-color-accent': 'var(--color-fg-4)',
+  '--clover-color-accent-muted': 'var(--color-fg-2)',
+  '--clover-color-accent-alt': 'var(--color-fg-3)',
+  '--clover-color-secondary': 'var(--color-neutral-50)',
+  '--clover-color-secondary-muted': 'var(--color-neutral-200)',
+  '--clover-color-secondary-alt': 'var(--color-neutral-300)',
+  '--clover-font-sans': "'Myriad Pro', 'Open Sans', sans-serif",
+  '--clover-font-display': "'EB Garamond', Georgia, serif",
+  /* `canvasHeight: 'auto'` in Clover 3.x */
+  '--clover-body-height': 'auto',
+} as const;
 
 export const IIIFViewer = ({ iiifContent }: { iiifContent: string }) => {
   return (
-    <div className='relative h-[70vh] w-full z-0'>
-      <Viewer
-        iiifContent={iiifContent}
-        customTheme={customTheme}
-        options={options}
-      />
+    <div
+      className='relative h-[70vh] w-full z-0'
+      style={cloverTheme}
+    >
+      <Viewer iiifContent={iiifContent} fill />
     </div>
   );
 };

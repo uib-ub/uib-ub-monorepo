@@ -1,6 +1,6 @@
 'use client';
 
-import { initCloverI18n } from '@samvera/clover-iiif/i18n';
+import { initCloverI18n } from '@nulib/clover';
 
 let initialized = false;
 
@@ -13,4 +13,3 @@ if (!initialized) {
 }
 
 export const CloverI18nProvider = () => null;
-
