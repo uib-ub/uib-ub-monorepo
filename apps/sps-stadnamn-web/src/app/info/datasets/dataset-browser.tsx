@@ -2,7 +2,6 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
 import VirtualKeyboard from '@/components/form/virtual-keyboard'
@@ -78,14 +77,14 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
 }
 
 export default function DatasetBrowser() {
-  const searchParams = useSearchParams()
-  const [params, setParams] = useState(() => new URLSearchParams(searchParams))
+  const [params, setParams] = useState(() => new URLSearchParams())
   const [counts, setCounts] = useState<DatasetCounts>({})
   const input = useRef<HTMLInputElement>(null)
   const results = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     const restore = () => setParams(new URLSearchParams(window.location.search))
+    restore()
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])

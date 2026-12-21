@@ -5,7 +5,14 @@ export default function robots(): MetadataRoute.Robots {
     rules: process.env.VERCEL_ENV === 'production' ? {
       userAgent: '*',
       allow: '/',
-      disallow: ['/search/', '/status', '/api', '/presentasjon'],
+      // Keep canonical records discoverable while avoiding combinations of
+      // filters, sort orders, pagination and return links.
+      disallow: [
+        '/search', '/api', '/presentasjon',
+        '/innsamlingskart?', '/innsamlingskart/*?',
+        '/etymologi?', '/etymologi/*?',
+        '/info/datasets?', '/iiif?', '/iiif/*?',
+      ],
     } : {
       userAgent: '*',
       disallow: '/',

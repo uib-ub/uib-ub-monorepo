@@ -82,8 +82,12 @@ export async function fetchIIIFCollectionItems(collection: string) {
     for (const hit of hits) items.push(hit._source)
     if (hits.length < size) return { items, status }
 
-    after = hits[hits.length - 1].sort
-    if (!after) return { items: null, status: 502 }
+    const next = hits[hits.length - 1].sort
+    // A repeated cursor would keep fetching the same cached batch forever.
+    if (!next || (after && next[0] === after[0] && next[1] === after[1])) {
+      return { items: null, status: 502 }
+    }
+    after = next
   }
 }
 

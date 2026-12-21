@@ -1,5 +1,4 @@
 import type { NextRequest } from 'next/server'
-import { datasetTitles } from './config/metadata-config'
 
 function getBaseUrlFromRequest(request: NextRequest): string {
     // Prefer the absolute request URL origin; this avoids any env var dependency
@@ -50,22 +49,6 @@ export async function proxy(request: NextRequest) {
     const url = new URL(request.url)
     const path = url.pathname.split('/')
     const baseUrl = getBaseUrlFromRequest(request)
-
-
-    // Return 404 if /status and not dev
-    if (path[1] == 'status' && process.env.NODE_ENV !== 'development') {
-        return Response.redirect(baseUrl + '/404', 302)
-    }
-
-    if (path[1] == 'search') {
-        const dataset = url.searchParams.getAll('dataset') || ['all']
-
-        if (!dataset.every(d => datasetTitles[d])) {
-            return Response.redirect(baseUrl + "/search", 302)
-        }
-        return
-    }
-
 
     if (path[1] == 'iiif' && path.length == 4) {
         const iiifRoute = path[2]
@@ -127,13 +110,13 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     matcher: [
-        '/uuid/:uuid*',
+        // Only file exports and IIIF subresource redirects need the proxy.
+        '/uuid/:file([^/]*[.][^/]*)/:path*',
         '/snid/:snid*',
         '/find-snid/:uuid*',
-        '/search',
         '/view/:path*',
-        '/iiif/:path*',
-        '/status',
+        '/iiif/:file([^/]*[.][^/]*)/:path*',
+        '/iiif/:type(canvas|annotationPage|annotation)/:id',
     ],
 }
 

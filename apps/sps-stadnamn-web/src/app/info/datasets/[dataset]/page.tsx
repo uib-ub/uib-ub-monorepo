@@ -9,6 +9,13 @@ import DatasetStats from "../dataset-stats";
 
 import SubpageNav from '@/components/layout/subpage-nav';
 
+export const dynamicParams = false
+export const revalidate = 900
+
+export function generateStaticParams() {
+    return Object.keys(datasetPresentation).map(dataset => ({ dataset }))
+}
+
 const icons: { [key: string]: ReactElement } = {
     "image": <PiArticleFill aria-hidden="true" />,
     "audio": <PiSpeakerHighFill aria-hidden="true" />,

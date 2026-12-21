@@ -2,10 +2,7 @@ import QueryProvider from "@/state/providers/query-provider";
 import type { Metadata } from "next";
 import PlausibleProvider from 'next-plausible';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
-import { headers } from "next/headers";
-import { userAgent } from "next/server";
-import GlobalProvider from "../state/providers/global-provider";
-import { fetchVocab } from "./api/_utils/actions";
+import { NavigationProvider } from "@/state/providers/global-provider";
 import "./globals.css";
 
 const serif = Source_Serif_4({
@@ -42,18 +39,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headersList = await headers();
-  const device = userAgent({ headers: headersList }).device;
-  const isMobile = device.type === 'mobile' || device.type === 'tablet'
-
-
-  const { coordinateVocab, sosiVocab } = await fetchVocab();
-
   return (
     <html
       lang="no"
@@ -63,13 +53,11 @@ export default async function RootLayout({
         <PlausibleProvider domain="stadnamn.no" />
       </head>
       <body className="bg-neutral-900 flex flex-col min-h-[100svh] overflow-x-hidden">
-        {/* Remove the Image component since we're using CSS background-image */}
-
-        <GlobalProvider isMobile={isMobile} sosiVocab={sosiVocab || {}} coordinateVocab={coordinateVocab || {}}>
+        <NavigationProvider>
           <QueryProvider>
             {children}
           </QueryProvider>
-        </GlobalProvider>
+        </NavigationProvider>
 
       </body>
     </html>
