@@ -11,6 +11,7 @@ const newest = Object.keys(publishDates)
 
 function SchoolchildrenNews() {
   const { img, alt, imageAttribution } = datasetPresentation.skul
+  const sourceLink = 'inline-flex min-h-11 items-center gap-1 underline-offset-[5px] after:mt-0 after:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
   return (
     <article id="home-content" tabIndex={-1} aria-labelledby="skul-news"
       className="grid scroll-mt-6 items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
@@ -26,17 +27,17 @@ function SchoolchildrenNews() {
         <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
           Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
         </p>
-        <div className="flex flex-wrap items-start gap-x-7 gap-y-4 pt-2 font-semibold max-md:flex-col md:items-center">
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className="inline-flex items-center gap-1 underline-offset-[5px]">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
+          <div className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-evenly">
+            <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className={sourceLink}>
               Kulturdirektoratet
             </a>
-            <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className="inline-flex items-center gap-1 underline-offset-[5px]">
+            <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className={sourceLink}>
               På Høyden
             </a>
           </div>
-          <Link className="btn btn-outline min-h-11 gap-2.5 text-base font-semibold" href="/info/datasets/skul">
-            Om {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="text-primary-700" />
+          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href="/info/datasets/skul">
+            {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="shrink-0 text-xl" />
           </Link>
         </div>
       </div>

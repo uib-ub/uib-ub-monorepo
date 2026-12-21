@@ -1,10 +1,13 @@
-/* Fade the map behind the totals and help links below the search field. */
-.hero::before {
-  left: 17%;
-  background-size: 40.625rem auto;
-  background-position: 26% calc(50% - 9rem);
-  mask-image: linear-gradient(to right, transparent, black 90%),
-              linear-gradient(to bottom, transparent 4rem, black 32%, transparent 56%);
+@media (width < 48rem) {
+  /* Start the crop just past the seam at 19.5% of the map, west of Norway. */
+  .hero::before {
+    left: 67%;
+    height: 9rem;
+    background-size: 450% auto;
+    background-position: 27% 55%;
+    mask-image: linear-gradient(to right, transparent, black 90%),
+                linear-gradient(to bottom, rgb(0 0 0 / 50%), black 32%, black 60%, transparent);
+  }
 }
 
 @media (min-width: 48rem) {

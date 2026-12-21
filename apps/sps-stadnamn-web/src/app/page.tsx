@@ -18,15 +18,15 @@ export default async function Home() {
       <SkipLink href="#home-content" label="Hopp over søk og navigasjon" />
       <main id="main" tabIndex={-1} className="grow bg-white text-neutral-950">
         <div className={`carta-marina border-b border-neutral-300 ${styles.hero}`}>
-          <div className="mx-auto w-[89%] max-w-[74rem] pb-6 pt-10 md:w-[88%] md:pb-10 md:pt-15">
+          <div className="mx-auto w-[89%] max-w-[74rem] pb-3 pt-7 sm:pb-6 sm:pt-10 md:w-[88%] md:pb-10 md:pt-15">
             <h1 className="font-serif text-[clamp(2.3125rem,12.4vw,3.75rem)] leading-[1.09] tracking-[-0.052em] md:text-[clamp(3.5rem,6vw,5.3125rem)]">stadnamn.no</h1>
             <HomeSearchInput />
-            <div className="mt-3 flex max-w-[52.625rem] flex-wrap items-center justify-between gap-x-5 gap-y-1">
+            <div className="mt-6 grid max-w-[52.625rem] gap-6 sm:mt-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-5 sm:gap-y-1">
               {(groupCount != null || totalHits != null) && (
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-800 md:gap-x-4 md:text-base">
-                  {groupCount != null && <span><strong className="font-semibold">{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
-                  {groupCount != null && totalHits != null && <span aria-hidden="true" className="hidden size-[3px] rounded-full bg-neutral-500 min-[400px]:block" />}
-                  {totalHits != null && <span><strong className="font-semibold">{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-800 max-sm:text-center max-sm:*:flex-1 md:gap-x-4 md:text-base">
+                  {groupCount != null && <span><strong className="font-semibold max-sm:block max-sm:text-lg max-sm:text-neutral-950">{groupCount.toLocaleString('nb-NO')}</strong> namnegrupper</span>}
+                  {groupCount != null && totalHits != null && <span aria-hidden="true" className="hidden size-[3px] rounded-full bg-neutral-500 sm:block" />}
+                  {totalHits != null && <span><strong className="font-semibold max-sm:block max-sm:text-lg max-sm:text-neutral-950">{totalHits.toLocaleString('nb-NO')}</strong> kjeldepostar</span>}
                 </p>
               )}
               <HomeHelpNav />
