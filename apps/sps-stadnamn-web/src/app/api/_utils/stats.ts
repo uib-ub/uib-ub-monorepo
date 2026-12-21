@@ -35,7 +35,7 @@ export async function fetchIIIFStats() {
     }
   }, undefined, ['all', 'iiif']);
 
-  if (status !== 200) {
+  if (status !== 200 || stats?.timed_out || stats?._shards?.failed) {
     return null
   }
 
@@ -99,12 +99,13 @@ export async function fetchStats() {
     fetchIIIFStats()
   ]);
 
-  if (status != 200) {
-    return { error: "Failed to fetch stats", status: status }
+  const buckets = res?.aggregations?.datasets?.buckets
+  if (status !== 200 || res?.timed_out || res?._shards?.failed || !Array.isArray(buckets) ||
+      res?.aggregations?.groups?.unique_group_ids?.value == null || res?.hits?.total?.value == null) {
+    return { error: "Failed to fetch stats", status: status === 200 ? 502 : status }
   }
 
   // Split the datasets into datasets and subdatasets (the latter contain underscores)
-  const buckets = res.aggregations.datasets?.buckets || [];
   const datasets = buckets.reduce((acc: any, bucket: any) => {
     if (!bucket.key.includes('_')) {
       const [code, timestamp] = bucket.key.split('-').slice(2)

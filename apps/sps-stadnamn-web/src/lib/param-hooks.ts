@@ -15,7 +15,7 @@
  */
 
 'use client'
-import { contentSettings } from "@/config/server-config"
+import { facetConfig } from "@/config/search-config"
 import { GlobalContext } from "@/state/providers/global-provider"
 import { useSearchParams } from "next/navigation"
 import { useContext } from "react"
@@ -43,7 +43,7 @@ export function usePerspective() {
     if (datasetTag == 'base') {
         return 'base'
     }
-    if (datasetParams.length == 1) {
+    if (datasetParams.length == 1 && Object.hasOwn(facetConfig, datasetParams[0])) {
         return datasetParams[0]
     }
 
@@ -218,7 +218,8 @@ export function useDocParam() {
 
 export function useHideResultsOn() {
     const { isMobile } = useContext(GlobalContext)
-    return !isMobile && useGetParam('hideResults') == 'on'
+    const hideResults = useGetParam('hideResults')
+    return !isMobile && hideResults == 'on'
 }
 
 

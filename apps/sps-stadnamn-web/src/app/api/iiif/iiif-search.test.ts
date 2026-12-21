@@ -32,3 +32,14 @@ test('a partial Elasticsearch response cannot be exported as a complete collecti
   }))
   assert.deepEqual(await fetchIIIFCollectionItems('oslo'), { items: null, status: 502 })
 })
+
+test('a repeated full page stops the collection export instead of looping', async t => {
+  const hits = Array.from({ length: 250 }, (_, i) => ({ _source: { uuid: String(i) }, sort: [i, String(i)] }))
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++calls > 2) return Response.json({}, { status: 500 })
+    return Response.json({ hits: { hits } })
+  })
+  assert.deepEqual(await fetchIIIFCollectionItems('oslo'), { items: null, status: 502 })
+  assert.equal(calls, 2)
+})

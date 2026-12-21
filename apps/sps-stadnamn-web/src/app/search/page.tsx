@@ -1,5 +1,6 @@
-import { headers } from "next/headers";
-import { userAgent } from "next/server";
+import { redirect } from "next/navigation";
+import { datasetTitles } from "@/config/metadata-config";
+import { isMobileRequest } from "../device-layout";
 import MapInterface from "./map-interface";
 import MapWrapper from "@/components/map/map-wrapper";
 import TableExplorerWrapper from "@/components/table/table-explorer-wrapper";
@@ -20,14 +21,11 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const params = await searchParams
-  const { mode } = params
-  const headersList = await headers()
-  const device = userAgent({ headers: headersList }).device
-  const isMobile = device.type === 'mobile' || device.type === 'tablet'
-
-
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ mode?: string, dataset?: string | string[] }> }) {
+  const { mode, dataset = [] } = await searchParams
+  const datasets = Array.isArray(dataset) ? dataset : [dataset]
+  if (datasets.some(key => !Object.hasOwn(datasetTitles, key))) redirect('/search')
+  const isMobile = await isMobileRequest()
 
   return <main id="main" tabIndex={-1} className="bg-neutral-100 w-full h-full">
 

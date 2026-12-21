@@ -14,9 +14,9 @@ test('collection links follow Utvalde datasett and include their counts', () => 
   assert.deepEqual(links.map(([, href, content]) => [
     href, content.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
   ]), [
-    ['/info/datasets', 'Alle datasett 29'],
-    ['/innsamlingskart', 'Innsamlingskart 4 076'],
-    ['/iiif', 'Bilet- og lydarkiv 731 959'],
+    ['/info/datasets', 'Alle datasett 29 datasett'],
+    ['/innsamlingskart', 'Innsamlingskart 4 076 kart'],
+    ['/iiif', 'Bilet- og lydarkiv 731 959 bilete og lydopptak'],
   ])
 })
 

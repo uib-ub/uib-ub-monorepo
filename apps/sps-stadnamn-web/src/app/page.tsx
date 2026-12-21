@@ -10,6 +10,9 @@ import { fetchStats } from './api/_utils/stats'
 import HomeSearchInput from './home-search-input'
 import styles from './home.module.css'
 
+// Refresh public counts periodically, including after a temporary upstream failure.
+export const revalidate = 900
+
 export default async function Home() {
   const [{ iiifStats, totalHits, groupCount }, maps] = await Promise.all([fetchStats(), mapCount()])
 

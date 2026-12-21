@@ -3,7 +3,7 @@ import { facetConfig } from '@/config/search-config';
 import { usePerspective, useSourceViewOn } from '@/lib/param-hooks';
 import { syncReturnTarget } from '@/state/zustand/return-navigation';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { createContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 interface FacetOption {
   sort: 'doc_count' | 'asc' | 'desc';
@@ -29,8 +29,27 @@ export const GlobalContext = createContext({
   scrollToBrukRef: { current: null as ((activePoint: string) => void) | null },
 });
 
+// Keep the return path across route transitions without reading request headers
+// or search parameters while rendering public pages.
+export function NavigationProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const parentSearchUrl = useRef<string | null>(null)
+  const defaults = useContext(GlobalContext)
+  useEffect(() => {
+    syncReturnTarget()
+    if (pathname === '/') parentSearchUrl.current = null
+  }, [pathname])
+
+  return <GlobalContext.Provider value={{ ...defaults, parentSearchUrl }}>{children}</GlobalContext.Provider>
+}
+
+export function DeviceProvider({ children, isMobile }: { children: React.ReactNode, isMobile: boolean }) {
+  const context = useContext(GlobalContext)
+  return <GlobalContext.Provider value={{ ...context, isMobile }}>{children}</GlobalContext.Provider>
+}
+
 export default function GlobalProvider({ children, isMobile, sosiVocab, coordinateVocab }: { children: React.ReactNode, isMobile: boolean, sosiVocab: Record<string, any>, coordinateVocab: Record<string, any> }) {
-  const parentSearchUrl = useRef<string | null>(null);
+  const { parentSearchUrl: parentSearchUrlRef } = useContext(GlobalContext)
   const sourceViewOn = useSourceViewOn()
   const [facetOptions, setFacetOptions] = useState<Record<string, Record<string, Partial<FacetOption>>>>({});
   const perspective = usePerspective()
@@ -97,12 +116,10 @@ export default function GlobalProvider({ children, isMobile, sosiVocab, coordina
 
   useEffect(() => {
     syncReturnTarget()
-    if (pathname === '/') {
-      parentSearchUrl.current = null
-    } else if (pathname === '/search' && !searchParams.get('group') && !sourceViewOn) {
-      parentSearchUrl.current = allSearchParamsString ? `/search?${allSearchParamsString}` : '/search'
+    if (pathname === '/search' && !searchParams.get('group') && !sourceViewOn) {
+      parentSearchUrlRef.current = allSearchParamsString ? `/search?${allSearchParamsString}` : '/search'
     }
-  }, [pathname, searchParams, allSearchParamsString, sourceViewOn])
+  }, [pathname, searchParams, allSearchParamsString, sourceViewOn, parentSearchUrlRef])
 
   // Update localStorage when facet options change
   useEffect(() => {
@@ -151,7 +168,7 @@ export default function GlobalProvider({ children, isMobile, sosiVocab, coordina
   return (
     <GlobalContext.Provider
       value={{
-        parentSearchUrl,
+        parentSearchUrl: parentSearchUrlRef,
         mapFunctionRef,
         scrollableContentRef,
         scrollToBrukRef,

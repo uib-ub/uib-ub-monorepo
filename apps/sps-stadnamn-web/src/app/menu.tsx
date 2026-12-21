@@ -28,6 +28,9 @@ const menuGroups = [
 const menuLinks = [...legalLinks, ...collectionLinks, ...helpLinks]
 
 function SearchViews({ close }: { close: () => void }) {
+    const q = useQParam()
+    const setMenuOpen = useSessionStore((s) => s.setMenuOpen)
+    useEffect(() => { setMenuOpen(false) }, [q, setMenuOpen])
     const mode = useMode()
     const tree = useTreeParam()
     const zoom = useZoomParam()
@@ -64,7 +67,6 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
     const menuRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
     const { isMobile } = useContext(GlobalContext)
-    const q = useQParam()
     const isSearch = pathname === '/search'
     const activeHref = menuLinks.find(({ href }) => pathname === href || pathname.startsWith(href + '/'))?.href
     const current = (href: string) => activeHref === href ? 'page' : undefined
@@ -99,7 +101,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
 
     useEffect(() => {
         setMenuOpen(false);
-    }, [q, pathname, setMenuOpen]);
+    }, [pathname, setMenuOpen]);
 
     return (
         <div ref={menuRef} className="flex h-full items-center justify-center z-[10000]"

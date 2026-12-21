@@ -6,6 +6,14 @@ import fs from 'fs';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import path from 'path';
 
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return Object.entries(subpages).flatMap(([dataset, titles]) =>
+    titles.map((_, index) => ({ dataset, subpage: String(index + 1) }))
+  )
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ dataset: string, subpage: number }> }) {
   const { dataset, subpage } = await params
 

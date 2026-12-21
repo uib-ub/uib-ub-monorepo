@@ -37,7 +37,11 @@ function withIiifCorsHeaders(headers?: HeadersInit) {
 }
 
 function iiifJson(data: any, init?: ResponseInit) {
-  return Response.json(data, { ...init, headers: withIiifCorsHeaders(init?.headers) })
+  const headers = withIiifCorsHeaders(init?.headers)
+  if ((init?.status ?? 200) === 200 && (data.type === 'Manifest' || data.type === 'Collection')) {
+    headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=300')
+  }
+  return Response.json(data, { ...init, headers })
 }
 
 function getBaseUrlFromRequest(request: Request): string {
@@ -127,15 +131,17 @@ function buildAudioAnnotation(audio: any, manifestDataset: string, baseUrl: stri
 
 export async function buildManifest(request: Request, type: string) {
   const url = new URL(request.url);
-  const uuid: string = url.pathname.replace('.json', '').split('/').pop() as string
-  // validate that uuid is a string with correct length 
-  if (!uuid || uuid.length !== 36) {
+  const uuid = url.pathname.split('/').pop()?.replace(/\.json$/, '')
+  if (!uuid || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uuid)) {
     return iiifJson({ error: 'Invalid UUID' }, { status: 400 })
   }
 
   let doc
   if (type == 'collection' || type == 'manifest') {
-    doc = await fetchDoc({ uuid })
+    doc = await fetchDoc({ uuid, dataset: 'iiif_*' })
+    if (doc?.error) return iiifJson({ error: 'Could not load document' }, { status: 502 })
+    const expected = type === 'collection' ? 'Collection' : 'Manifest'
+    if (doc?._source?.type !== expected) return iiifJson({ error: 'Document not found' }, { status: 404 })
   }
 
   if (type == 'canvas' || type == 'annotationPage' || type == 'annotation') {
