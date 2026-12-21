@@ -72,6 +72,8 @@ export function href(params: Params, changes: Record<string, string | number | u
   const query = new URLSearchParams()
   const values = { ...params, ...changes }
   for (const key of [...fields, 'lang', 'tal', 'sort', 'side']) {
+    // Only lists need a page number. The back link derives it from the map's position.
+    if (id && key === 'side') continue
     const value = values[key]
     if (value && !Array.isArray(value)) query.set(key, String(value))
   }

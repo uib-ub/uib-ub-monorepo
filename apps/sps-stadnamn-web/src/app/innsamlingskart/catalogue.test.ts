@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { catalogue, mapCount, navigation, options, search, sheet } from './catalogue'
+import { catalogue, href, mapCount, navigation, options, search, sheet } from './catalogue'
 import { mapLanguage } from './language'
 
 function manifest(id: number, name = 'Akraberg') {
@@ -40,6 +40,16 @@ test('next and back links follow the filtered sort order across pages and retain
   assert.equal(last.prev, '/innsamlingskart/2?fylke=%C3%98stfold&lang=ENG&sort=-id')
   assert.equal(last.back, '/innsamlingskart?fylke=%C3%98stfold&lang=ENG&sort=-id&side=2#treff-1')
   assert.equal(navigation(rows, { ...params, id: '2' }, '1'), null)
+})
+
+test('map links drop the list page and back links use the current map position', () => {
+  const rows = Array.from({ length: 51 }, (_, i) => sheet(manifest(i + 1)))
+  const params = { tal: '50', side: '2' }
+  assert.equal(href(params, {}, '51'), '/innsamlingskart/51?tal=50')
+  assert.equal(navigation(rows, params, '51')?.prev, '/innsamlingskart/50?tal=50')
+  assert.equal(navigation(rows, params, '50')?.next, '/innsamlingskart/51?tal=50')
+  assert.equal(navigation(rows, params, '50')?.back, '/innsamlingskart?tal=50#treff-50')
+  assert.equal(navigation(rows, { tal: '50' }, '51')?.back, '/innsamlingskart?tal=50&side=2#treff-51')
 })
 
 test('map links override the saved language, with Nynorsk as the default', () => {
