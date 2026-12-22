@@ -4,12 +4,12 @@ import { legalLinks } from '@/config/navigation'
 
 const institutionLinks = [
   {
-    label: 'Språksamlingane',
-    href: 'https://www.uib.no/universitetsbiblioteket/spesialsamlingene/spraksamlingane',
-  },
-  {
     label: 'Universitetsbiblioteket',
     href: 'https://www.uib.no/universitetsbiblioteket',
+  },
+  {
+    label: 'Språksamlingane',
+    href: 'https://www.uib.no/universitetsbiblioteket/spesialsamlingene/spraksamlingane',
   },
 ]
 
