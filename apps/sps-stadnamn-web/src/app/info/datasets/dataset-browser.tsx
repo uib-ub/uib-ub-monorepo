@@ -58,7 +58,7 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
     <div className="contents min-w-0 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2">
       <div className="min-w-0">
         <h3 className="m-0 py-0 text-xl font-semibold leading-tight text-neutral-950 [overflow-wrap:anywhere] sm:text-2xl">
-          <Link href={`/info/datasets/${code}`}
+          <Link href={`/info/datasets/${code}`} prefetch={false}
             className="no-underline decoration-primary-600 decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-800">
             {datasetTitles[code]}<PiCaretRight aria-hidden className="ml-1 inline text-base text-primary-700" />
           </Link>

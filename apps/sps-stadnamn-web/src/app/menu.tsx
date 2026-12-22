@@ -27,6 +27,7 @@ const menuGroups = [
 // Match specific routes such as /info/datasets before /info.
 const menuLinks = [...legalLinks, ...collectionLinks, ...helpLinks]
 
+// The closed menu sits within Next.js's prefetch margin. Load its links only on navigation.
 function SearchViews({ close }: { close: () => void }) {
     const q = useQParam()
     const setMenuOpen = useSessionStore((s) => s.setMenuOpen)
@@ -38,19 +39,19 @@ function SearchViews({ close }: { close: () => void }) {
 
     return (
         <>
-            <Clickable link href="/search" onClick={close} only={{ zoom, center }}
+            <Clickable link prefetch={false} href="/search" onClick={close} only={{ zoom, center }}
                 aria-current={!tree && mode === 'map' ? 'page' : undefined} className={row}>
                 <PiMapTrifold aria-hidden="true" />Stadnamnsøk
             </Clickable>
             <ul className="text-lg">
                 <li>
-                    <Clickable link href="/search" onClick={close} only={{ tree: 'root', zoom, center }}
+                    <Clickable link prefetch={false} href="/search" onClick={close} only={{ tree: 'root', zoom, center }}
                         aria-current={tree ? 'page' : undefined} className={`${row} pl-11`}>
                         Hierarkisk vising
                     </Clickable>
                 </li>
                 <li>
-                    <Clickable link href="/search" onClick={close}
+                    <Clickable link prefetch={false} href="/search" onClick={close}
                         remove={['tree', 'activePoint', 'group', 'init']} add={{ mode: 'table' }}
                         aria-current={!tree && mode === 'table' ? 'page' : undefined} className={`${row} pl-11`}>
                         Tabellvising
@@ -122,7 +123,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
 
                 <nav id="top" aria-label="Hovudmeny" className="flex min-h-full flex-col text-xl">
                     <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-end bg-neutral-50 pl-14 pr-5">
-                        <Link onClick={close} href="/" className="flex items-center gap-3 no-underline">
+                        <Link prefetch={false} onClick={close} href="/" className="flex items-center gap-3 no-underline">
                             stadnamn.no<PiHouseFill className="text-neutral-800" aria-hidden="true" />
                         </Link>
                     </div>
@@ -132,7 +133,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                             {isSearch ? (
                                 <SearchViews close={close} />
                             ) : (
-                                <Link onClick={close} href="/search" className={row}>
+                                <Link prefetch={false} onClick={close} href="/search" className={row}>
                                     <PiMapTrifold aria-hidden="true" />Stadnamnsøk
                                 </Link>
                             )}
@@ -143,7 +144,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                         <ul key={name} aria-label={name} className="border-t border-neutral-200 py-2">
                             {links.map(({ href, label, icon: Icon }) => (
                                 <li key={href}>
-                                    <Link onClick={close} href={href} aria-current={current(href)}
+                                    <Link prefetch={false} onClick={close} href={href} aria-current={current(href)}
                                         className={href.startsWith('https:') ? `${row} external-link` : row}>
                                         <Icon aria-hidden="true" />{label}
                                     </Link>
@@ -155,7 +156,7 @@ export default function Menu({ shadow, autocompleteShowing }: { shadow?: boolean
                     <ul className="mt-auto border-t border-neutral-200 py-3 text-base">
                         {legalLinks.map(({ href, label }) => (
                             <li key={href}>
-                                <Link onClick={close} href={href} aria-current={current(href)}
+                                <Link prefetch={false} onClick={close} href={href} aria-current={current(href)}
                                     className={`${item} block [overflow-wrap:anywhere] ${href.startsWith('https:') ? 'external-link' : ''}`}>
                                     {label}
                                 </Link>

@@ -32,7 +32,7 @@ export default function Footer() {
       <div className="bg-neutral-950/90 p-6">
         <nav aria-label="Botnmeny" className="flex flex-col items-center justify-center gap-2 lg:flex-row lg:gap-6">
           {legalLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className="w-full px-4 py-2 lg:w-auto">{label}</Link>
+            <Link key={href} href={href} prefetch={false} className="w-full px-4 py-2 lg:w-auto">{label}</Link>
           ))}
         </nav>
       </div>

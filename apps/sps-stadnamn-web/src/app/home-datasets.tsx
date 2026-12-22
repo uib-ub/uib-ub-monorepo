@@ -36,7 +36,7 @@ function SchoolchildrenNews() {
               På Høyden
             </a>
           </div>
-          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href="/info/datasets/skul">
+          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href="/info/datasets/skul" prefetch={false}>
             {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="shrink-0 text-xl" />
           </Link>
         </div>
@@ -55,7 +55,7 @@ function DatasetSection({ id, title, codes }: { id: string, title: string, codes
           const isLogo = img.endsWith('.svg')
           return (
             <li key={code}>
-              <Link href={`/info/datasets/${code}`} aria-labelledby={`${id}-${code}`}
+              <Link href={`/info/datasets/${code}`} prefetch={false} aria-labelledby={`${id}-${code}`}
                 className="group flex h-full flex-col gap-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 sm:flex-row sm:gap-5">
                 <div className="relative aspect-video shrink-0 overflow-hidden rounded-sm bg-neutral-100 sm:aspect-auto sm:min-h-40 sm:w-[30%]">
                   <Image src={img} alt="" fill sizes="(min-width: 1024px) 176px, (min-width: 640px) 30vw, 100vw"
