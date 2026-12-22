@@ -1,7 +1,7 @@
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
-import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, subpages, typeNames } from "@/config/metadata-config";
+import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetPageTitles, datasetTypes, featureNames, subpages, typeNames } from "@/config/metadata-config";
 import DatasetToolbar from "@/components/ui/dataset-toolbar";
 import { ReactElement } from "react";
 import { PiArchiveFill, PiArticleFill, PiBinaryFill, PiBooksFill, PiBoxArrowDownFill, PiDatabaseFill, PiEarFill, PiGavelFill, PiLinkSimpleFill, PiMapPinLineFill, PiMapTrifoldFill, PiSpeakerHighFill, PiWallFill } from "react-icons/pi";
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ dataset: 
 
 
     return {
-        title: datasetTitles[dataset],
+        title: datasetPageTitles[dataset],
         description: datasetShortDescriptions[dataset]
     }
 }
@@ -50,8 +50,8 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
 
     return <div className="flex flex-col md:flex-row gap-8 lg:gap-12 page-info">
         <div className="min-w-0 md:flex-1">
-            <Breadcrumbs parentUrl={"/info/datasets"} parentName={["Informasjon", "Datasett"]} currentName={datasetTitles[dataset]} />
-            <h1 className="mt-6 mb-3 [overflow-wrap:anywhere]">{datasetTitles[dataset]}</h1>
+            <Breadcrumbs parentUrl={"/info/datasets"} parentName={["Informasjon", "Datasett"]} currentName={datasetPageTitles[dataset]} />
+            <h1 className="mt-6 mb-3 [overflow-wrap:anywhere]">{datasetPageTitles[dataset]}</h1>
             <div className="flex flex-col gap-5">
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                     <ul className='flex flex-wrap gap-x-4 gap-y-2 !px-0 !py-0 !my-0 text-neutral-900'>
@@ -71,7 +71,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                         ))}
                     </ul>
                 </div>
-                <DatasetStats statsItem={stats?.datasets?.[dataset]} itemDataset={dataset} />
+                <DatasetStats statsItem={dataset === 'snor' ? { doc_count: stats.fundedCount } : stats.datasets?.[dataset]} itemDataset={dataset} />
 
                 <DatasetToolbar itemDataset={dataset} />
                 <p className="max-w-prose whitespace-pre-line leading-relaxed">{datasetDescriptions[dataset]}</p>

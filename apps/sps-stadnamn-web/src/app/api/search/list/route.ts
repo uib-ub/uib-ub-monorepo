@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       baseSort.push({
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       })
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
       baseSort.push({
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       })
@@ -70,7 +72,7 @@ export async function POST(request: Request) {
     ...highlight ? { highlight } : {},
     "track_scores": true,
     "fields": ["group.adm1", "group.adm2", "group.id", "adm1", "adm2", "group.label", "uuid", "boost", "label", "location", "iiif", "sosi"],
-    ...(!sourceViewOn && !selectedGroup ? {
+    ...(!sourceViewOn && reservedParams.sourceView !== 'on' && !selectedGroup ? {
       "collapse": {
         "field": "group.id",
       }

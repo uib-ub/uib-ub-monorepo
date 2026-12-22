@@ -1,3 +1,4 @@
+import { registrationSearchHref } from "@/lib/registration-search"
 import { redirect } from "next/navigation";
 import { datasetTitles } from "@/config/metadata-config";
 import { isMobileRequest } from "../device-layout";
@@ -21,9 +22,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ mode?: string, dataset?: string | string[] }> }) {
-  const { mode, dataset = [] } = await searchParams
+export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams
+  const { mode, dataset = [] } = params
   const datasets = Array.isArray(dataset) ? dataset : [dataset]
+  if (datasets.includes('snor')) {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (value == null || key === 'dataset') continue
+      for (const item of Array.isArray(value) ? value : [value]) query.append(key, item)
+    }
+    if (datasets.every(code => code === 'snor')) redirect(registrationSearchHref(query))
+    for (const code of new Set(datasets.map(code => code === 'snor' ? 'reg' : code))) query.append('dataset', code)
+    redirect(`/search?${query}`)
+  }
   if (datasets.some(key => !Object.hasOwn(datasetTitles, key))) redirect('/search')
   const isMobile = await isMobileRequest()
 

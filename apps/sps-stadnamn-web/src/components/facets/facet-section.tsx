@@ -2,7 +2,8 @@
 import MiscOptions from "@/app/misc-options"
 import Clickable from "@/components/ui/clickable/clickable"
 import { datasetTitles } from "@/config/metadata-config"
-import { facetConfig } from "@/config/search-config"
+import { registrationFacetLabel, useRegistrationTeams } from '@/state/hooks/reg-teams'
+import { facetConfig, facetField } from "@/config/search-config"
 import { useFacetParam, useGetAllParam, useGetParam, useGroupParam, useMode, useOptionsOn, useOptionsParam, usePerspective, usePoint, useRadiusParam } from "@/lib/param-hooks"
 import { ReservedSearchParamKey } from "@/lib/reserved-param-types"
 import { useSearchQuery } from "@/lib/search-params"
@@ -145,6 +146,7 @@ export default function FacetSection() {
   const group = useGroupParam()
   const filterDataset = perspective == 'all' ? datasets.length == 1 ? datasets[0] : 'all' : perspective
   const { facetFilters, datasetFilters, searchQuery } = useSearchQuery()
+  const teamNames = useRegistrationTeams(searchParams.has('teamId'))
 
   const { isMobile } = useContext(GlobalContext)
   const optionsOn = useOptionsOn()
@@ -195,6 +197,9 @@ export default function FacetSection() {
       return datasetTitles[normalizedValue] || normalizedValue
     }
 
+    const registrationLabel = registrationFacetLabel(name, normalizedValue, teamNames)
+    if (registrationLabel) return registrationLabel
+
     const valueMap = getFacetValueMap(name)
     const baseValue = values[0]
 
@@ -235,7 +240,7 @@ export default function FacetSection() {
     ? facetConfig['all'].filter(f => {
       // Check if this facet field has count > 0 OR is currently being filtered
       if (f.specialFacet) return true;
-      const fieldName = f.key + ((f.type || f.keyword) ? '' : '.keyword');
+      const fieldName = facetField(f.key, f)
       const hasCount = facetFieldCounts?.[f.key]?.doc_count > 0 || facetFieldCounts?.[fieldName]?.doc_count > 0;
       const isFiltered = facetFilters.some(([key]) => key === f.key);
       return hasCount || isFiltered;
@@ -250,13 +255,13 @@ export default function FacetSection() {
     :
     facetConfig[filterDataset]?.filter(f => {
       if (f.specialFacet) return true;
-      const fieldName = f.key + ((f.type || f.keyword) ? '' : '.keyword');
+      const fieldName = facetField(f.key, f)
       const hasCount = facetFieldCounts?.[f.key]?.doc_count > 0 || facetFieldCounts?.[fieldName]?.doc_count > 0;
       const isFiltered = facetFilters.some(([key]) => key === f.key);
       return hasCount || isFiltered;
     });
 
-  const primaryFacetKeys = group ? ['sosi'] : ['adm']
+  const primaryFacetKeys = group ? ['sosi'] : filterDataset === 'reg' ? ['adm', 'teamId', 'sprakradetSupportYears'] : ['adm']
   const prioritizedFacetKeys = new Set<string>([
     ...primaryFacetKeys,
     ...facetFilters.map(([key]) => key),

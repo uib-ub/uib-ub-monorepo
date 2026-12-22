@@ -219,7 +219,7 @@ export const contentSettings: Record<string, ContentSettingsItem> = {
     cadastre: false,
     sort: ["_score", "label.keyword"]
   },
-  snor: {
+  reg: {
     display: 'map',
     adm: 2,
     cadastre: false,

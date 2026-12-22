@@ -45,12 +45,12 @@ export async function GET(request: Request) {
       if (reservedParams.q) {
         sortArray.push({ _score: 'desc' })
       }
-      sortArray.push({ boost: { order: 'desc', missing: '_last' } })
+      sortArray.push({ boost: { order: 'desc', missing: '_last', unmapped_type: 'double' } })
     } else {
       if (point) {
         sortArray.push({ _geo_distance: { location: point, order: 'asc' } })
       }
-      sortArray.push({ boost: { order: 'desc', missing: '_last' } })
+      sortArray.push({ boost: { order: 'desc', missing: '_last', unmapped_type: 'double' } })
       if (reservedParams.q) {
         sortArray.push({ _score: 'desc' })
       }

@@ -97,6 +97,15 @@ const labelDefaults = {
 } satisfies DatasetFieldConfigWithNoReservedKeys
 const required = { uuid, boost, label, dataset, name, year} //, resources }
 
+const registrationFacets = {
+  teamId: { label: "Innsamlingslag", facet, table, type: "keyword" },
+  sprakradetSupportYears: { label: "Støtteår frå Språkrådet", facet, type: "integer", numeric, table },
+} satisfies DatasetFieldConfig
+
+export function facetField(key: string, config: FieldConfigItem = baseAllConfig[key] ?? {}) {
+  return config.type || config.keyword ? key : `${key}.keyword`
+}
+
 const rawFieldConfig = {
 
   core_gnidu: {
@@ -471,9 +480,13 @@ const rawFieldConfig = {
     "misc.Land": { label: "Land", facet },
     ...identifiers,
   },
-  snor: {
-    ...required, adm, adm1, adm2,
-    ...identifiers,
+  reg: {
+    ...required, adm, adm1, adm2, h3,
+    altLabels: labelDefaults.altLabels,
+    ...registrationFacets,
+    teamName: { label: "Namn på innsamlingslag", result },
+    "rawData.locationTypeFreetext": { label: "Skildring av staden", result },
+    ...note,
   },
   etym: {
     ...required,
@@ -503,7 +516,7 @@ export const fieldConfig: Record<string, DatasetFieldConfig> = rawFieldConfig
 // First, store the original _index configuration
 // TODO: refactor so that required is not needed in the individual configs
 export const baseAllConfig: Record<string, FieldConfigItem> = {
-  ...required, adm, wikiAdm, adm1, adm2, sosi, ...cadastre,
+  ...required, adm, wikiAdm, adm1, adm2, sosi, ...cadastre, ...registrationFacets,
   "dataset": { label: "Datasett", facet, table },
   "cadastralIndex": { label: "Hierarki" },
   ...text,

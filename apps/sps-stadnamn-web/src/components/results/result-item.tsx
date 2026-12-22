@@ -149,7 +149,9 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                             <AdmInfo hit={hit} />
                         </span>
             
-            {hit.highlight && <>{formatHighlight(hit.highlight['content.html']?.[0] || hit.highlight['content.text']?.[0])}</>}
+            {docDataset === 'reg'
+                ? <span className="block [overflow-wrap:anywhere]">{hit.highlight?.['content.note']?.[0]?.replace(/<\/?mark>/g, '')}</span>
+                : hit.highlight && <>{formatHighlight(hit.highlight['content.html']?.[0] || hit.highlight['content.text']?.[0] || hit.highlight['content.note']?.[0] || '')}</>}
             
         </Clickable>
 

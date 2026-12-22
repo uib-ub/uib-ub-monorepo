@@ -1,7 +1,6 @@
 'use client'
 import { useDocParam } from '@/lib/param-hooks';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
 
 
 const docDataQuery = async (docUuid: string, docParams?: { docData: Record<string, any>, docDataset?: string }) => {
@@ -15,7 +14,7 @@ const docDataQuery = async (docUuid: string, docParams?: { docData: Record<strin
     }
 
 
-    const res = await fetch(`/api/doc?uuid=${docUuid}`)
+    const res = await fetch(`/api/doc?uuid=${encodeURIComponent(docUuid)}`, { cache: 'no-store' })
     if (!res.ok) {
         throw new Error('Failed to fetch doc')
     }
@@ -34,12 +33,12 @@ const docDataQuery = async (docUuid: string, docParams?: { docData: Record<strin
 }
 
 export default function useDocData(docParams?: { docData: Record<string, any>, docDataset?: string }) {
-    const searchParams = useSearchParams()
     const doc = useDocParam()
 
     const { data, error: docError, isLoading: docLoading, isRefetching: docRefetching, isFetchedAfterMount: docFetchedAfterMount } = useQuery({
         queryKey: ['doc', doc],
-        placeholderData: (prevData) => prevData,
+        staleTime: 0,
+        gcTime: 0,
         queryFn: async () => doc ? docDataQuery(doc, docParams) : null
     })
 

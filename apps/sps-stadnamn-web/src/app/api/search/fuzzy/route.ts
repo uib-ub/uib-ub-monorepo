@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     "sort": [
       {
         boost: {
+          unmapped_type: "double",
           order: "desc",
           missing: "_last"
         }

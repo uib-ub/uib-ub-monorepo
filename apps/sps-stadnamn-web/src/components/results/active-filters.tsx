@@ -2,6 +2,7 @@
 import Clickable from "@/components/ui/clickable/clickable"
 import ClickableIcon from "@/components/ui/clickable/clickable-icon"
 import { datasetTitles } from "@/config/metadata-config"
+import { registrationFacetLabel, useRegistrationTeams } from '@/state/hooks/reg-teams'
 import { fieldConfig } from "@/config/search-config"
 import { useMode, useFacetParam, useOptionsParam, usePerspective, useQParam, useFulltextOn } from "@/lib/param-hooks"
 import { ReservedSearchParamKey } from "@/lib/reserved-param-types"
@@ -15,6 +16,7 @@ export default function ActiveFilters() {
   const { searchQuery, facetFilters, datasetFilters } = useSearchQuery()
   const searchParams = useSearchParams()
   const perspective = usePerspective()
+  const teamNames = useRegistrationTeams(searchParams.has('teamId'))
 
   const fulltextOn = useFulltextOn()
   const qParam = useQParam()
@@ -62,6 +64,9 @@ export default function ActiveFilters() {
     const isExcluded = value.startsWith('!')
     const normalizedValue = isExcluded ? value.slice(1) : value
     const values = normalizedValue.split('__')
+
+    const registrationLabel = registrationFacetLabel(name, normalizedValue, teamNames)
+    if (registrationLabel) return registrationLabel
 
     // Add any special cases here
     if (values[0] == "_false" && (name == "adm" || name == "group.adm")) {

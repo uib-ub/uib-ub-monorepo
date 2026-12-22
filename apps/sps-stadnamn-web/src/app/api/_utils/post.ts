@@ -1,7 +1,48 @@
 
 export async function postQuery(perspective: string, query: any, search_type?: string, cacheTags: string[] = ['all']): Promise<any[]> {
 
-    // TODO: use the same variable name in prod and test
+    // A perspective can come directly from the request. Only internal IIIF
+    // and vocabulary queries use patterns. Team metadata has its own query.
+    if (perspective === 'snor' || perspective === 'reg_t' ||
+        (!/^[a-z0-9_]+$/.test(perspective) && !['iiif_*', 'vocab_*'].includes(perspective))) {
+        return [{ error: 'INVALID_DATASET' }, 400]
+    }
+
+    if (perspective === 'all') {
+        query = {
+            ...query,
+            query: {
+                bool: {
+                    must: query.query ?? { match_all: {} },
+                    must_not: [
+                        { prefix: { _index: 'search-stadnamn-reg_t-' } },
+                        { prefix: { _index: 'search-stadnamn-snor-' } },
+                    ],
+                },
+            },
+        }
+    }
+    return requestIndex(perspective, query, search_type, cacheTags)
+}
+
+export async function registrationTeamNames(): Promise<Record<string, string>> {
+    const [data, status] = await requestIndex('reg_t', {
+        size: 10000,
+        _source: ['uuid', 'teamName'],
+        track_total_hits: false,
+        sort: ['_doc'],
+    })
+    if (status !== 200) return {}
+    const names: Record<string, string> = {}
+    for (const { _source } of data.hits.hits) {
+        if (typeof _source?.uuid === 'string' && typeof _source.teamName === 'string') {
+            names[_source.uuid] = _source.teamName
+        }
+    }
+    return names
+}
+
+async function requestIndex(perspective: string, query: unknown, search_type?: string, cacheTags = ['all']): Promise<any[]> {
     const endpoint = process.env.STADNAMN_ES_ENDPOINT
     const token = process.env.STADNAMN_ES_TOKEN
     let res

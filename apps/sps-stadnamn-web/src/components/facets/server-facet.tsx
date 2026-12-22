@@ -1,4 +1,5 @@
 import { facetConfig, fieldConfig } from '@/config/search-config';
+import { registrationFacetLabel, useRegistrationTeams } from '@/state/hooks/reg-teams'
 import { useSearchQuery } from '@/lib/search-params';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,10 +28,14 @@ export default function ServerFacet() {
   const [clientSearch, setClientSearch] = useState(''); // For fields that have labels defined in the config files
   const availableFacets = useMemo(() => facetConfig[perspective], [perspective]);
   const facet = useFacetParam()
+  const teamNames = useRegistrationTeams(facet === 'teamId')
+  const localSearch = facet === 'datasets' || facet === 'teamId' || facet === 'sprakradetSupportYears'
   const [sortMode, setSortMode] = useState<'doc_count' | 'asc' | 'desc'>(availableFacets && availableFacets[0]?.sort || 'doc_count');
   const paramsExceptFacet = facet ? removeFilterParams(facet) : searchParams.toString()
 
-  const allCount = facetAggregation?.buckets ? facetAggregation.buckets.reduce((sum: number, item: { doc_count: number }) => sum + item.doc_count, 0) : 0;
+  const allCount = facetAggregation?.total ?? facetAggregation?.buckets?.reduce(
+    (sum: number, item: { doc_count: number }) => sum + item.doc_count, 0
+  ) ?? 0
 
   const facetCountMode = usePreferences((state) => state.facetCountMode);
 
@@ -48,7 +53,11 @@ export default function ServerFacet() {
         setFacetAggregation(es_data.aggregations?.[parent]?.[child])
       }
       else {
-        setFacetAggregation(es_data.aggregations?.[facet])
+        const aggregation = es_data.aggregations?.[facet]
+        // One registration may count towards several years.
+        setFacetAggregation(facet === 'sprakradetSupportYears'
+          ? { ...aggregation, total: es_data.hits?.total?.value }
+          : aggregation)
       }
 
       setFacetLoading(false);
@@ -61,7 +70,10 @@ export default function ServerFacet() {
     return null;
   }
 
-  const renderLabel = (key: string, label: string) => {
+  const renderLabel = (key: string, value: string | number) => {
+    const label = String(value)
+    const registrationLabel = registrationFacetLabel(key, label, teamNames)
+    if (registrationLabel) return registrationLabel
     // Use valueMap from facet configuration if available
     const facetConfigItem = availableFacets.find(f => f.key === key);
     const rawValue = label.split('__')[0];
@@ -92,7 +104,7 @@ export default function ServerFacet() {
     params.delete('init')
 
     existingValues
-      .filter(v => v !== value && v !== `!${value}`)
+      .filter(v => v !== value && v !== `!${value}` && !(facet === 'sprakradetSupportYears' && v === '_true'))
       .forEach(v => params.append(facet, v));
 
 
@@ -192,8 +204,8 @@ export default function ServerFacet() {
           <div className='flex gap-2 px-2 pt-1'>
             <div className='w-full h-10 relative'>
               <input
-                aria-label="Søk i fasett"
-                onChange={(e) => facet == 'datasets' ? setClientSearch(e.target.value) : setFacetSearch(e.target.value)}
+                aria-label={facet === 'teamId' ? 'Søk etter innsamlingslag' : facet === 'sprakradetSupportYears' ? 'Søk etter støtteår' : 'Søk i fasett'}
+                onChange={(e) => localSearch ? setClientSearch(e.target.value) : setFacetSearch(e.target.value)}
                 className="pl-8 w-full border rounded-md border-neutral-300 h-full px-2"
               />
               <span className="absolute left-2 top-1/2 transform -translate-y-1/2">
@@ -228,7 +240,7 @@ export default function ServerFacet() {
                               value={item.key}
                               onChange={(e) => { toggleFilter(e.target.checked, e.target.name, e.target.value) }}
                             />
-                            <span className="text-neutral-950 break-words lg:text-sm xl:text-base min-w-0">
+                            <span className="text-neutral-950 [overflow-wrap:anywhere] lg:text-sm xl:text-base min-w-0">
                               {renderLabel(facet, item.key)} <FacetBadge count={displayCount} mode={facetCountMode} />
                             </span>
                           </label>
@@ -243,7 +255,7 @@ export default function ServerFacet() {
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              toggleExclude(facet, item.key);
+                              toggleExclude(facet, String(item.key));
                             }}
                           >
                             <PiProhibit aria-hidden={true} />

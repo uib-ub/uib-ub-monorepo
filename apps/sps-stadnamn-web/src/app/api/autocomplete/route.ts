@@ -529,7 +529,7 @@ export async function GET(request: Request) {
     },
     "sort": [
       { "_score": "desc" },
-      { "boost": { "order": "desc", "missing": "_last" } }
+      { "boost": { "order": "desc", "missing": "_last", "unmapped_type": "double" } }
     ],
     "_source": false
   }

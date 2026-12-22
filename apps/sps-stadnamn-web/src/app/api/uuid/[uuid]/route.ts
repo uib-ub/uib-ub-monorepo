@@ -1,6 +1,10 @@
 import { fetchDoc } from '@/app/api/_utils/actions';
 import { defaultDoc2jsonld, doc2jsonld } from '@/config/rdf-config';
 
+function reply(body: unknown, status = 200) {
+    return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
+}
+
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ uuid: string }> }
@@ -23,18 +27,18 @@ export async function GET(
 
         // Check if data is undefined or has an error
         if (!data) {
-            return Response.json({ error: 'Document not found' }, { status: 404 });
+            return reply({ error: 'Document not found' }, 404);
         }
 
         if (data.error) {
-            return Response.json({ error: data.error }, { status: 404 });
+            return reply({ error: data.error }, data.status || 502);
         }
 
         switch (extension) {
             case 'geojson':
                 const geojson = {
                     "type": "Feature",
-                    "geometry": data._source.location,
+                    "geometry": data._source.location ?? null,
                     "properties": {
                         "id": data._source.uuid,
                         "label": data._source.label,
@@ -44,7 +48,7 @@ export async function GET(
                         "audio": data._source.audio
                     }
                 };
-                return Response.json(geojson);
+                return reply(geojson);
 
             case 'jsonld':
                 const docDataset = data._index.split('-')[2];
@@ -58,15 +62,15 @@ export async function GET(
                     ? doc2jsonld[docDataset as keyof typeof doc2jsonld](data._source, children)
                     : defaultDoc2jsonld(data._source, children);
 
-                return Response.json(jsonld);
+                return reply(jsonld);
 
             case 'json':
             default:
-                return Response.json(data);
+                return reply(data);
         }
 
     } catch (error) {
         console.error('Error in uuid API route:', error);
-        return Response.json({ error: 'Internal server error' }, { status: 500 });
+        return reply({ error: 'Internal server error' }, 500);
     }
 }

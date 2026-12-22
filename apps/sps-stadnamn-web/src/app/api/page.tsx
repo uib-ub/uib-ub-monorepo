@@ -34,6 +34,8 @@ const spec = {
         properties: {
           q: { type: "string", description: "Full-text search query (place name, area, etc.)." },
           dataset: { $ref: "#/components/schemas/DatasetCode", description: "Filter by dataset." },
+          teamId: { type: "string", description: "Registration team UUID (dataset=reg)." },
+          sprakradetSupportYears: { type: "string", description: "Repeat for any of several years, e.g. 2021 and 2024. Use _true for any recorded support or _false for none." },
           perspective: { type: "string", description: "Search perspective, e.g. 'all'. Defaults to 'all'." }
         }
       }

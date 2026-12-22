@@ -1,7 +1,7 @@
 
 import { extractFacets } from '../_utils/facets'
 import { postQuery } from '../_utils/post';
-import { base64UrlToString } from '@/lib/param-utils';
+import { registrationText, sourceLinks, textValues } from '@/lib/registration'
 import { fetchDoc } from '../_utils/actions';
 import { indexToCode } from '@/lib/utils';
 
@@ -28,6 +28,9 @@ const INNER_HIT_FIELDS = [
   "label",
   "links",
   "altLabels.label",
+  "altLabels",
+  "teamName",
+  "rawData.locationTypeFreetext",
   "attestations.label",
   "sosi",
   "content.html",
@@ -39,7 +42,7 @@ const INNER_HIT_FIELDS = [
   "misc.Enhetsnummer",
 ];
 
-const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid') => {
+const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid', filters: unknown[]) => {
   const baseFields = [
     "group.label",
     "label",
@@ -75,7 +78,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     "fields": baseFields,
     "query": {
       "bool": {
-        "filter": [{
+        "filter": [...filters, {
           "term": {
             [filterField]: id
           }
@@ -88,6 +91,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
       {
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       },
@@ -104,15 +108,18 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
           {
             "boost": {
               "order": "desc",
+              "unmapped_type": "double",
               "missing": "_last"
             }
           }
         ],
+        "_source": ["rawData.locationTypeFreetext"],
         "fields": INNER_HIT_FIELDS,
       }
     };
   }
   else {
+    query._source = ["rawData.locationTypeFreetext"]
     query.fields = [...baseFields, ...INNER_HIT_FIELDS]
   }
 
@@ -120,7 +127,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
 }
 
 export async function GET(request: Request) {
-  const { reservedParams } = extractFacets(request)
+  const { reservedParams, termFilters } = extractFacets(request)
 
   const perspective = reservedParams.perspective || 'all'
   const isSourceView = reservedParams.sourceView === 'on'
@@ -129,15 +136,17 @@ export async function GET(request: Request) {
   const itemId = reservedParams.id || ''
 
 
-  let [data, status] = await postQuery(perspective, buildResultCardQuery(itemId, useInnerHits, filterField), "dfs_query_then_fetch")
+  let [data, status] = await postQuery(perspective, buildResultCardQuery(itemId, useInnerHits, filterField, termFilters), "dfs_query_then_fetch")
 
   // Find group if the doc has been demoted within the group
   if (useInnerHits && data.hits?.hits.length === 0) {
     const doc = await fetchDoc({ uuid: itemId })
-    if (doc) {
-      [data, status] = await postQuery(perspective, buildResultCardQuery(doc._source.group.id, useInnerHits, 'group.id'), "dfs_query_then_fetch")
+    if (doc?._source?.group?.id) {
+      [data, status] = await postQuery(perspective, buildResultCardQuery(doc._source.group.id, useInnerHits, 'group.id', termFilters), "dfs_query_then_fetch")
     }
   }
+
+  if (status !== 200) return Response.json(data, { status })
 
   const iiifItems: any[] = []
   const seenIiif = new Set<string>()
@@ -196,10 +205,6 @@ export async function GET(request: Request) {
       seenDatasets.add(dataset)
     }
 
-    if (hit.fields?.['uuid'][0] == topHit?.fields?.['uuid'][0]) {
-      console.error("Duplicate UUID found in group data", hit.fields?.['uuid'][0])
-    }
-
     if (!location && hit.fields?.['location']?.[0]) {
       location = hit.fields?.['location']?.[0]
     }
@@ -216,13 +221,18 @@ export async function GET(request: Request) {
     if (hit.fields?.['sosi']?.[0]) sosi.add(hit.fields?.['sosi']?.[0])
 
     const textId = hit.fields?.['misc.Enhetsnummer']?.[0]
-    const rawLinks = hit.fields?.['links']?.[0]
-    const links: string[] =
-      Array.isArray(rawLinks)
-        ? rawLinks.filter((link: unknown): link is string => typeof link === 'string' && link.length > 0)
-        : typeof rawLinks === 'string' && rawLinks
-          ? [rawLinks]
-          : []
+    const links = sourceLinks(hit.fields?.links)
+    if (dataset === 'reg') {
+      textValues(hit.fields?.altLabels).forEach(addAdditionalLabel)
+      const text = registrationText(
+        hit._source?.rawData?.locationTypeFreetext ?? hit.fields?.['rawData.locationTypeFreetext'],
+        hit.fields?.['content.note'],
+      )
+      const teamName = textValues(hit.fields?.teamName)[0]
+      if (text || teamName || links.length) {
+        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links })
+      }
+    }
 
     if (hit.fields?.['iiif']?.[0] && !seenIiif.has(hit.fields?.['iiif']?.[0])) {
       seenIiif.add(hit.fields?.['iiif']?.[0])
@@ -231,13 +241,13 @@ export async function GET(request: Request) {
         dataset
       })
     }
-    if (!textId || !seenTextIds.has(textId)) {
+    if (dataset !== 'reg' && (!textId || !seenTextIds.has(textId))) {
       if (hit.fields?.['content.html']?.[0]) {
         seenTextIds.add(textId)
         textItems.push({
           text: hit.fields?.['content.html']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }
@@ -245,7 +255,7 @@ export async function GET(request: Request) {
         textItems.push({
           text: hit.fields?.['content.text']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }
@@ -253,7 +263,7 @@ export async function GET(request: Request) {
         textItems.push({
           text: hit.fields?.['content.note']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }

@@ -25,7 +25,7 @@ const baseNameFields = [
   "attestations.label^3",
 ]
 
-const fulltextFields = ["content.text", "content.html", "note"]
+const fulltextFields = ["content.text", "content.html", "content.note", "note"]
 const admFieldsWeighted = ["adm2^2", "group.adm2^2", "group.adm1^1.5", "adm1^1.5"]
 const gnrLikeFields = ["gnr", "mnr", "cadastre.gnr"]
 

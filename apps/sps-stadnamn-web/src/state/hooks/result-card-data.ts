@@ -2,21 +2,18 @@
 import { base64UrlToString } from '@/lib/param-utils';
 import { useSearchQuery } from '@/lib/search-params';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
-import { useGroupParam, useInitParam, useQParam, useSourceViewOn } from '@/lib/param-hooks';
+import { registrationFilters } from '@/lib/registration-search'
+import { useGroupParam, useInitParam, useSourceViewOn } from '@/lib/param-hooks';
 
 const resultCardDataQuery = async (
     id: string,
     sourceView: boolean,
-    group: string | null,
+    searchQueryString: string,
 ) => {
-    const newParams = new URLSearchParams();
+    const newParams = registrationFilters(new URLSearchParams(searchQueryString))
     newParams.set('id', id);
     if (sourceView) {
         newParams.set('sourceView', 'on');
-    }
-    if (group) {
-        newParams.delete('q');
     }
 
     const res = await fetch(`/api/card?${newParams.toString()}`);
@@ -52,11 +49,11 @@ export default function useResultCardData(itemId?: string | null, options?: UseR
     } = useQuery({
         queryKey: ['result-card', id, effectiveSourceView, searchQueryString],
         queryFn: async () =>
-            idDecoded ? resultCardDataQuery(idDecoded, effectiveSourceView, group) : null,
+            idDecoded ? resultCardDataQuery(idDecoded, effectiveSourceView, searchQueryString) : null,
         enabled: Boolean(idDecoded),
         // Avoid "blink" when navigating between results (init changes): keep the previous
         // card data rendered until the next one arrives.
-        placeholderData: keepPreviousData,
+        placeholderData: (data, previous) => previous?.queryKey[3] === searchQueryString ? keepPreviousData(data) : undefined,
 
     })
 

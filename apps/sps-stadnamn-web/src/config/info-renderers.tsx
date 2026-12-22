@@ -1,3 +1,4 @@
+import { registrationText, sourceLinks, textValues } from '@/lib/registration'
 import SourceLink from '@/components/results/card/source-link';
 import InfoPopover from '@/components/ui/info-popover';
 import LegacyChildren from '@/components/results/doc/legacy-children';
@@ -13,7 +14,27 @@ const getUniqueAltLabels = (source: any, prefLabel: string, altLabelKeys: string
 
 
 
-export const infoPageRenderers: Record<string, null | ((source: any) => ReactElement)> = {
+export const infoPageRenderers: Record<string, null | ((source: any) => ReactElement | null)> = {
+  reg: (source) => {
+    const text = registrationText(source.rawData?.locationTypeFreetext, source.content?.note)
+    const team = textValues(source.teamName)[0]
+    const years = Array.isArray(source.sprakradetSupportYears)
+      ? source.sprakradetSupportYears.filter(Number.isInteger).join(', ') : ''
+    const names = textValues(source.altLabels).filter(name => name !== source.label).join(', ')
+    const links = sourceLinks(source.links)
+    if (!text && !team && !years && !names && !links.length) return null
+    return <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+      {names && <div><strong>Andre namn</strong><div>{names}</div></div>}
+      {text && <p className="whitespace-pre-wrap">{text}</p>}
+      {team && <div><strong>Innsamlingslag</strong><div>
+        {source.teamId ? <Link href={`/search?dataset=reg&sourceView=on&teamId=${encodeURIComponent(source.teamId)}`}>{team}</Link> : team}
+      </div></div>}
+      {years && <div><strong>Støtteår frå Språkrådet</strong><div>{years}</div></div>}
+      {links.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {links.map(link => <SourceLink key={link} url={link} />)}
+      </div>}
+    </div>
+  },
   search: null,
   sof: null,
   rygh: (source: any) => {

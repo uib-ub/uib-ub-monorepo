@@ -1,3 +1,4 @@
+import { registrationSearchHref } from '@/lib/registration-search'
 import type { NextRequest } from 'next/server'
 
 function getBaseUrlFromRequest(request: NextRequest): string {
@@ -20,9 +21,19 @@ async function handleApiRedirect(apiUrl: string, baseUrl: string, redirectPathFn
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     try {
-        // Keep this Edge-safe: proxy fetch does not support Next's route-handler cache tags.
-        const response = await fetch(apiUrl, { signal: controller.signal, cache: 'force-cache' });
+        const response = await fetch(apiUrl, { signal: controller.signal, cache: redirectPathFn ? 'force-cache' : 'no-store' });
         clearTimeout(timeoutId);
+
+        // A file may appear, disappear and reappear at the same URL.
+        if (!redirectPathFn) {
+            return new Response(response.body, {
+                status: response.status,
+                headers: {
+                    'Content-Type': response.headers.get('Content-Type') || 'application/json',
+                    'Cache-Control': 'private, no-store',
+                },
+            })
+        }
 
         if (!response.ok) {
             return new Response('Not found', { status: 404 });
@@ -30,12 +41,7 @@ async function handleApiRedirect(apiUrl: string, baseUrl: string, redirectPathFn
 
         const data = await response.json();
 
-        if (redirectPathFn) {
-            const redirectPath = redirectPathFn(data);
-            return Response.redirect(baseUrl + redirectPath, 302);
-        }
-
-        return Response.json(data);
+        return Response.redirect(baseUrl + redirectPathFn(data), 302);
     } catch (error: any) {
         clearTimeout(timeoutId);
         if (error.name === 'AbortError') {
@@ -82,6 +88,7 @@ export async function proxy(request: NextRequest) {
         if (oldParams.get('q')) {
             newSearchParams.set('q', oldParams.get('q')!)
         }
+        if (dataset === 'snor') return Response.redirect(baseUrl + registrationSearchHref(newSearchParams), 302)
         newSearchParams.set('dataset', dataset)
 
         return Response.redirect(baseUrl + "/search?" + newSearchParams.toString(), 302)

@@ -37,12 +37,27 @@ import { useResultsScrollRestore, useScrollIndexParam } from "@/components/resul
 export default function SearchResults() {
   const { searchError, groupTotalHits, docTotalHits, noGeoGroupCount, totalHits, searchLoading } = useSearchData()
   const resultsContainerRef = useRef<HTMLDivElement>(null)
+  const activeCardRef = useRef<HTMLDivElement>(null)
+  const focusAfterSelection = useRef(false)
+  const focusAfterClose = useRef(false)
   const init = useInitParam()
   const group = useGroupParam()
   const qParam = useQParam()
   const sourceViewOn = useSourceViewOn()
   const { resultCardData: initResultCardData, resultCardLoading: initResultCardLoading } = useResultCardData()
   const initValue = init ? base64UrlToString(init) : null
+  // Activating a row replaces it with a card. Keep keyboard focus inside
+  // results without stealing it on initial load or selection from the map.
+  useEffect(() => {
+    if (focusAfterSelection.current && activeCardRef.current) {
+      activeCardRef.current.focus()
+      focusAfterSelection.current = false
+    }
+    if (focusAfterClose.current && !init) {
+      resultsContainerRef.current?.focus()
+      focusAfterClose.current = false
+    }
+  }, [init, initResultCardData])
   const { isMobile, scrollableContentRef } = useContext(GlobalContext)
   const point = usePoint()
   const { facetFilters, datasetFilters, searchQueryString, searchQuery } = useSearchQuery()
@@ -109,15 +124,15 @@ export default function SearchResults() {
   }, [addNotification, hasResultsError, removeNotification])
 
   return (
-    <div ref={resultsContainerRef} className={isMobile ? 'mb-28' : 'mb-0'}>
+    <div ref={resultsContainerRef} tabIndex={-1} role="region" aria-label="Søketreff" className={isMobile ? 'mb-28' : 'mb-0'}>
       {subpostNav.isSubpostNavigation && <ResultsListNavigator />}
       {init && (initResultCardLoading && !initResultCardData ? (
         <div className="relative">
           <ResultCardSkeleton hasIiif={initResultCardData?.iiifItems?.length > 0} />
         </div>
       ) : initResultCardData && (
-        <div className="relative" key={`init-${initValue}`}>
-          <ResultCard itemId={init} highlight={initResultCardData.highlight} hasIiif={initResultCardData?.iiifItems?.length > 0} mobilePreview={mobilePreview} />
+        <div className="relative" key={`init-${initValue}`} ref={activeCardRef} tabIndex={-1} role="group" aria-label={initResultCardData.label}>
+          <ResultCard itemId={init} onClose={() => { focusAfterClose.current = true }} highlight={initResultCardData.highlight} hasIiif={initResultCardData?.iiifItems?.length > 0} mobilePreview={mobilePreview} />
         </div>
       ))}
 
@@ -176,7 +191,7 @@ export default function SearchResults() {
               <>
                 {subpostNav.sameCoordinateHits.map((hit, i) => (
                   <li key={`samecoord-${hit?.fields?.uuid?.[0] ?? i}`} className="relative">
-                    <ResultItem hit={hit} />
+                    <ResultItem hit={hit} onClick={() => { focusAfterSelection.current = true }} />
                   </li>
                 ))}
 
@@ -250,7 +265,9 @@ export default function SearchResults() {
               }
               else if (itemData) {
                 if (!init || noGeoOn) {
-                  const uuid = itemData.fields.uuid[0]
+                  const uuid = itemData.fields.uuid?.[0]
+                  const cardId = sourceViewOn ? uuid : itemData.fields['group.id']?.[0] || uuid
+                  if (!cardId) return null
                   const isActive = scrollIndex === i
                   body = (
                     <div
@@ -263,7 +280,7 @@ export default function SearchResults() {
                       }
                     >
                       <ResultCard
-                        itemId={itemData.fields.uuid[0]}
+                        itemId={cardId}
                         scrollIndex={i}
                         hasIiif={hasIiif}
                         distanceMeters={itemData.distance}
@@ -276,6 +293,7 @@ export default function SearchResults() {
                   body = (
                     <ResultItem
                       hit={itemData}
+                      onClick={() => { focusAfterSelection.current = true }}
                     />
                   );
                 }

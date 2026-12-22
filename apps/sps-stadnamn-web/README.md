@@ -43,6 +43,17 @@ if [[ "$VERCEL_GIT_COMMIT_REF" =~ .*/.* ]] && ! [[ "$VERCEL_GIT_COMMIT_REF" =~ .
 ```
 
 
+## REG archive publication
+
+Run the local fixtures from this app directory with `node --import tsx --test src/app/api/registration.test.ts src/components/results/card/registration.test.tsx src/components/ui/dataset-toolbar.test.tsx`. They mock the search service.
+
+Before enabling REG, coordinate with the archive maintainer and check the following on an isolated reader.
+
+- Include `search-stadnamn-<env>-reg` in the `all` search alias. Keep `reg_t` separate for team names. Remove access to all old SNOR generations from the reader, including wildcard lookups.
+- Check that `teamId` and `redirects` are keywords and `sprakradetSupportYears` is an integer field. Verify team selection, suggestions, grouped results and map points. The SNOR view at `/search?dataset=reg&sourceView=on&sprakradetSupportYears=_true` requires an indexed year. Registrations with empty years still belong in REG.
+- Purge previously cached SNOR pages, redirects, API responses and file exports. After each publication or withdrawal, invalidate the app search cache via the existing authenticated `GET /api/invalidate-cache` and check external caches.
+- Test an old SNOR UUID and its current UUID before publication, after publication, after withdrawal and after republication with empty years. Expect 404, success, 404 and success for both identifiers. Check the canonical page redirect, the document API and each file format with cold and warm caches.
+
 ## .cursorignore
 Put this in .cursorignore to restrict cursor indexing to the stadnamn app
 ```text

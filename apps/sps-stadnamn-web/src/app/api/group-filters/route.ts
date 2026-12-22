@@ -34,6 +34,7 @@ export async function GET(request: Request) {
     "sort": [
         {
         boost: {
+          unmapped_type: "double",
             order: "desc",
             missing: "_last"
         }

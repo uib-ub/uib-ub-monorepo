@@ -1,52 +1,72 @@
 import 'server-only'
 import { postQuery } from './post'
 
-export async function fetchDoc(params: { uuid: string | string[], dataset?: string }) {
-    const { uuid, dataset } = params
-    // TODO: use the same variable name in prod and test
-    const endpoint = process.env.STADNAMN_ES_ENDPOINT
-    const token = process.env.STADNAMN_ES_TOKEN
+type Lookup = { uuid: string | string[], dataset?: string }
 
-    // Post a search query for the document
+// Unscoped readers also see non-place aliases. Exclude retired SNOR generations
+// and team metadata both in the query and when accepting the returned hits.
+export async function fetchDocumentSearch({ uuid, dataset = '*' }: Lookup) {
+    if (dataset === 'snor' || dataset === 'reg_t' ||
+        (!/^[a-z0-9_]+$/.test(dataset) && dataset !== '*' && dataset !== 'iiif_*')) {
+        return { error: 'INVALID_DATASET', status: 400 }
+    }
     const query = {
+        size: Array.isArray(uuid) ? uuid.length : 2,
         query: {
             bool: {
                 should: [
-                    Array.isArray(uuid) ? { terms: { uuid: uuid } } : { term: { uuid: uuid } },
+                    Array.isArray(uuid) ? { terms: { uuid } } : { term: { uuid } },
                     Array.isArray(uuid) ? { terms: { redirects: uuid } } : { term: { redirects: uuid } }
+                ],
+                minimum_should_match: 1,
+                must_not: [
+                    { prefix: { _index: 'search-stadnamn-snor-' } },
+                    { prefix: { _index: 'search-stadnamn-reg_t-' } }
                 ]
             }
         }
     }
 
-    const res = await fetch(`${endpoint}search-stadnamn-${process.env.SN_ENV}-${dataset ? dataset : '*'}/_search`, {
-        cache: 'force-cache',
-        next: {
-            tags: ['all']
-        },
+    const endpoint = process.env.STADNAMN_ES_ENDPOINT
+    const fresh = dataset === '*' || dataset === 'reg' || dataset === 'all'
+    const res = await fetch(`${endpoint}search-stadnamn-${process.env.SN_ENV}-${dataset}/_search`, {
+        ...(fresh ? { cache: 'no-store' as const } : { cache: 'force-cache' as const, next: { tags: ['all'] } }),
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `ApiKey ${token}`,
+            'Authorization': `ApiKey ${process.env.STADNAMN_ES_TOKEN}`,
         },
         body: JSON.stringify(query)
-    });
+    })
 
-
-    if (!res.ok) {
-        const errorResponse = await res.json();
-        if (errorResponse.error) {
-            return { error: errorResponse.error.type.toUpperCase(), status: errorResponse.status };
-        }
-        if (errorResponse.found == false) {
-            return { error: "DOCUMENT_NOT_FOUND", status: "404" }
-        }
-    }
     const data = await res.json()
-    //console.log(data)
+    if (!res.ok || data.timed_out || data._shards?.failed || !Array.isArray(data.hits?.hits)) {
+        return { error: data.error?.type?.toUpperCase() || 'SEARCH_FAILED', status: res.ok ? 502 : res.status }
+    }
 
-    return Array.isArray(uuid) ? data.hits.hhits : data.hits.hits[0]
+    const candidates = data.hits.hits.filter((hit: any) => {
+        const code = hit._index?.split('-')[2]
+        if (!code || !hit._source || code === 'snor' || code === 'reg_t') return false
+        if (code !== 'reg') return true
+        const { uuid: canonical, redirects } = hit._source
+        if (typeof canonical !== 'string' || !canonical) return false
+        const ids = Array.isArray(uuid) ? uuid : [uuid]
+        return ids.includes(canonical) || (Array.isArray(redirects) && redirects.some(id => ids.includes(id)))
+    })
+    // Never guess between conflicting registrations. Other collections may
+    // refer to an existing UUID via redirects, in which case prefer the UUID.
+    let hits = candidates
+    if (!Array.isArray(uuid) && candidates.length > 1) {
+        const exact = candidates.filter((hit: any) => hit._source.uuid === uuid)
+        hits = candidates.some((hit: any) => hit._index.split('-')[2] === 'reg') || exact.length !== 1 ? [] : exact
+    }
+    return { ...data, hits: { ...data.hits, total: { value: hits.length, relation: 'eq' }, hits } }
+}
 
+export async function fetchDoc(params: Lookup) {
+    const data = await fetchDocumentSearch(params)
+    if (data.error) return data
+    return Array.isArray(params.uuid) ? data.hits.hits : data.hits.hits[0]
 }
 
 export async function fetchIIFSuppage(params: { suppageType: string, suppageId: string }) {

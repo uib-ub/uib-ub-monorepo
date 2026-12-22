@@ -9,6 +9,7 @@ import { formatHighlight } from "@/lib/text-utils";
 interface ExpandableContentProps {
     text: string;
     hasHtmlTags: boolean;
+    plainText?: boolean;
     links?: string[];
     leadingLabel?: string;
     forceExpanded?: boolean;
@@ -20,6 +21,7 @@ interface ExpandableContentProps {
 export const ExpandableContent = ({
     text,
     hasHtmlTags,
+    plainText = false,
     links,
     leadingLabel,
     forceExpanded,
@@ -40,11 +42,11 @@ export const ExpandableContent = ({
         overflow: 'hidden'
     }
 
-    if (!text) return null;
+    if (!text && !links?.length) return null;
 
 
     // Only render processed HTML when fully expanded or when content is short
-    const processedText = isHighlight
+    const processedText = plainText ? text : isHighlight
         ? formatHighlight(text)
         : hasHtmlTags
             ? processHtmlContent(text, isExpanded || !isLong)
@@ -65,19 +67,15 @@ export const ExpandableContent = ({
                     </>
                 )}
                 <div
-                    className="[touch-action:pan-y] select-none [-webkit-user-select:none] [-webkit-touch-callout:none] pointer-events-none"
+                    className={plainText ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "[touch-action:pan-y] select-none [-webkit-user-select:none] [-webkit-touch-callout:none] pointer-events-none"}
                     style={clampStyle}
                 >
                     {processedText}
                 </div>
                 {Array.isArray(links) && links.length > 0 && (
-                    <>
-                        &nbsp;|&nbsp;
-                        {links.map((link) => (
-                                <SourceLink key={link} url={link} />
-
-                        ))}
-                    </>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
+                        {links.map((link) => <SourceLink key={link} url={link} />)}
+                    </div>
                 )}
             </div>
             {shouldShowToggle && (

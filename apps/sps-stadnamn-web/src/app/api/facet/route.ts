@@ -1,7 +1,7 @@
 import { extractFacets } from '../_utils/facets'
 import { getQueryString } from '../_utils/query-string';
 import { postQuery } from '../_utils/post';
-import { baseAllConfig } from '@/config/search-config';
+import { baseAllConfig, facetField as resolveFacetField } from '@/config/search-config';
 export async function GET(request: Request) {
   const params = Object.fromEntries(new URLSearchParams(new URL(request.url).search));
   const { termFilters, reservedParams } = extractFacets(request)
@@ -9,9 +9,10 @@ export async function GET(request: Request) {
   const facets = params.facets?.split(',')
   const { simple_query_string } = getQueryString(reservedParams)
 
-  let aggs;
+  let aggs: Record<string, any> = {}
+  const singleFacet = facets?.length === 1 ? facets[0] : undefined
+  const numeric = singleFacet && baseAllConfig[singleFacet]?.type === 'integer'
   if (facets) {
-    aggs = {}
     for (let i = facets.length - 1; i >= 0; i--) {
       const facetField = facets[i].split('__');
       const isNestedQuery = facetField.length > 1;
@@ -38,9 +39,9 @@ export async function GET(request: Request) {
         : {
           [facets[i]]: {
             terms: {
-              field: facets[i] === 'dataset' ? '_index' : `${facets[i]}${(baseAllConfig[facets[i] as keyof typeof baseAllConfig]?.keyword ?? false) ? '' : '.keyword'}`,
-              missing: "_false",
-              size: params.facetSearch ? 10 : 100,
+              field: facets[i] === 'dataset' ? '_index' : resolveFacetField(facets[i]),
+              ...(baseAllConfig[facets[i]]?.type === 'integer' ? {} : { missing: "_false" }),
+              size: facets[i] === 'teamId' ? 10000 : params.facetSearch ? 10 : 100,
               ...params.facetSort ? { order: { _key: params.facetSort } } : {},
             },
             ...(i < facets.length - 1 ? { aggs } : {})
@@ -51,8 +52,12 @@ export async function GET(request: Request) {
 
 
 
+  // A string sentinel cannot be used as the missing value of an integer field.
+  if (numeric && singleFacet) aggs.missingValues = { missing: { field: singleFacet } }
+
   const query = {
     size: 0,
+    ...(numeric ? { track_total_hits: true } : {}),
     aggs,
     query: { // todo:same filters as in search, except the active facet
       bool: {
@@ -72,5 +77,8 @@ export async function GET(request: Request) {
 
   const [data, status] = await postQuery(perspective, query)
 
+  if (numeric && singleFacet && data.aggregations?.missingValues?.doc_count) {
+    data.aggregations[singleFacet].buckets.push({ key: '_false', doc_count: data.aggregations.missingValues.doc_count })
+  }
   return Response.json(data, { status: status })
 }
