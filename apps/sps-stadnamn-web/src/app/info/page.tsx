@@ -9,45 +9,34 @@ export default function InfoPage() {
       <h1>Om stadnamn.no</h1>
 
       <p>
-        Stadnamn.no er Språksamlingane si nasjonale søketeneste for stadnamn.
-        Universitetsbiblioteket i Bergen har utvikla tenesta.
-      </p>
-
-      <p>
+        Stadnamn.no er Språksamlingane si nasjonale søketeneste for stadnamn, utvikla ved Universitetsbiblioteket i Bergen.
         Språksamlingane omfattar både fysiske og digitale vitskaplege ressursar som vart overførte
         frå Universitetet i Oslo til Universitetet i Bergen i 2016. Dei inneheld materiale for
         norske ordbøker, dialektforsking, namnegransking og terminologi.
       </p>
 
       <p>
-        Dei fleste av dei digitale og digitaliserte ressursane i Språksamlingane som gjeld stadnamn,
+        Dei fleste av ressursane i Språksamlingane som gjeld stadnamn
         er no tilgjengelege på stadnamn.no. Universitetsbiblioteket i Bergen har òg samla inn
         stadnamn frå andre kjelder. Vi ynskjer så langt det er mogleg å samle alle stadnamn i Noreg i eitt søk.
-      </p>
-
-      <p>
-        Vi har òg utvikla eit nytt registreringsverktøy for stadnamn. Det er inspirert av verktøyet
-        som Christian-Emil Smith Ore ved Universitetet i Oslo drifta fram til sommaren 2026.
-        Med dette overtok vi òg det tekniske ansvaret for innsamlingsarbeidet gjennom
-        tilskottsordninga til Språkrådet for innsamling av stadnamn.
+        Vi har òg utvikla eit registreringsverktøy for stadnamn inspirert av verktøyet
+        drifta av Christian-Emil Smith Ore ved Universitetet i Oslo fram til sommaren 2026.
+        Vi overtok òg det tekniske ansvaret for innsamlingsarbeidet støtta gjennom Språkrådet si tilskottsordning.
       </p>
 
       <p>
         Søketenesta har resultatvising og kartvising for alle kartfesta namn. I fleire datasett
         har vi henta inn koordinatar for namn som ikkje var kartfesta. Koordinatane kjem frå
         Sentralt stadnamnregister eller den digitale matrikkelen til Statens kartverk.
-      </p>
-
-      <p>
         Sidan det ikkje alltid er mogleg å kartfeste stader heilt presist, viser vi kor presis
         kartfestinga er. Dei mest presise lokaliseringane er merkte som lokalitetspunkt,
         adressepunkt eller bygningspunkt, medan dei minst presise er merkte som
         hovudteigssentroide eller gardsnummersentroide.
       </p>
 
-      <p>
-        Vi legg til nye datasett med jamne mellomrom etter kvart som dei vert ferdige.
-      </p>
+      
+
+      <SubpageNav items={infoPages} />
 
       <h2>Les meir</h2>
       <ul>
@@ -62,8 +51,6 @@ export default function InfoPage() {
           </a>
         </li>
       </ul>
-
-      <SubpageNav items={infoPages} />
     </div>
   )
 }
