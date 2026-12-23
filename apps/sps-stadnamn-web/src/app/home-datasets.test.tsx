@@ -47,17 +47,21 @@ test('the second news item links to all registrations and explains the scope', (
   assert.ok(reg.includes('href="/info/datasets/reg"'))
 })
 
-test('each news paragraph ends with Les meir and has a dataset-specific search button', () => {
+test('each news item has adjacent Info and Søk i datasettet actions after the text', () => {
   for (const code of ['skul', 'reg']) {
     const article = html.split(`id="${code}-news"`)[1].split('</article>')[0]
     const paragraph = article.match(/<p\b[^]*?<\/p>/)?.[0]
     assert.ok(paragraph)
-    assert.ok(paragraph.includes(`href="/info/datasets/${code}"`))
-    assert.ok(paragraph.endsWith('>Les meir</a></p>'))
-    assert.ok(article.includes(`aria-label="Les meir om ${datasetTitles[code]}"`))
-    assert.ok(article.includes(`aria-label="Søk i ${datasetTitles[code]}"`))
-    assert.ok(article.includes(`href="/search?dataset=${code}&amp;sourceView=on"`))
-    assert.match(article, /<\/svg> Søk<\/a>/)
+    assert.doesNotMatch(paragraph, /<a\b|Les meir/)
+    const actions = article.split('</p>')[1].match(/<a\b[^]*?<\/a>/g)?.slice(-2)
+    assert.ok(actions && actions.length === 2)
+    const [info, search] = actions
+    assert.ok(info.includes(`href="/info/datasets/${code}"`))
+    assert.ok(info.includes(`aria-label="Info om ${datasetTitles[code]}"`))
+    assert.match(info, / Info<\/a>$/)
+    assert.ok(search.includes(`href="/search?dataset=${code}&amp;sourceView=on"`))
+    assert.ok(search.includes(`aria-label="Søk i datasettet ${datasetTitles[code]}"`))
+    assert.match(search, / Søk i datasettet<\/a>$/)
   }
 })
 

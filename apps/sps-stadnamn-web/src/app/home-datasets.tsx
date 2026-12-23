@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
+import { PiCaretRight, PiInfo, PiMagnifyingGlass } from 'react-icons/pi'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
 import DatasetImage from '@/components/ui/dataset-image'
 import { registrationSearchHref } from '@/lib/registration-search'
@@ -18,18 +18,20 @@ function NewsText({ dataset, text, children }: { dataset: 'skul' | 'reg', text: 
   return (
     <>
       <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
-        {text}{' '}
-        <Link href={`/info/datasets/${dataset}`} prefetch={false} aria-label={`Les meir om ${title}`}
-          className="whitespace-nowrap font-semibold underline-offset-[5px]">
-          Les meir
-        </Link>
+        {text}
       </p>
       <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
-        <Link href={href} prefetch={false} aria-label={`Søk i ${title}`}
-          className="btn btn-neutral min-h-13 w-full gap-2 px-6 text-base font-semibold sm:w-auto">
-          <PiMagnifyingGlass aria-hidden="true" className="shrink-0 text-xl" /> Søk
-        </Link>
         {children}
+        <div className="ml-auto flex min-w-0 justify-end gap-2 sm:gap-3">
+          <Link href={`/info/datasets/${dataset}`} prefetch={false} aria-label={`Info om ${title}`}
+            className="btn btn-outline min-h-13 gap-2 px-3 text-base font-semibold sm:px-4">
+            <PiInfo aria-hidden="true" className="shrink-0 text-xl" /> Info
+          </Link>
+          <Link href={href} prefetch={false} aria-label={`Søk i datasettet ${title}`}
+            className="btn btn-neutral min-h-13 gap-2 px-3 text-center text-base font-semibold sm:px-5">
+            <PiMagnifyingGlass aria-hidden="true" className="shrink-0 text-xl" /> Søk i datasettet
+          </Link>
+        </div>
       </div>
     </>
   )
