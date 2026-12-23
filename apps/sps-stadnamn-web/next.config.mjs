@@ -1,6 +1,6 @@
 
 import createMDX from '@next/mdx'
-import { datasetImages } from './src/config/dataset-images.mjs'
+import { datasetImages, sprakradetLogo } from './src/config/dataset-images.mjs'
  
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -31,6 +31,7 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
+      new URL(sprakradetLogo),
       ...Object.values(datasetImages).map(({ img }) => new URL(img)),
       {
         protocol: 'https',

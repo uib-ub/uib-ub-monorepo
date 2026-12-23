@@ -8,6 +8,9 @@ function commonsImage(path, width, height, title) {
   }
 }
 
+// “Logo i farger” on https://sprakradet.no/om-sprakradet/presse/last-ned-logo/
+export const sprakradetLogo = 'https://sprakradet.no/wp-content/uploads/sprakradet_logo.png'
+
 export const datasetImages = {
   m1904: commonsImage('2/20/URN_NBN_no-nb_digifoto_NF_W_14995.jpg', 3144, 2440, 'Viul hovedgård (1913)'),
   n50: commonsImage('e/e0/Kart_og_kompass_%288181920459%29.jpg', 4288, 2848, 'Kart og kompass (2012)'),

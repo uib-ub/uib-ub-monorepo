@@ -42,7 +42,7 @@ test('the second news item links to all registrations and explains the scope', (
   assert.ok(reg.includes('src="/datasets/uib-ub-lockup-positive-centered-no.svg"'))
   assert.ok(reg.includes('aria-label="Logoane til Universitetsbiblioteket i Bergen og Språkrådet"'))
   assert.doesNotMatch(reg, /Carta_Marina/)
-  assert.ok(reg.includes('src="/datasets/sprakradet.svg"'))
+  assert.ok(reg.includes(encodeURIComponent('https://sprakradet.no/wp-content/uploads/sprakradet_logo.png')))
   assert.ok(reg.includes('href="/search?dataset=reg&amp;sourceView=on"'))
   assert.ok(reg.includes('href="/info/datasets/reg"'))
 })

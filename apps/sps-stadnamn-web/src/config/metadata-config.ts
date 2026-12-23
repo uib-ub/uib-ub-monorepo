@@ -1,4 +1,4 @@
-import { datasetImages } from './dataset-images.mjs'
+import { datasetImages, sprakradetLogo } from './dataset-images.mjs'
 
 export interface DatasetTitles {
   [key: string]: string;
@@ -421,7 +421,7 @@ export const datasetPresentation: DatasetPresentation = {
   },
   reg: {
     img: "/datasets/uib-ub-lockup-positive-centered-no.svg",
-    partnerLogo: "/datasets/sprakradet.svg",
+    partnerLogo: sprakradetLogo,
     alt: "Logoane til Universitetsbiblioteket i Bergen og Språkrådet",
     imageAttribution: "Universitetsbiblioteket i Bergen og Språkrådet",
     attribution: "Lokale innsamlingslag",
