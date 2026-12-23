@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { PiCaretRight } from 'react-icons/pi'
+import type { ReactNode } from 'react'
+import { PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
 import DatasetImage from '@/components/ui/dataset-image'
 import { registrationSearchHref } from '@/lib/registration-search'
@@ -10,6 +11,29 @@ const newest = Object.keys(publishDates)
   .filter(code => datasetPresentation[code])
   .sort((a, b) => publishDates[b].localeCompare(publishDates[a]))
   .slice(0, 2)
+
+function NewsText({ dataset, text, children }: { dataset: 'skul' | 'reg', text: string, children?: ReactNode }) {
+  const title = datasetTitles[dataset]
+  const href = dataset === 'reg' ? registrationSearchHref() : '/search?dataset=skul&sourceView=on'
+  return (
+    <>
+      <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
+        {text}{' '}
+        <Link href={`/info/datasets/${dataset}`} prefetch={false} aria-label={`Les meir om ${title}`}
+          className="whitespace-nowrap font-semibold underline-offset-[5px]">
+          Les meir
+        </Link>
+      </p>
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
+        <Link href={href} prefetch={false} aria-label={`Søk i ${title}`}
+          className="btn btn-neutral min-h-13 w-full gap-2 px-6 text-base font-semibold sm:w-auto">
+          <PiMagnifyingGlass aria-hidden="true" className="shrink-0 text-xl" /> Søk
+        </Link>
+        {children}
+      </div>
+    </>
+  )
+}
 
 function SchoolchildrenNews() {
   const { img, alt, imageAttribution } = datasetPresentation.skul
@@ -26,10 +50,7 @@ function SchoolchildrenNews() {
         <h2 id="skul-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
           Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv
         </h2>
-        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
-          Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
+        <NewsText dataset="skul" text="Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.">
           <div className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-evenly">
             <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className={sourceLink}>
               Kulturdirektoratet
@@ -38,10 +59,7 @@ function SchoolchildrenNews() {
               På Høyden
             </a>
           </div>
-          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href="/info/datasets/skul" prefetch={false}>
-            {datasetTitles.skul} <PiCaretRight aria-hidden="true" className="shrink-0 text-xl" />
-          </Link>
-        </div>
+        </NewsText>
       </div>
     </article>
   )
@@ -56,17 +74,8 @@ function RegistrationNews() {
         <h2 id="reg-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
           {datasetTitles.reg}
         </h2>
-        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
-          No kan du søkje i alle publiserte stadnamn frå registreringsverktøyet. Du finn namn frå lokale innsamlingslag både med og utan støtte frå Språkrådet.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
-          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href={registrationSearchHref()} prefetch={false}>
-            Søk i registreringane <PiCaretRight aria-hidden="true" className="shrink-0 text-xl" />
-          </Link>
-          <Link href="/info/datasets/reg" prefetch={false} className="inline-flex min-h-11 items-center underline-offset-[5px]">
-            Om datasettet
-          </Link>
-        </div>
+        <NewsText dataset="reg"
+          text="No kan du søkje i alle publiserte stadnamn frå registreringsverktøyet. Du finn namn frå lokale innsamlingslag både med og utan støtte frå Språkrådet." />
       </div>
     </article>
   )
