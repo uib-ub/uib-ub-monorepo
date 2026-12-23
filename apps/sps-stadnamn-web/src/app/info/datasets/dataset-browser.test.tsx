@@ -19,7 +19,7 @@ test('the REG catalogue entry pairs the two logos and includes teams without fun
   assert.ok(reg)
   assert.ok(reg.includes('src="/datasets/uib-ub-lockup-positive-centered-no.svg"'))
   assert.ok(reg.includes(encodeURIComponent('https://sprakradet.no/wp-content/uploads/sprakradet_logo.png')))
-  assert.match(reg, /med og utan støtte frå Språkrådet/)
+  assert.match(reg, /med og utan tilskot frå Språkrådet/)
 })
 
 test('new register illustrations have dated cards, crop credits and linked sources and rights', () => {

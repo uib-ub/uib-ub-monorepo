@@ -209,7 +209,7 @@ export default function ServerFacet() {
           <div className='flex gap-2 px-2 pt-1'>
             <div className='w-full h-10 relative'>
               <input
-                aria-label={facet === 'teamId' ? 'Søk etter innsamlingslag' : facet === 'sprakradetSupportYears' ? 'Søk etter støtteår' : 'Søk i fasett'}
+                aria-label={facet === 'teamId' ? 'Søk etter innsamlingslag' : facet === 'sprakradetSupportYears' ? 'Søk etter tilskotsår' : 'Søk i fasett'}
                 onChange={(e) => localSearch ? setClientSearch(e.target.value) : setFacetSearch(e.target.value)}
                 className="pl-8 w-full border rounded-md border-neutral-300 h-full px-2"
               />

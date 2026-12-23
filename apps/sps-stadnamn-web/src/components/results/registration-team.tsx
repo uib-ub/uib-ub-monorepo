@@ -26,6 +26,6 @@ export default function RegistrationTeam({
         : name || datasetTitles.reg}
     </span>
     {/* The capitals fill three quarters of the image, so 0.88em matches the capitals in the name. */}
-    {supported && <Image src={sprakradetLogo} alt="Støtte frå Språkrådet" width={78} height={14} className="h-[0.88em] w-auto shrink-0" />}
+    {supported && <Image src={sprakradetLogo} alt="Tilskot frå Språkrådet" width={78} height={14} className="h-[0.88em] w-auto shrink-0" />}
   </span>
 }

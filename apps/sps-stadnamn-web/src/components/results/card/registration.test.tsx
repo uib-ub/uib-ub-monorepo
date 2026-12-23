@@ -24,7 +24,7 @@ test('REG notes are literal text in cards, even when a search highlight is prese
 test('team headings show support only for recorded integer years, independently of redirects', () => {
   const team = { teamName: 'Fjellag', teamId: 'a&b', sprakradetSupportYears: [2021, 2024] }
   const html = renderWithImages(<RegistrationTeam {...team} />)
-  assert.match(html, /<a [^>]*href="\/info\/datasets\/reg\/innsamlingslag\/a%26b"[^>]*>Fjellag<\/a><\/span><img alt="Støtte frå Språkrådet"[^>]*><\/span>$/)
+  assert.match(html, /<a [^>]*href="\/info\/datasets\/reg\/innsamlingslag\/a%26b"[^>]*>Fjellag<\/a><\/span><img alt="Tilskot frå Språkrådet"[^>]*><\/span>$/)
   assert.equal(html.match(/<a /g)?.length, 1)
   assert.doesNotMatch(html, /2021|2024/)
   assert.doesNotMatch(renderWithImages(<RegistrationTeam {...team} teamId={undefined} />), /<a /)

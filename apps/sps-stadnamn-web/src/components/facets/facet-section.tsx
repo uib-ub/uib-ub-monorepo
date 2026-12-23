@@ -350,7 +350,7 @@ export default function FacetSection() {
                   router.push(`?${params}`, { scroll: false })
                 }}
               />
-              Berre lag som har fått støtte frå Språkrådet
+              Berre lag som har fått tilskot frå Språkrådet
             </label>
           )}
 

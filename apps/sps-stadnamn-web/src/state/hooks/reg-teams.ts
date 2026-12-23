@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 
 export function registrationFacetLabel(field: string, value: string, teams: Record<string, string>) {
   if (field === 'teamId' && Object.hasOwn(teams, value)) return teams[value]
-  if (field === 'sprakradetSupportYears' && value === '_true') return 'Lag med støtte frå Språkrådet'
-  if (field === 'sprakradetSupportYears' && value === '_false') return 'Utan registrert støtteår'
+  if (field === 'sprakradetSupportYears' && value === '_true') return 'Lag med tilskot frå Språkrådet'
+  if (field === 'sprakradetSupportYears' && value === '_false') return 'Utan registrert tilskotsår'
 }
 
 export function useRegistrationTeams(enabled: boolean) {

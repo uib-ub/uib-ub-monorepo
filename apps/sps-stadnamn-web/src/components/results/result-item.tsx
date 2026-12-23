@@ -124,7 +124,7 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                             <span className="text-neutral-700 text-sm">
                                 {docDataset && (
                                     docDataset === 'reg'
-                                        ? <RegistrationTeam className="inline-flex text-sm" teamName={hit.fields.teamName} sprakradetSupportYears={hit.fields.sprakradetSupportYears} />
+                                        ? <RegistrationTeam className="inline text-sm" teamName={hit.fields.teamName} />
                                         : <span>{datasetTitles[docDataset] || docDataset}</span>
                                 )}
                                 {docDataset && showSosi && (

@@ -99,7 +99,7 @@ const required = { uuid, boost, label, dataset, name, year} //, resources }
 
 const registrationFacets = {
   teamId: { label: "Innsamlingslag", facet, table, type: "keyword" },
-  sprakradetSupportYears: { label: "Støtteår frå Språkrådet", facet, type: "integer", numeric, table },
+  sprakradetSupportYears: { label: "Tilskotsår frå Språkrådet", facet, type: "integer", numeric, table },
 } satisfies DatasetFieldConfig
 
 export function facetField(key: string, config: FieldConfigItem = baseAllConfig[key] ?? {}) {
