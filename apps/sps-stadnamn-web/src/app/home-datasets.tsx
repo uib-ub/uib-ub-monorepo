@@ -51,9 +51,7 @@ function RegistrationNews() {
   return (
     <article aria-labelledby="reg-news"
       className="grid items-center gap-5 border-t border-neutral-300 pt-7 sm:pt-9 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
-      <div className="mx-auto w-full max-w-56 md:max-w-xs">
-        <DatasetImage dataset="reg" />
-      </div>
+      <DatasetImage dataset="reg" />
       <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5">
         <h2 id="reg-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
           {datasetTitles.reg}

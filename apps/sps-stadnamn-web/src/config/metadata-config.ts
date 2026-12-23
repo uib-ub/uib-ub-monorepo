@@ -85,7 +85,7 @@ export const datasetTitles: DatasetTitles = {
 }
 
 export const datasetDescriptions: Record<string, string> = {
-  m1904: "",
+  m1904: "Matrikkelen av 1904 (M1904) er eit register over matrikulerte eigedomar og skylda deira. Han vert kalla 1904-matrikkelen, men vart eigentleg gjeven ut i åra 1903–1908. Matrikkelen byggjer på 1886-matrikkelen og held fram med dei same gards- og bruksnummera. Føremålet var å få med dei mange nye bruka som var skilde ut sidan 1886, og endringar i herredsinndelinga. For kvart bruksnummer er det ført opp bruksnamn, eigar eller brukar og skyld i mark og øre. Alle amt unnateke Finnmark er dekte. Datasettet omfattar om lag 40 000 gardar og 240 000 bruk.\n\nMatrikkelen vart gjeven ut av Finans- og Tolddepartementet. Opplysningane gjeld ikkje same dato i heile landet: Smaalenene er ført per 1. januar 1903 og Buskerud per 1. juli 1904. Samanlikna med 1886-matrikkelen viser han korleis gardane vart delte og kva namn dei nye bruka fekk.",
   n50: "N50 (M711) er eit stadnamnregister i tre band, utgjeve av Statens kartverk i 1990–91. Registeret har om lag 380 000 namn frå kartserien M711 i målestokk 1:50 000, kvart med objekttype, kartblad og posisjon. Stader som står i to band, er slegne saman, så datasettet har 339 399 rader. Det moderne motstykket er det løpande oppdaterte N50-datasettet frå Kartverket.\n\nRegisteret er difor eit tidssnitt frå tida då kartdata gjekk over til å bli digitale.\n\nKvart namn har ein UTM-rutereferanse som peikar ut ei kilometerrute, og i tillegg breidd og lengd i grader og minutt. Band I nyttar datumet ED50, band II og III WGS 84. I datasettet er alle posisjonane rekna om til WGS 84 (EPSG:4326) i desimalgrader. Namna er òg kopla til Sentralt stadnamnregister (SSR) med stadnummer, skrivemåtestatus og kommuneinndelinga for 2026.\n\nKunstig intelligens (KI) vart nytta til å tolke dei skanna sidene, transkribere oppslaga og kontrollere resultatet. Kontrollen bygde i tillegg på stikkprøver og automatiske kontrollskript.",
   sf1972: "Postverkets Stedsfortegnelse 1972 listar om lag 153 000 stadnamn – gardar, bruk, grender, poststader og andre lokalitetar – med kommune, fylke og postadresse. Forteikninga er digitalisert med OCR i ABBYY FineReader. Koordinatane er laga med hjelp av KI, som skreiv og køyrde programkode som koplar namna mot matrikkelutkastet frå 1950, Matrikkelen 2010, Sentralt stadnamnregister (SSR) og N50 1990–91. Gardsnummer- og kommunelister frå 1973 avgrensar søket til rett kommune. Kvar rad har eit sikkerheitsnivå frå A (eintydig treff) til E (ikkje funnen); nivå D gjev berre koordinaten til poststaden.",
   core_group_debug: "",
@@ -121,7 +121,7 @@ export const datasetDescriptions: Record<string, string> = {
 }
 
 export const datasetShortDescriptions: Record<string, string> = {
-  m1904: "",
+  m1904: "Ajourført utgåve av 1886-matrikkelen, eigentleg prenta 1903–1908, med gards- og bruksnummer, namn, eigar og skyld for heile landet unnateke Finnmark.",
   n50: "Stadnamn frå kartserien M711 i målestokk 1:50 000, med objekttype, kartblad og posisjon.",
   sf1972: "Om lag 153 000 stadnamn frå Postverkets forteikning, med kommune, fylke og postadresse.",
   core_group_debug: "",

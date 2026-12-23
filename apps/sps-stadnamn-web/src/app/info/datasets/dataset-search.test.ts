@@ -42,8 +42,10 @@ test('the catalogue searches descriptions and keeps the four N50 paragraphs', ()
   assert.equal(datasetDescriptions.n50.split('\n\n').length, 4)
   assert.match(datasetShortDescriptions.n50, /M711/)
   assert.match(datasetShortDescriptions.sf1972, /Postverket/)
-  assert.equal(datasetDescriptions.m1904, '')
-  assert.equal(datasetShortDescriptions.m1904, '')
+  assert.deepEqual(search('search=Tolddepartementet'), ['m1904'])
+  assert.match(datasetShortDescriptions.m1904, /Ajourført utgåve av 1886-matrikkelen/)
+  assert.match(datasetDescriptions.m1904, /bruk\.\n\nMatrikkelen vart gjeven ut/)
+  assert.doesNotMatch(datasetDescriptions.m1904, /\[tal\]/)
 })
 
 test('dataset links can combine text, types, multiple resources and fields', () => {
