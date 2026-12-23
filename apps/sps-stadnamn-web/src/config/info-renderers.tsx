@@ -18,7 +18,7 @@ export const infoPageRenderers: Record<string, null | ((source: any) => ReactEle
   reg: (source) => {
     const raw = source.rawData ?? {}
     const text = registrationText(raw.locationTypeFreetext, source.content?.note, source.content?.text)
-    const names = textValues(source.altLabels).filter(name => name !== source.label).join(', ')
+    const names = textValues(source.altLabels).filter(name => ![source.label, raw.lookupForm].includes(name)).join(', ')
     const links = sourceLinks([source.links, raw.url])
     const kinds: Record<string, string> = {
       oral: 'Munnleg kjelde', collected: 'Innsamling', publication: 'Publikasjon',
@@ -29,9 +29,6 @@ export const infoPageRenderers: Record<string, null | ((source: any) => ReactEle
         Number.isInteger(person.birthYear) ? `${name} (f. ${person.birthYear})` : name)
     )
     const details = [
-      ['Uttale', raw.pronunciations ?? source.phonetic],
-      ['Preposisjon', raw.preposition],
-      ['Dativ', raw.dative],
       ['År', Number.isInteger(source.year) ? String(source.year) : undefined],
       ['Kjeldetype', kinds[raw.sourceKind] ?? raw.sourceKind],
       ['Kjelde', raw.literatureReference],

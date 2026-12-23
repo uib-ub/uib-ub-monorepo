@@ -43,6 +43,24 @@ export async function registrationTeamNames(): Promise<Record<string, string>> {
     return names
 }
 
+type RegistrationTeam = {
+    teamId: string
+    teamName: string
+    postCount: number
+    lastEditedAt?: string
+    sprakradetSupportYears?: number[]
+}
+
+export async function registrationTeam(teamId: string): Promise<RegistrationTeam | undefined> {
+    const [data, status] = await requestIndex('reg_t', {
+        size: 1,
+        _source: ['teamId', 'teamName', 'postCount', 'lastEditedAt', 'sprakradetSupportYears'],
+        query: { bool: { filter: [{ term: { teamId } }, { range: { postCount: { gt: 0 } } }] } },
+    }, undefined, null)
+    if (status !== 200) throw new Error('Kunne ikkje hente innsamlingslaget')
+    return data.hits.hits[0]?._source
+}
+
 async function requestIndex(perspective: string, query: unknown, search_type?: string, cacheTags: string[] | null = ['all']): Promise<any[]> {
     const endpoint = process.env.STADNAMN_ES_ENDPOINT
     const token = process.env.STADNAMN_ES_TOKEN

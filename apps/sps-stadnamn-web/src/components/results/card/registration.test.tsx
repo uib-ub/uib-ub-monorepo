@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { datasetTitles } from '@/config/metadata-config'
+import { renderWithImages } from '@/app/render-with-images'
 import { infoPageRenderers } from '@/config/info-renderers'
-import { sourceLinks } from '@/lib/registration'
+import { registrationNames, sourceLinks } from '@/lib/registration'
+import RegistrationNameDetails, { RecordedForm } from '../registration-name-details'
+import DatasetInfoLink from '@/components/ui/dataset-info-link'
 import RegistrationTeam from '../registration-team'
 import SourceLink from './source-link'
 import { TextItemsSection } from './text-items-section'
@@ -20,9 +23,11 @@ test('REG notes are literal text in cards, even when a search highlight is prese
 
 test('team headings show support only for recorded integer years, independently of redirects', () => {
   const team = { teamName: 'Fjellag', teamId: 'a&b', sprakradetSupportYears: [2021, 2024] }
-  const html = renderToStaticMarkup(<RegistrationTeam {...team} />)
-  assert.match(html, /teamId=a%26b/)
-  assert.match(html, /Fjellag.*Støtte frå Språkrådet.*2021, 2024/)
+  const html = renderWithImages(<RegistrationTeam {...team} />)
+  assert.match(html, /<a [^>]*href="\/info\/datasets\/reg\/innsamlingslag\/a%26b"[^>]*>Fjellag<\/a><\/span><img alt="Støtte frå Språkrådet"[^>]*><\/span>$/)
+  assert.equal(html.match(/<a /g)?.length, 1)
+  assert.doesNotMatch(html, /2021|2024/)
+  assert.doesNotMatch(renderWithImages(<RegistrationTeam {...team} teamId={undefined} />), /<a /)
   assert.ok(!html.includes(datasetTitles.reg))
   for (const years of [undefined, [], [null, '2024']]) {
     const item = { dataset: 'reg', uuid: 'test', redirects: ['old'], teamName: 'Fjellag', sprakradetSupportYears: years }
@@ -34,6 +39,25 @@ test('team headings show support only for recorded integer years, independently 
   const body = renderToStaticMarkup(<TextItemsSection textItems={[item]} teamInHeader />)
   assert.match(body, /Skildring/)
   assert.doesNotMatch(body, /Fjellag|Språkrådet/)
+})
+
+test('dataset titles link to an existing info page', () => {
+  assert.match(renderToStaticMarkup(<DatasetInfoLink dataset="hord" />), /href="\/info\/datasets\/hord"/)
+  assert.match(renderToStaticMarkup(<DatasetInfoLink dataset="rygh_g" />), /href="\/info\/datasets\/rygh"/)
+  assert.equal(renderToStaticMarkup(<DatasetInfoLink dataset="unknown" />), 'unknown')
+})
+
+test('name forms follow the registration tool and stay out of the list when the header has them', () => {
+  const names = registrationNames({ rawData: {
+    lookupForm: 'Haugen', recordedForm: 'Hævven', preposition: 'på', dative: null, pronunciations: ['hæv:en', 'hau:gen'] } })
+  const details = renderToStaticMarkup(<RegistrationNameDetails names={names} />)
+  assert.match(details, /Uttale:.*hæv:en \/ hau:gen.*Preposisjon:.*på/)
+  assert.doesNotMatch(details, /Dativ|Oppskrivarform/)
+  assert.match(renderToStaticMarkup(<RecordedForm names={names} />), /Oppskrivarform: <\/span>Hævven/)
+  assert.equal(renderToStaticMarkup(<RecordedForm names={{ ...names, recordedForm: 'Haugen' }} />), '')
+  const items = [{ dataset: 'reg', uuid: 'test', text: '', names }]
+  assert.match(renderToStaticMarkup(<TextItemsSection textItems={items} teamInHeader />), /Oppskrivarform:.*Hævven.*Uttale:/)
+  assert.equal(renderToStaticMarkup(<TextItemsSection textItems={items} teamInHeader namesInHeader />), '')
 })
 
 test('the record page keeps full descriptions, names, sources and approved credits', () => {

@@ -1,7 +1,7 @@
 
 import { extractFacets } from '../_utils/facets'
 import { postQuery } from '../_utils/post';
-import { registrationText, sourceLinks, textValues } from '@/lib/registration'
+import { registrationNames, registrationText, sourceLinks, textValues } from '@/lib/registration'
 import { fetchDoc } from '../_utils/actions';
 import { indexToCode } from '@/lib/utils';
 
@@ -44,7 +44,8 @@ const INNER_HIT_FIELDS = [
 ];
 
 // rawData is disabled in the mapping. These fields are only available from _source.
-const registrationSource = ["rawData.locationTypeFreetext", "rawData.url"]
+const registrationSource = ["rawData.locationTypeFreetext", "rawData.url", "rawData.lookupForm",
+  "rawData.recordedForm", "rawData.preposition", "rawData.dative", "rawData.pronunciations"]
 
 const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid', filters: unknown[]) => {
   const baseFields = [
@@ -250,7 +251,7 @@ export async function GET(request: Request) {
       )
       const teamName = textValues(hit.fields?.teamName)[0]
       if (text || teamName || links.length) {
-        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links,
+        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links, names: registrationNames(hit._source),
           teamId: hit.fields?.teamId?.[0], sprakradetSupportYears: hit.fields?.sprakradetSupportYears ?? [] })
       }
     }

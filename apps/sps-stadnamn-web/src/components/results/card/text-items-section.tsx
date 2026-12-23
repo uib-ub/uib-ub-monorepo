@@ -1,5 +1,6 @@
 "use client";
 
+import RegistrationNameDetails from "../registration-name-details";
 import RegistrationTeam from "../registration-team";
 import { useId, useState } from "react";
 import { datasetTitles } from "@/config/metadata-config";
@@ -7,12 +8,12 @@ import { ExpandableContent } from "./expandable-content";
 import Clickable from "@/components/ui/clickable/clickable";
 
 
-export const TextItemsSection = ({ textItems, highlight, teamInHeader }: { textItems: any[], highlight?: any, teamInHeader?: boolean }) => {
+export const TextItemsSection = ({ textItems, highlight, teamInHeader, namesInHeader }: { textItems: any[], highlight?: any, teamInHeader?: boolean, namesInHeader?: boolean }) => {
     const [showAll, setShowAll] = useState(false);
     const contentId = useId()
 
     if (!textItems || textItems.length === 0) return null;
-    if (teamInHeader && textItems.every(item => !item.text && !item.links?.length)) return null;
+    if (teamInHeader && (namesInHeader || !textItems.some(item => item.names)) && textItems.every(item => !item.text && !item.links?.length)) return null;
 
     const hasMultipleItems = textItems.length > 1;
     const highlightedFirstText =
@@ -68,8 +69,9 @@ export const TextItemsSection = ({ textItems, highlight, teamInHeader }: { textI
                             id={`text-item-${textItem.uuid}`}
                         >
                             {plainText && !teamInHeader && (
-                                <RegistrationTeam teamName={textItem.teamName} sprakradetSupportYears={textItem.sprakradetSupportYears} />
+                                <RegistrationTeam teamId={textItem.teamId} teamName={textItem.teamName} sprakradetSupportYears={textItem.sprakradetSupportYears} />
                             )}
+                            {textItem.names && !namesInHeader && <RegistrationNameDetails names={textItem.names} showRecordedForm />}
                             <ExpandableContent
                                 plainText={plainText}
                                 text={text}

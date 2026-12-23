@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
 import type { NextRequest } from 'next/server'
+import { renderWithImages } from '@/app/render-with-images'
 import { proxy } from '@/proxy'
 import { registrationFilters, setSupportedTeamsOnly } from '@/lib/registration-search'
 import { getAutocompleteSelection } from '@/state/hooks/autocomplete-data'
@@ -44,6 +45,7 @@ async function serverRoutes() {
   })
   try {
     return {
+      teamPage: (await import('../info/datasets/reg/innsamlingslag/[teamId]/page')).default,
       page: (await import('../uuid/[uuid]/page')).default,
       searchPage: (await import('../search/page')).default,
       card: (await import('./card/route')).GET,
@@ -231,13 +233,36 @@ test('the metadata route returns only team IDs and names', async t => {
   assert.deepEqual(await (await teams()).json(), { [teamId]: team.teamName })
 })
 
+test('the team info page shows support years and a scoped search link, and 404s for unknown teams', async t => {
+  const { teamPage } = await serverRoutes()
+  let hits: any[] = [{ _source: { ...team, lastEditedAt: '2025-04-28' } }]
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.match(url, /-reg_t\/_search$/)
+    assert.equal(init.cache, 'no-store')
+    assert.deepEqual(JSON.parse(String(init.body)).query.bool.filter[0], { term: { teamId } })
+    return Response.json({ hits: { hits } })
+  })
+  const props = { params: Promise.resolve({ teamId }) }
+  const html = renderWithImages(await teamPage(props))
+  assert.match(html, /<nav.*href="\/info\/datasets\/reg".*<h1[^>]*>Fjellag<\/h1>/)
+  assert.match(html, /Tilskot frå Språkrådet<\/dt><dd>2021, 2024<\/dd>/)
+  assert.doesNotMatch(html, /<img/)
+  assert.match(html, /28\.0?4\.2025/)
+  assert.ok(html.includes('teamId=' + teamId))
+  hits = [{ _source: { ...team, [year]: [] } }]
+  assert.doesNotMatch(renderWithImages(await teamPage(props)), /Språkrådet<\/dt>/)
+  hits = []
+  await assert.rejects(teamPage(props), { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' })
+})
+
 test('source and group cards keep the filters, free text, flat names and safe links without media', async t => {
   const { card } = await serverRoutes()
   const links = ['https://example.invalid/1', 'malformed', 'https://example.invalid/2']
   const fields = { uuid: [uuid], 'group.id': ['test-group'], label: ['Fjell'], 'group.label': ['Fjell'],
     'content.note': [place.content.note], altLabels: place.altLabels, teamName: [place.teamName], links }
   const url = 'https://example.invalid/archive'
-  const hit = { fields: { ...fields, [year]: team[year] }, _index: index, _source: { rawData: { ...place.rawData, url } } }
+  const hit = { fields: { ...fields, [year]: team[year] }, _index: index, _source: { rawData: { ...place.rawData, url,
+    lookupForm: 'Fjellet', recordedForm: 'Fjell', preposition: 'på', dative: 'Fjello', pronunciations: ['fjel'] } } }
   const queries: any[] = []
   t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body))
@@ -257,7 +282,10 @@ test('source and group cards keep the filters, free text, flat names and safe li
     assert.equal(data.textItems[0].text, place.rawData.locationTypeFreetext + '\n\n' + place.content.note)
     const projection = queries.at(-1).collapse?.inner_hits ?? queries.at(-1)
     assert.ok(projection.fields.includes(year))
-    assert.deepEqual(projection._source, ['rawData.locationTypeFreetext', 'rawData.url'])
+    assert.deepEqual(projection._source, ['rawData.locationTypeFreetext', 'rawData.url',
+      ...['lookupForm', 'recordedForm', 'preposition', 'dative', 'pronunciations'].map(key => 'rawData.' + key)])
+    assert.deepEqual(data.textItems[0].names, {
+      lookupForm: 'Fjellet', recordedForm: 'Fjell', preposition: 'på', dative: 'Fjello', pronunciations: ['fjel'] })
     assert.deepEqual(data.textItems[0][year], team[year])
     assert.deepEqual(data.textItems[0].links, [links[0], links[2], url])
     assert.equal(data.textItems[0].teamName, place.teamName)

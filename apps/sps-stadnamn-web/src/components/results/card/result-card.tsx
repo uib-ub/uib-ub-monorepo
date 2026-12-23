@@ -1,4 +1,6 @@
+import RegistrationNameDetails, { RecordedForm } from "../registration-name-details";
 import RegistrationTeam from "../registration-team";
+import DatasetInfoLink from "@/components/ui/dataset-info-link";
 import AudioPlayerList from "@/components/audio/audio-player-list";
 import AudioPreviewButtons from "@/components/audio/audio-preview-buttons";
 import Clickable from "@/components/ui/clickable/clickable";
@@ -394,7 +396,8 @@ export default function ResultCard({
     const uuid = fields.uuid?.[0] ?? null;
     const finalCadastreSegment = [isBruk ? brukNumber : parentNumber, label].filter(Boolean).join(" ").trim() || (isBruk ? "Bruk" : "Gard");
     const noWithinSubtitle = [adm2, adm1].filter(Boolean).join(", ");
-    const titleLabel = label || "Utan namn";
+    const registrationNames = hasSingleSource ? registration?.names : undefined;
+    const titleLabel = registrationNames?.lookupForm || label || "Utan namn";
     const flatSingleSubtitle = noWithinSubtitle || admText;
     const hasGnrCadastre = Boolean(cadastre.gnr);
     const primaryCadastreNumber = cadastre.gnr || cadastre.mnr;
@@ -464,10 +467,13 @@ export default function ResultCard({
             <div className={`min-w-0 w-full flex flex-col px-3 ${mobilePreview ? 'gap-1 flex-wrap' : 'gap-3'}`}>
                 {registration ? (
                     <div className={isInit ? 'pr-10' : point ? 'pr-20' : ''}>
-                        <RegistrationTeam teamName={registration.teamName} sprakradetSupportYears={registration.sprakradetSupportYears} />
+                        <RegistrationTeam teamId={registration.teamId} teamName={registration.teamName}
+                            sprakradetSupportYears={registration.sprakradetSupportYears}
+                            className={`flex ${mobilePreview ? 'text-xs' : 'text-sm'}`}
+                            titleClassName="uppercase tracking-wider text-neutral-700" />
                     </div>
                 ) : datasets?.length === 1 && dataset !== 'reg' && (
-                    <span className={`uppercase tracking-wider text-neutral-700 [overflow-wrap:anywhere] ${isInit ? 'pr-10' : ''} ${mobilePreview ? 'text-xs' : 'text-sm'}`}>{datasetTitles[dataset] || dataset}</span>
+                    <span className={`uppercase tracking-wider text-neutral-700 [overflow-wrap:anywhere] ${isInit ? 'pr-10' : ''} ${mobilePreview ? 'text-xs' : 'text-sm'}`}><DatasetInfoLink dataset={dataset} /></span>
                 )}
                 {isInit && !(init && group) && (
                     <div className={`absolute flex items-end gap-2 ${isMobile ? 'top-3 right-3 flex-col items-end' : 'gap-2 items-center right-2 top-2'}`}>
@@ -495,11 +501,14 @@ export default function ResultCard({
                             label={titleLabel}
                             cadastrePrefix=""
                             mobilePreview={mobilePreview}
-                            additionalLabels={resultCardData?.additionalLabels as string[] | undefined ?? []}
+                            additionalLabels={registrationNames?.lookupForm ? [] : resultCardData?.additionalLabels as string[] | undefined ?? []}
                             audioItems={audioItems}
                         />
                     </div>
-                    
+                    {registrationNames && <>
+                        <RecordedForm names={registrationNames} />
+                        <RegistrationNameDetails names={registrationNames} />
+                    </>}
 
                     {groupAdmText && (resultCardTotal ?? 0) > 1 && (
                         <div className="text-sm text-neutral-800 flex items-center gap-1 flex-wrap">
@@ -630,7 +639,7 @@ export default function ResultCard({
                 />
             )}                
             {textItems?.length > 0 ? (
-                <TextItemsSection textItems={textItems} highlight={highlight} teamInHeader={!!registration} />
+                <TextItemsSection textItems={textItems} highlight={highlight} teamInHeader={!!registration} namesInHeader={!!registrationNames} />
             ) : (
                 linkItems?.length > 0 && <LinkItemsSection linkItems={linkItems} />
             )}

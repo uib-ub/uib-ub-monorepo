@@ -1,6 +1,9 @@
+import RegistrationNameDetails, { RecordedForm } from '@/components/results/registration-name-details'
 import RegistrationTeam from '@/components/results/registration-team'
+import { registrationNames } from '@/lib/registration'
 import { cache } from 'react'
 import { fetchDoc } from '@/app/api/_utils/actions'
+import DatasetInfoLink from '@/components/ui/dataset-info-link'
 import CadastralTable from '@/components/results/doc/cadastral-table'
 import CollapsibleHeading from '@/components/doc/collapsible-heading'
 import ErrorMessage from '@/components/ui/notifications/error-message'
@@ -129,6 +132,8 @@ export default async function LandingPage({ params }: { params: Promise<{ uuid: 
   // Get the keys of the object to use as table headers
 
 
+  const names = docDataset === 'reg' ? registrationNames(docData._source) : undefined
+
   // TODO: create shared component for uuid/ and view/doc/
   // TODO: create tabs for info, json, geojson and jsonld
   return (
@@ -139,10 +144,15 @@ export default async function LandingPage({ params }: { params: Promise<{ uuid: 
           {docDataset === 'reg' ? (
             <div className="pb-4">
               <RegistrationTeam teamId={docData._source.teamId} teamName={docData._source.teamName}
-                sprakradetSupportYears={docData._source.sprakradetSupportYears} />
+                sprakradetSupportYears={docData._source.sprakradetSupportYears}
+                titleClassName="uppercase font-semibold tracking-wider" />
             </div>
-          ) : <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4">{datasetTitles[docDataset]}</div>}
-          <h1>{docData?._source?.label || docData?._source.uuid}</h1>
+          ) : <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4">{datasetTitles[docDataset] && <DatasetInfoLink dataset={docDataset} />}</div>}
+          <h1>{names?.lookupForm || docData?._source?.label || docData?._source.uuid}</h1>
+          {names && <div className="flex flex-col gap-1 pb-2">
+            <RecordedForm names={names} />
+            <RegistrationNameDetails names={names} />
+          </div>}
           <div className="flex flex-wrap gap-6">
 
             {Array.isArray(docData?._source.wikiAdm) && docData?._source.wikiAdm?.length > 1 &&
