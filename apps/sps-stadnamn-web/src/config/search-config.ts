@@ -60,8 +60,8 @@ const adm1 = { label: "Fylke", result, facet } // Necessary for it to be include
 const adm2 = { label: "Kommune", result, facet } // Necessary for it to be included in fields
 const adm3 = { label: "Sogn, bydel eller tidlegare kommune", result, facet }
 const snid = { label: "Stadnamn ID", facet, omitLabel, keyword }
-const gnidu = { label: "GNIDu", facet, result }
-const midu = { label: "MIDu", facet }
+const gnidu = { label: "GNIDu", facet, result, keyword }
+const midu = { label: "MIDu", facet, keyword }
 const h3 = { label: "H3", result }
 const wikiAdm = { label: "Historisk områdeinndeling", result, keyword, facet, noInfobox }
 const identifiers = { snid, gnidu, midu, h3 }
@@ -78,6 +78,7 @@ const resources: FieldConfigItem = {
   valueMap: {
     "geo": "Koordinatar",
     "text": "Tekst",
+    "note": "Merknad",
     "image": "Skanna materiale",
     "phonetic": "Lydskrift",
     "audio": "Lyd"
@@ -96,6 +97,15 @@ const labelDefaults = {
   "attestations": { label: "Kjeldeformer", table, result },
 } satisfies DatasetFieldConfigWithNoReservedKeys
 const required = { uuid, boost, label, dataset, name, year} //, resources }
+
+const registrationFacets = {
+  teamId: { label: "Innsamlingslag", facet, table, type: "keyword" },
+  sprakradetSupportYears: { label: "Tilskotsår frå Språkrådet", facet, type: "integer", numeric, table },
+} satisfies DatasetFieldConfig
+
+export function facetField(key: string, config: FieldConfigItem = baseAllConfig[key] ?? {}) {
+  return config.type || config.keyword ? key : `${key}.keyword`
+}
 
 const rawFieldConfig = {
 
@@ -206,6 +216,19 @@ const rawFieldConfig = {
     ...cadastre,
     ...cadastreRaw,
     ...identifiers,
+  },
+  m1904: {
+    ...required, adm, adm1, adm2, adm3, knr, sosi,
+    ...cadastre, ...cadastreRaw, ...identifiers,
+    parentLabel: { label: "Gardsnamn", table, result, facet },
+  },
+  n50: {
+    ...required, adm, adm1, adm2, knr, placeType, sosi, ssr, h3,
+    altLabels: labelDefaults.altLabels,
+  },
+  sf1972: {
+    ...required, adm, adm1, adm2, knr, placeType, ssr, snid, gnidu, h3,
+    altLabels: labelDefaults.altLabels,
   },
   skul: {
     ...required, adm, adm1, adm2,
@@ -471,9 +494,14 @@ const rawFieldConfig = {
     "misc.Land": { label: "Land", facet },
     ...identifiers,
   },
-  snor: {
-    ...required, adm, adm1, adm2,
-    ...identifiers,
+  reg: {
+    ...required, adm, adm1, adm2, h3,
+    altLabels: labelDefaults.altLabels,
+    ...registrationFacets,
+    placeType, sosi: { ...sosi, table: false }, knr, ...cadastreRaw,
+    teamName: { label: "Namn på innsamlingslag", result },
+    "rawData.locationTypeFreetext": { label: "Skildring av staden", result },
+    ...note,
   },
   etym: {
     ...required,
@@ -503,7 +531,7 @@ export const fieldConfig: Record<string, DatasetFieldConfig> = rawFieldConfig
 // First, store the original _index configuration
 // TODO: refactor so that required is not needed in the individual configs
 export const baseAllConfig: Record<string, FieldConfigItem> = {
-  ...required, adm, wikiAdm, adm1, adm2, sosi, ...cadastre,
+  ...required, adm, wikiAdm, adm1, adm2, sosi, ssr, ...cadastre, ...registrationFacets,
   "dataset": { label: "Datasett", facet, table },
   "cadastralIndex": { label: "Hierarki" },
   ...text,

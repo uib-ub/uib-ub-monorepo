@@ -1,7 +1,8 @@
+import DatasetImage from '@/components/ui/dataset-image'
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
-import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, subpages, typeNames } from "@/config/metadata-config";
+import { datasetDescriptions, datasetFeatures, datasetPresentation, datasetShortDescriptions, datasetTitles, datasetTypes, featureNames, sprakradetGrantUrl, subpages, typeNames } from "@/config/metadata-config";
 import DatasetToolbar from "@/components/ui/dataset-toolbar";
 import { ReactElement } from "react";
 import { PiArchiveFill, PiArticleFill, PiBinaryFill, PiBooksFill, PiBoxArrowDownFill, PiDatabaseFill, PiEarFill, PiGavelFill, PiLinkSimpleFill, PiMapPinLineFill, PiMapTrifoldFill, PiSpeakerHighFill, PiWallFill } from "react-icons/pi";
@@ -45,7 +46,6 @@ export async function generateMetadata({ params }: { params: Promise<{ dataset: 
 
 export default async function DatasetPage({ params }: { params: Promise<{ dataset: string }> }) {
     const { dataset } = await params
-    const info = datasetPresentation[dataset]
     const stats = await fetchStats()
 
     return <div className="flex flex-col md:flex-row gap-8 lg:gap-12 page-info">
@@ -71,10 +71,11 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
                         ))}
                     </ul>
                 </div>
-                <DatasetStats statsItem={stats?.datasets?.[dataset]} itemDataset={dataset} />
+                <DatasetStats statsItem={stats.datasets?.[dataset]} itemDataset={dataset} />
 
                 <DatasetToolbar itemDataset={dataset} />
-                <p className="max-w-prose whitespace-pre-line leading-relaxed">{datasetDescriptions[dataset]}</p>
+                {datasetDescriptions[dataset] && <p className="max-w-prose whitespace-pre-line leading-relaxed">{datasetDescriptions[dataset]}</p>}
+                {dataset === 'reg' && <p><a href={sprakradetGrantUrl}>Tilskottsordninga til Språkrådet for innsamling av stadnamn</a></p>}
 
                 {subpages[dataset]?.length &&
                     <SubpageNav items={subpages[dataset].map((subpage, index) => { return { label: subpage, href: `${dataset}/${index + 1}` } })}>
@@ -85,7 +86,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
             </div>
         </div>
         <figure className="md:w-1/3">
-            <img src={info.img} alt={info.alt} className="w-full h-auto rounded-md" />
+            <DatasetImage dataset={dataset} />
             <figcaption className="mt-2 text-sm">
                 <DatasetImageCredit dataset={dataset} />
             </figcaption>

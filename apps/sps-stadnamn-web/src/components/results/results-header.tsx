@@ -52,9 +52,11 @@ export default function ResultsHeader({ sameCoordinateCount }: { sameCoordinateC
     const showGroupInfoInlineDesktop = showGroupInfo && !isMobile && !showGroupAsTitleDesktop
 
     const isSameCoordinateMode = Boolean(sourceView && init && group)
+    const total = sourceView ? docTotalHits?.value : groupTotalHits?.value
+    // The open item can be outside the counted results, and a failed search has no count.
     const badgeCount = isSameCoordinateMode && typeof sameCoordinateCount === "number"
         ? sameCoordinateCount
-        : (sourceView ? docTotalHits?.value ?? 0 : groupTotalHits?.value ?? 0) - (init ? 1 : 0)
+        : typeof total === "number" ? Math.max(0, total - (init ? 1 : 0)) : null
 
     // In "Same koordinat" mode, hide the entire header line if there are no matching items.
     // (The init item is rendered separately, so 0 means nothing to show/expand.)
@@ -111,7 +113,7 @@ export default function ResultsHeader({ sameCoordinateCount }: { sameCoordinateC
 
                         {(searchLoading || listLoading) ? (
                             <Spinner status="Laster resultat" className="text-lg" />
-                        ) : (
+                        ) : badgeCount !== null && (
                             <TitleBadge
                                 className="text-sm bg-neutral-700 text-white"
                                 count={badgeCount}

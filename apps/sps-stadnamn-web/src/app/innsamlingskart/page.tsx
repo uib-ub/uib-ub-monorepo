@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: Props) {
 
 function SearchForm({ params, rows, t }: SectionProps) {
   const inputs: Field[] = ['kartnamn', 'fylke', 'herad', 'id', 'arkiv', 'karttype', 'kommentar']
-  return <Form action="/innsamlingskart#resultat" role="search" aria-label={t.title} aria-describedby="wildcards"
+  return <Form action="/innsamlingskart#resultat" prefetch={false} role="search" aria-label={t.title} aria-describedby="wildcards"
     className="grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-4 lg:grid-cols-4">
     <input type="hidden" name="lang" value={t.lang}/>
     {['tal', 'sort'].map(key => param(params, key) &&

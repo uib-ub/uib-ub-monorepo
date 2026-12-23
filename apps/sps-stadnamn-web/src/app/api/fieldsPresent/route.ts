@@ -1,7 +1,7 @@
 
 import { getQueryString } from '../_utils/query-string';
 import { postQuery } from '../_utils/post';
-import { facetConfig } from '@/config/search-config';
+import { facetConfig, facetField } from '@/config/search-config';
 import { extractFacets } from '../_utils/facets';
 
 export async function GET(request: Request) {
@@ -17,6 +17,7 @@ export async function GET(request: Request) {
         : f.key == 'dataset' || (f.datasets?.length && f.datasets?.length > 1)
     )
     : facetConfig[perspective];
+  if (!Array.isArray(availableFacets)) return Response.json({ error: 'INVALID_DATASET' }, { status: 400 })
 
   // For each available facet, create a filter for existence, and then in each filter bucket, add a sub-aggregation for top 5 values
   const query: Record<string, any> = {
@@ -26,8 +27,7 @@ export async function GET(request: Request) {
       "fields_present": {
         "filters": {
           "filters": availableFacets.reduce((acc, facetItem) => {
-            const addKeyword = !(facetItem.type || facetItem.keyword);
-            const field = facetItem.key + (addKeyword ? ".keyword" : "");
+            const field = facetField(facetItem.key, facetItem)
             acc[field] = { "exists": { "field": field } };
             return acc;
           }, {} as Record<string, any>)
@@ -40,8 +40,7 @@ export async function GET(request: Request) {
 
   // Add sub-aggregations for top 5 values for each filter bucket
   for (const facetItem of availableFacets) {
-    const addKeyword = !facetItem.type;
-    const field = facetItem.key + (addKeyword ? ".keyword" : "");
+    const field = facetField(facetItem.key, facetItem)
     // Each filter bucket gets a sub-aggregation with the same name as the field
     query.aggs.fields_present.aggs[field] = {
       "terms": {

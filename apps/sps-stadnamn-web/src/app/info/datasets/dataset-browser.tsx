@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import DatasetImage from '@/components/ui/dataset-image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
@@ -43,7 +43,6 @@ function FilterOptions({ group, params, hits, toggle }: {
 
 function DatasetItem({ code, count, highlighted }: { code: string, count?: number, highlighted: boolean }) {
   const info = datasetPresentation[code]
-  const logo = info.img.endsWith('.svg')
   const date = publishDates[code]
 
   // The title link is stretched over the whole item, so the item must not contain other links.
@@ -52,13 +51,12 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
     sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[12rem_minmax(0,1fr)]
     ${highlighted ? 'bg-accent-50' : ''}`}>
     <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:aspect-3/2">
-      <Image src={info.img} alt="" fill sizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px"
-        style={{ objectPosition: info.imagePosition }} className={logo ? 'object-contain p-2' : 'object-cover'} />
+      <DatasetImage dataset={code} thumbnailSizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px" />
     </div>
     <div className="contents min-w-0 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2">
       <div className="min-w-0">
         <h3 className="m-0 py-0 text-xl font-semibold leading-tight text-neutral-950 [overflow-wrap:anywhere] sm:text-2xl">
-          <Link href={`/info/datasets/${code}`}
+          <Link href={`/info/datasets/${code}`} prefetch={false}
             className="no-underline decoration-primary-600 decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-800">
             {datasetTitles[code]}<PiCaretRight aria-hidden className="ml-1 inline text-base text-primary-700" />
           </Link>

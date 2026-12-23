@@ -1,8 +1,10 @@
 
+import { extractFacets } from '../../_utils/facets';
 import { postQuery } from '../../_utils/post';
 
 export async function POST(request: Request) {
   const body = await request.json();
+  const { termFilters } = extractFacets(request)
 
   const searchTerms = body.searchTerms
   const h3 = body.h3
@@ -14,6 +16,7 @@ export async function POST(request: Request) {
     "sort": [
       {
         boost: {
+          unmapped_type: "double",
           order: "desc",
           missing: "_last"
         }
@@ -29,6 +32,7 @@ export async function POST(request: Request) {
   // Build the query with bool structure
   const boolQuery: any = {
     "bool": {
+      "filter": termFilters,
       "must": [],
       "should": [],
       "minimum_should_match": 0
@@ -111,7 +115,7 @@ export async function POST(request: Request) {
   }
 
   // Only set the query if we have any clauses
-  if (boolQuery.bool.should.length > 0 || boolQuery.bool.must.length > 0) {
+  if (termFilters.length || boolQuery.bool.should.length > 0 || boolQuery.bool.must.length > 0) {
     query.query = boolQuery
   }
 

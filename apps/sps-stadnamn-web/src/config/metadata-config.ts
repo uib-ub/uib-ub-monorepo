@@ -1,3 +1,7 @@
+import { datasetImages, sprakradetLogo } from './dataset-images.mjs'
+
+export const sprakradetGrantUrl = 'https://sprakradet.no/stedsnavn-og-navn-pa-statsorgan/tilskottsordning-for-innsamling-av-stadnamn/'
+
 export interface DatasetTitles {
   [key: string]: string;
 }
@@ -19,9 +23,11 @@ export interface DatasetPresentation {
     alt: string;
     imageAttribution: string;
     imagePosition?: string;
+    partnerLogo?: string;
+    imageSize?: { width: number, height: number };
     imageLicense?: { name: string, url: string };
     imageUrl?: { name: string, url: string };
-    license: { name: string, url: string };
+    license?: { name: string, url: string };
     attribution: string;
     links?: { title?: string, href: string, text?: string }[];
     subindices?: SubindexPresentation;
@@ -50,6 +56,9 @@ export const datasetTitles: DatasetTitles = {
   nbas_reykjavik: "Den nasjonale stadnamnbasen (Legacy data)",
   m1838: "Matrikkelen 1838",
   m1886: "Matrikkelen 1886",
+  m1904: "Matrikkelen 1904",
+  n50: "N50 (M711) – stadnamn frå 1990–91",
+  sf1972: "Stedsfortegnelse 1972",
   mu1950: "Matrikkelutkastet 1950",
   skul: "Skulebarnsoppskriftene",
   leks: "Norsk stadnamnleksikon",
@@ -69,7 +78,7 @@ export const datasetTitles: DatasetTitles = {
   gjerd: "Gjerdrumundersøkinga",
   sorum: "Sørummaterialet",
   kven: "Kvenske stedsnavn",
-  snor: "Stadnamn i Noreg (Språkrådet)",
+  reg: "Språkrådet og Språksamlinganes registreringsverktøy",
   herad: "Heradsregisteret",
   seta: "Seternamnarkivet",
   osm: "OpenStreetMap 2019",
@@ -78,6 +87,9 @@ export const datasetTitles: DatasetTitles = {
 }
 
 export const datasetDescriptions: Record<string, string> = {
+  m1904: "Matrikkelen av 1904 (M1904) er eit register over matrikulerte eigedomar og skylda deira. Han vert kalla 1904-matrikkelen, men vart eigentleg gjeven ut i åra 1903–1908. Matrikkelen byggjer på 1886-matrikkelen og held fram med dei same gards- og bruksnummera. Føremålet var å få med dei mange nye bruka som var skilde ut sidan 1886, og endringar i herredsinndelinga. For kvart bruksnummer er det ført opp bruksnamn, eigar eller brukar og skyld i mark og øre. Alle amt unnateke Finnmark er dekte. Datasettet omfattar om lag 40 000 gardar og 240 000 bruk.\n\nMatrikkelen vart gjeven ut av Finans- og Tolddepartementet. Opplysningane gjeld ikkje same dato i heile landet: Smaalenene er ført per 1. januar 1903 og Buskerud per 1. juli 1904. Samanlikna med 1886-matrikkelen viser han korleis gardane vart delte og kva namn dei nye bruka fekk.",
+  n50: "N50 (M711) er eit stadnamnregister i tre band, utgjeve av Statens kartverk i 1990–91. Registeret har om lag 380 000 namn frå kartserien M711 i målestokk 1:50 000, kvart med objekttype, kartblad og posisjon. Stader som står i to band, er slegne saman, så datasettet har 339 399 rader. Det moderne motstykket er det løpande oppdaterte N50-datasettet frå Kartverket.\n\nRegisteret er difor eit tidssnitt frå tida då kartdata gjekk over til å bli digitale.\n\nKvart namn har ein UTM-rutereferanse som peikar ut ei kilometerrute, og i tillegg breidd og lengd i grader og minutt. Band I nyttar datumet ED50, band II og III WGS 84. I datasettet er alle posisjonane rekna om til WGS 84 (EPSG:4326) i desimalgrader. Namna er òg kopla til Sentralt stadnamnregister (SSR) med stadnummer, skrivemåtestatus og kommuneinndelinga for 2026.\n\nKunstig intelligens (KI) vart nytta til å tolke dei skanna sidene, transkribere oppslaga og kontrollere resultatet. Kontrollen bygde i tillegg på stikkprøver og automatiske kontrollskript.",
+  sf1972: "Postverkets Stedsfortegnelse 1972 listar om lag 153 000 stadnamn – gardar, bruk, grender, poststader og andre lokalitetar – med kommune, fylke og postadresse. Forteikninga er digitalisert med OCR i ABBYY FineReader. Koordinatane er laga med hjelp av KI, som skreiv og køyrde programkode som koplar namna mot matrikkelutkastet frå 1950, Matrikkelen 2010, Sentralt stadnamnregister (SSR) og N50 1990–91. Gardsnummer- og kommunelister frå 1973 avgrensar søket til rett kommune. Kvar rad har eit sikkerheitsnivå frå A (eintydig treff) til E (ikkje funnen); nivå D gjev berre koordinaten til poststaden.",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   wikidata: "",
@@ -104,13 +116,16 @@ export const datasetDescriptions: Record<string, string> = {
   gjerd: "",
   sorum: "",
   kven: "Datasettet kvenske stadnamn dokumenterer namnetradisjonar i Troms og Finnmark som vitnar om fleire hundre års busetjing og kulturell tilhøyrsle. Kvensk stadnamnteneste – Paikannimipalvelus redigerer og oppdaterer databasen som del av Språkrådet si stadnamnteneste. Områda med kvenske stadnamn har ofte fleirspråkleg namnebruk med kvenske, samiske og norske namn. Datasettet inneheld nærmare 8500 namneartiklar. Viktige kjelder er Sentralt stadnamnregister (SSR) med 4–5000 kvenske namn og ca. 12 400 namnesedlar samla inn av finske forskarar mellom 1970–1990, oppbevarte i Namnarkivet i Helsingfors med kopiar ved Universitetet i Tromsø og Kvensk stadnamnteneste.",
-  snor: "Eit landsdekkjande datasett knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på og registrere stadnamn som elles ville gå tapt. Per 2025 inneheld basen namn frå 158 kommunar, der meir enn 95 kommunar har over 50 registrerte namn kvar. Alle innsamlings- og registreringsprosjekt som får støtte gjennom tilskotsordninga, må leggje inn stadnamna i denne databasen.",
+  reg: "Innsamlingsprosjekt som fekk tilskot frå Språkrådet, nytta fram til sommaren 2026 systemet \"Stadnamn i Noreg\" på edd.uio.no til å registrere namn. Databasen er no overført til Universitetsbiblioteket i Bergen og har fått eit nytt registreringsverktøy. Dette datasettet inneheld alle publiserte registreringar frå verktøyet, også frå lag som ikkje har fått tilskot frå Språkrådet.\n\nDu kan søkje etter stadnamn, sjå stadene på kartet og avgrense søket til eit innsamlingslag. Du kan òg velje eitt eller fleire tilskotsår eller sjå registreringar frå lag med eller utan registrert tilskot.",
   herad: "Heradsregisteret er ei omfattande samling i Norsk stadnamnarkiv som inneheld om lag 400 000 stadnamn frå heile Noreg. Kvar oppslag i registeret inneheld informasjon om namnet, uttalen, administrativ tilhøyrsle og kartreferansar. Tilleggsinformasjon om namnet eller lokaliteten er vanleg. Samlinga var grunnstamma i \"Den nasjonale stadnamnbasen\" og bidreg med unik dokumentasjon av norske stadnamn.",
   seta: "Seternamnarkivet er ei omfattande samling som inneheld 50 000 namn på setrar. Samlinga var opphavleg organisert i to seddelsamlingar — ei ordna etter herad og ei for heile landet. Registeret vart skanna i samband med Dokumentasjonsprosjektet og inngjekk i skanna versjon som del av \"Den nasjonale stadnamnbasen\".",
   etym: "Etymologiregisteret byggjer på arkivkort frå Ortnamnsarkivet i Uppsala. Korta viser kva bøker og artiklar som omtalar nordiske stadnamn og namneledd. Du kan òg søkje i litteraturlista over kjeldene som korta viser til.",
 }
 
 export const datasetShortDescriptions: Record<string, string> = {
+  m1904: "Ajourført utgåve av 1886-matrikkelen, eigentleg prenta 1903–1908, med gards- og bruksnummer, namn, eigar og skyld for heile landet unnateke Finnmark.",
+  n50: "Stadnamn frå kartserien M711 i målestokk 1:50 000, med objekttype, kartblad og posisjon.",
+  sf1972: "Om lag 153 000 stadnamn frå Postverkets forteikning, med kommune, fylke og postadresse.",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   ssr: "Kartverket sitt offisielle register over stadnamn i Noreg. Oppslaga er ordna etter stadnamnnummer.",
@@ -137,7 +152,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   gjerd: "",
   sorum: "",
   kven: "Kvenske stadnamn frå Troms og Finnmark, med nær 8 500 namneartiklar frå SSR og finske forskarar, og fleirspråkleg namnebruk.",
-  snor: "Datasettet knytt til tilskotsordninga for innsamling og registrering av stadnamn. Databasen inneheld om lag 170 000 norske, samiske og kvenske stadnamn, og vart oppretta for å ta vare på namn som elles ville gå tapt.",
+  reg: "Stadnamn frå lokale innsamlingsprosjekt, både med og utan tilskot frå Språkrådet.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
   etym: "Database basert på Arkivkort frå Uppsala, som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
@@ -147,6 +162,9 @@ export const datasetShortDescriptions: Record<string, string> = {
 
 
 export const publishDates: Record<string, string> = {
+  sf1972: "2026-12-23",
+  n50: "2026-12-23",
+  m1904: "2026-12-23",
   bsn: "2024-05-29",
   wikidata: "2025-07-07",
   hord: "2024-02-07",
@@ -173,13 +191,16 @@ export const publishDates: Record<string, string> = {
   gjerd: "2025-04-23",
   sorum: "2025-04-24",
   kven: "2025-04-24",
-  snor: "2025-04-25",
   herad: "2025-04-25",
   seta: "2025-04-25",
 }
 
 
 export const licenses: Record<string, { name: string, url: string }> = {
+  ccby2: {
+    name: "CC BY 2.0",
+    url: "https://creativecommons.org/licenses/by/2.0/"
+  },
   ccby4: {
     name: "CC BY 4.0",
     url: "https://creativecommons.org/licenses/by/4.0/deed.no"
@@ -261,6 +282,27 @@ export const datasetPresentation: DatasetPresentation = {
     imageAttribution: "Østlid, Martin. \"Kråkstad\", s. 180 (nb.no)",
     attribution: "Riksarkivet og Registreringssentral for historiske data, UiT. Berika av Språksamlingane",
     license: licenses.ccby4,
+  },
+  m1904: {
+    ...datasetImages.m1904,
+    alt: "Viul hovudgard ved Randselva på Ringerike i 1913",
+    imageAttribution: "Anders Beer Wilse, via Nasjonalbiblioteket",
+    imageLicense: { name: "Public domain", url: "https://creativecommons.org/publicdomain/mark/1.0/" },
+    attribution: "Språksamlingane",
+  },
+  n50: {
+    ...datasetImages.n50,
+    alt: "Kompass og kart frå kartserien Noreg i målestokk 1:50 000",
+    imageAttribution: "Kartverket",
+    imageLicense: licenses.ccby2,
+    attribution: "Statens kartverk og Språksamlingane",
+  },
+  sf1972: {
+    ...datasetImages.sf1972,
+    alt: "Posthuset i Dronningens gate i Trondheim i 1972",
+    imageAttribution: "Byantikvaren, Trondheim byarkiv",
+    imageLicense: licenses.ccby2,
+    attribution: "Språksamlingane",
   },
   mu1950: {
     img: "/datasets/6541_inndeling_s_1950_jpg300dpi.jpg",
@@ -379,12 +421,12 @@ export const datasetPresentation: DatasetPresentation = {
     attribution: "Språksamlingane",
     license: licenses.ccby4,
   },
-  snor: {
-    img: "/datasets/idD1wneqED_logos.svg",
-    alt: "Språkrådets logo",
-    imageAttribution: "Språkrådet",
-    attribution: "Språkrådet og Språksamlingane",
-    license: licenses.ccby4,
+  reg: {
+    img: "/datasets/uib-ub-lockup-positive-centered-no.svg",
+    partnerLogo: sprakradetLogo,
+    alt: "Logoane til Universitetsbiblioteket i Bergen og Språkrådet",
+    imageAttribution: "Universitetsbiblioteket i Bergen og Språkrådet",
+    attribution: "Språkrådet og Universitetsbiblioteket i Bergen",
   },
   etym: {
     img: "/datasets/etym-flag-countryside.jpg",
@@ -392,7 +434,7 @@ export const datasetPresentation: DatasetPresentation = {
     imagePosition: "left top",
     imageAttribution: "Håkan Dahlström",
     imageUrl: { name: "Flag countryside", url: "https://commons.wikimedia.org/wiki/File:Flag_countryside_(3707792202).jpg" },
-    imageLicense: { name: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
+    imageLicense: licenses.ccby2,
     attribution: "Språksamlingane",
     license: licenses.ccby4,
   },
@@ -453,12 +495,16 @@ export const typeNames: Record<string, string> = {
 
 
 export const datasetFeatures: Record<string, string[]> = {
+  reg: ["coordinates", "link"],
   ssr: ["link"],
   bsn: ["image"],
   hord: ["audio", "coordinates", "phonetic", "digi"],
   rygh: ["phonetic", "digi", "base"],
   m1838: ["link"],
   m1886: ["link"],
+  m1904: ["coordinates", "link"],
+  n50: ["coordinates", "link"],
+  sf1972: ["coordinates"],
   mu1950: ["link"],
   skul: ["image", "digi"],
   leks: ["phonetic", "base", "digi"],
@@ -485,6 +531,9 @@ export const datasetTypes: Record<string, string[]> = {
   seta: ["sprak", "collection"],
   m1838: ["public"],
   m1886: ["public"],
+  m1904: ["public"],
+  n50: ["public"],
+  sf1972: ["public"],
   mu1950: ["public", "sprak"],
   skul: ["sprak", "collection"],
   leks: ["encyclopedia", "collection"],
@@ -500,7 +549,7 @@ export const datasetTypes: Record<string, string[]> = {
   sorum: ["collection"],
   frogn: ["collection"],
   kven: ["database", "collection"],
-  snor: ["database", "collection"],
+  reg: ["database", "collection"],
   etym: ["database"],
 }
 

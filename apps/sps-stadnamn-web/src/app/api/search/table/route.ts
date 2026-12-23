@@ -1,4 +1,5 @@
 
+import { preferLookupForm } from '@/lib/registration';
 import { getSortArray } from '@/config/server-config';
 import { extractFacets } from '../../_utils/facets';
 import { postQuery } from '../../_utils/post';
@@ -19,6 +20,10 @@ export async function GET(request: Request) {
       return {
         [`${parent}.${child}`]: { order: 'asc', nested: { path: parent } }
       };
+    }
+    // REG-only columns can also be sorted in the combined search.
+    if (field === 'teamName.keyword' || field === 'sprakradetSupportYears') {
+      return { [field]: { order: 'asc', unmapped_type: field === 'teamName.keyword' ? 'keyword' : 'integer' } }
     }
     return { [field]: { order: 'asc' } };
   };
@@ -45,12 +50,12 @@ export async function GET(request: Request) {
       if (reservedParams.q) {
         sortArray.push({ _score: 'desc' })
       }
-      sortArray.push({ boost: { order: 'desc', missing: '_last' } })
+      sortArray.push({ boost: { order: 'desc', missing: '_last', unmapped_type: 'double' } })
     } else {
       if (point) {
         sortArray.push({ _geo_distance: { location: point, order: 'asc' } })
       }
-      sortArray.push({ boost: { order: 'desc', missing: '_last' } })
+      sortArray.push({ boost: { order: 'desc', missing: '_last', unmapped_type: 'double' } })
       if (reservedParams.q) {
         sortArray.push({ _score: 'desc' })
       }
@@ -133,6 +138,7 @@ export async function GET(request: Request) {
 
 
   const [data, status] = await postQuery(dataset, query)
+  preferLookupForm(data.hits?.hits)
 
   return Response.json(data, { status: status })
 

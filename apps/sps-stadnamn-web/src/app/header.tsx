@@ -10,12 +10,12 @@ export default function Header({ name, route }: { name?: string, route?: string 
             <SkipLink />
             <Menu />
             <div className="mr-2 flex min-w-0 flex-col min-[420px]:flex-row min-[420px]:items-center">
-                <Link href="/" className="shrink-0 text-xl leading-tight no-underline">stadnamn.no</Link>
+                <Link href="/" prefetch={false} className="shrink-0 text-xl leading-tight no-underline">stadnamn.no</Link>
                 {name && (
                     <>
                         <div className="mx-3 hidden h-6 w-px shrink-0 bg-black min-[420px]:block" />
                         {route
-                            ? <Link href={route} className="truncate text-sm no-underline min-[420px]:text-lg">{name}</Link>
+                            ? <Link href={route} prefetch={false} className="truncate text-sm no-underline min-[420px]:text-lg">{name}</Link>
                             : <span className="truncate text-sm min-[420px]:text-lg">{name}</span>}
                     </>
                 )}

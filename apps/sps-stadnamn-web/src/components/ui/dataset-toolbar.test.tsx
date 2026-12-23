@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { datasetPresentation } from '@/config/metadata-config'
+import { datasetPresentation, datasetTitles, listedDatasets } from '@/config/metadata-config'
 import DatasetToolbar from './dataset-toolbar'
 
 function links(itemDataset: string) {
@@ -15,6 +15,14 @@ test('every dataset page links to its search view', () => {
     assert.ok(hrefs.includes(`/search?dataset=${key}&sourceView=on`) ||
       hrefs.includes(`/search?dataset=${key}&sourceView=on&mode=table`), key)
   }
+})
+
+test('REG is the single registration dataset in search and on the information pages', () => {
+  for (const codes of [listedDatasets, Object.keys(datasetTitles), Object.keys(datasetPresentation)]) {
+    assert.ok(codes.includes('reg'))
+    assert.ok(!codes.includes('reg_t') && !codes.includes('snor'))
+  }
+  assert.deepEqual(links('reg'), ['/search?dataset=reg&sourceView=on'])
 })
 
 test('ETYM has separate buttons for the place table and the full register', () => {

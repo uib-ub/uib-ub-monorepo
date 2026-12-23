@@ -1,3 +1,4 @@
+import { registrationText, sourceLinks, textValues } from '@/lib/registration'
 import SourceLink from '@/components/results/card/source-link';
 import InfoPopover from '@/components/ui/info-popover';
 import LegacyChildren from '@/components/results/doc/legacy-children';
@@ -13,7 +14,47 @@ const getUniqueAltLabels = (source: any, prefLabel: string, altLabelKeys: string
 
 
 
-export const infoPageRenderers: Record<string, null | ((source: any) => ReactElement)> = {
+export const infoPageRenderers: Record<string, null | ((source: any) => ReactElement | null)> = {
+  reg: (source) => {
+    const raw = source.rawData ?? {}
+    const text = registrationText(raw.locationTypeFreetext, source.content?.note, source.content?.text)
+    const names = textValues(source.altLabels).filter(name => ![source.label, raw.lookupForm, raw.recordedForm].includes(name)).join(', ')
+    const links = sourceLinks([source.links, raw.url])
+    const kinds: Record<string, string> = {
+      oral: 'Munnleg kjelde', collected: 'Innsamling', publication: 'Publikasjon',
+      self: 'Eigen kunnskap', archive: 'Arkiv',
+    }
+    const informants = (Array.isArray(raw.informants) ? raw.informants : []).flatMap(
+      (person: { name?: string, birthYear?: number }) => textValues(person?.name).map(name =>
+        Number.isInteger(person.birthYear) ? `${name} (f. ${person.birthYear})` : name)
+    )
+    const year = String(source.year ?? '')
+    const details = [
+      ['Lokalitetstype', source.placeType],
+      ['År', /^[1-9]\d*$/.test(year) ? year : undefined],
+      ['Kjeldetype', kinds[raw.sourceKind] ?? raw.sourceKind],
+      ['Kjelde', raw.literatureReference],
+      ['Registrert av', raw.creatorName],
+      ['Innsamlarar', raw.collectors],
+      ['Tittel', raw.collectorTitle],
+      ['Tilleggsopplysningar', raw.collectorAdditionalInfo],
+      ['Informantar', informants],
+    ].map(([label, value]) => [label, textValues(value).join(', ')]).filter(([, value]) => value)
+    if (!text && !details.length && !names && !links.length) return null
+    return <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+      {names && <div><strong>Andre namn</strong><div>{names}</div></div>}
+      {text && <p className="whitespace-pre-wrap">{text}</p>}
+      {details.length > 0 && <dl className="flex flex-wrap gap-x-8 gap-y-3">
+        {details.map(([label, value]) => <div key={label} className="min-w-0">
+          <dt className="font-semibold">{label}</dt>
+          <dd className="whitespace-pre-wrap">{value}</dd>
+        </div>)}
+      </dl>}
+      {links.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {links.map(link => <SourceLink key={link} url={link} />)}
+      </div>}
+    </div>
+  },
   search: null,
   sof: null,
   rygh: (source: any) => {

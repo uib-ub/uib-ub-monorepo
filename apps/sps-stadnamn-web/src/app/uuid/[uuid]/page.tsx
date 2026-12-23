@@ -1,4 +1,9 @@
+import RegistrationNameDetails, { RecordedForm } from '@/components/results/registration-name-details'
+import RegistrationTeam from '@/components/results/registration-team'
+import { registrationNames } from '@/lib/registration'
+import { cache } from 'react'
 import { fetchDoc } from '@/app/api/_utils/actions'
+import DatasetInfoLink from '@/components/ui/dataset-info-link'
 import CadastralTable from '@/components/results/doc/cadastral-table'
 import CollapsibleHeading from '@/components/doc/collapsible-heading'
 import ErrorMessage from '@/components/ui/notifications/error-message'
@@ -19,6 +24,8 @@ import GroupAside from './group-aside'
 import OriginalData from './original-data'
 import ServerCadastreBreadcrumb from './server-cadastre-breadcrumb'
 
+const getDocument = cache((uuid: string) => fetchDoc({ uuid }))
+
 const normalizeText = (text: string) => text.replace(/\s+/g, ' ').trim()
 
 const toText = (value: unknown): string | undefined => {
@@ -34,18 +41,23 @@ const stripAllHtml = (html: string) => normalizeText(sanitizeHtml(html, { allowe
 
 export async function generateMetadata({ params }: { params: Promise<{ uuid: string }> }) {
   const { uuid } = await params
-  const docData = await fetchDoc({ uuid })
+  const docData = await getDocument(uuid)
 
   const headersList = await headers()
   const proto = headersList.get('x-forwarded-proto') || 'https'
   const host = headersList.get('x-forwarded-host') || headersList.get('host')
   const baseUrl = host ? `${proto}://${host}` : 'https://stadnamn.no'
 
-  const title = docData?._source?.label || docData?._source?.uuid || uuid
+  const isRegistration = docData?._index?.split('-')[2] === 'reg'
+  const lookupForm = isRegistration ? registrationNames(docData._source).lookupForm : undefined
+  const title = lookupForm || docData?._source?.label || docData?._source?.uuid || uuid
   const resolvedUuid = docData?._source?.uuid || uuid
   const canonicalUrl = `${baseUrl}/uuid/${resolvedUuid}`
 
   let rawDescription = toText(docData?._source?.description) ?? toText(docData?._source?.content?.text)
+  if (!rawDescription && isRegistration) {
+    rawDescription = toText(docData._source.content?.note) ?? toText(docData._source.rawData?.locationTypeFreetext)
+  }
   if (!rawDescription && typeof docData?._source?.content?.html === 'string') {
     rawDescription = stripAllHtml(docData?._source?.content?.html)
   }
@@ -92,21 +104,16 @@ export async function generateMetadata({ params }: { params: Promise<{ uuid: str
 
 export default async function LandingPage({ params }: { params: Promise<{ uuid: string }> }) {
   const { uuid } = await params
-  const docData = await fetchDoc({ uuid })
+  const docData = await getDocument(uuid)
+  if (docData?.error) {
+    return <ErrorMessage error={docData} message="Kunne ikkje hente dokumentet" />
+  }
+  if (!docData?._source) notFound()
+
   const docDataset = docData._index.split('-')[2]
-
-  if (!docData || !docData._source) {
-    notFound()
-  }
-
-
-
-  if (docData.error) {
-    return <ErrorMessage error={docData} message="Kunne ikke hente dokumentet" />
-  }
-
-  if (docData._source.uuid != uuid && docData._source.redirects.includes(uuid)) {
-    redirect(`/uuid/${docData._source.uuid}#${uuid}`)
+  const { uuid: canonical, redirects } = docData._source
+  if (canonical && canonical !== uuid && (Array.isArray(redirects) ? redirects.includes(uuid) : redirects === uuid)) {
+    redirect(docDataset === 'reg' ? `/uuid/${canonical}` : `/uuid/${canonical}#${uuid}`)
   }
 
   const resolvedUuid: string = docData?._source?.uuid || uuid
@@ -127,15 +134,27 @@ export default async function LandingPage({ params }: { params: Promise<{ uuid: 
   // Get the keys of the object to use as table headers
 
 
+  const names = docDataset === 'reg' ? registrationNames(docData._source) : undefined
+
   // TODO: create shared component for uuid/ and view/doc/
   // TODO: create tabs for info, json, geojson and jsonld
   return (
     <div className="page-info lg:grid lg:grid-cols-[1fr_24rem] lg:gap-12">
-      <div className="flex flex-col gap-12">
+      <div className="flex min-w-0 flex-col gap-12">
         {docData?._source?.within && docData?._source?.within !== docData?._source?.uuid && docDataset && <ServerCadastreBreadcrumb source={docData?._source} />}
         <div>
-          <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4"> {datasetTitles[docDataset]}</div>
-          <h1>{docData?._source?.label || docData?._source.uuid}</h1>
+          {docDataset === 'reg' ? (
+            <div className="pb-4">
+              <RegistrationTeam teamId={docData._source.teamId} teamName={docData._source.teamName}
+                sprakradetSupportYears={docData._source.sprakradetSupportYears}
+                titleClassName="uppercase font-semibold tracking-wider" />
+            </div>
+          ) : <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4">{datasetTitles[docDataset] && <DatasetInfoLink dataset={docDataset} />}</div>}
+          <h1>{names?.lookupForm || docData?._source?.label || docData?._source.uuid}</h1>
+          {names && <div className="flex flex-col gap-1 pb-2">
+            <RecordedForm names={names} />
+            <RegistrationNameDetails names={names} />
+          </div>}
           <div className="flex flex-wrap gap-6">
 
             {Array.isArray(docData?._source.wikiAdm) && docData?._source.wikiAdm?.length > 1 &&
@@ -164,7 +183,7 @@ export default async function LandingPage({ params }: { params: Promise<{ uuid: 
         {infoPageRenderers[docDataset] ? infoPageRenderers[docDataset](docData?._source) : null}
 
 
-        {facetConfig[docDataset] && (docDataset != 'mu1950' || docData._source.sosi != 'gard') && <div className="flex flex-wrap gap-8">
+        {docDataset !== 'reg' && facetConfig[docDataset] && (docDataset != 'mu1950' || docData._source.sosi != 'gard') && <div className="flex flex-wrap gap-8">
           {facetConfig[docDataset]
             ?.filter(item => item.key && !['sosi', 'datasets', 'adm'].includes(item.key))
             .map((facet) => {

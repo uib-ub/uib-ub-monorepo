@@ -1,4 +1,6 @@
 import { fitBoundsToGroupSources } from "@/lib/map-utils";
+import { registrationFilters } from "@/lib/registration-search";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
@@ -15,15 +17,17 @@ export default function useGroupModeMapData({
 }: GroupModeMapDataArgs) {
   const lastGroupFitKeyRef = useRef<string | null>(null);
 
+  const searchParams = useSearchParams();
+  const filters = registrationFilters(new URLSearchParams(searchParams));
+  filters.set("group", groupEncoded ?? "");
+  const groupQuery = filters.toString();
   const { data: groupMembersData } = useQuery({
-    queryKey: ["groupMembers", groupEncoded],
+    queryKey: ["groupMembers", groupQuery],
     enabled: !!groupEncoded,
     queryFn: async () => {
-      const params = new URLSearchParams({
-        group: groupEncoded as string,
-        size: "1000",
-        includeSuppressed: "on",
-      });
+      const params = new URLSearchParams(groupQuery);
+      params.set("size", "1000");
+      params.set("includeSuppressed", "on");
       const res = await fetch(`/api/search/table?${params.toString()}`);
       if (!res.ok) return null;
       return res.json();
@@ -34,7 +38,7 @@ export default function useGroupModeMapData({
   useEffect(() => {
     if (!mapInstance.current || !groupEncoded || !groupMembersData) return;
 
-    if (lastGroupFitKeyRef.current === groupEncoded) return;
+    if (lastGroupFitKeyRef.current === groupQuery) return;
 
     const hits: any[] = groupMembersData?.hits?.hits || [];
     const sources = hits.flatMap((h: any) => {
@@ -58,8 +62,8 @@ export default function useGroupModeMapData({
         paddingBottomRight: [rightPanelPx + 20, 20],
       }
     );
-    lastGroupFitKeyRef.current = groupEncoded;
-  }, [isMobile, mapInstance, groupEncoded, groupMembersData]);
+    lastGroupFitKeyRef.current = groupQuery;
+  }, [isMobile, mapInstance, groupEncoded, groupMembersData, groupQuery]);
 
   return { groupMembersData };
 }

@@ -3,7 +3,7 @@ import { publishDates } from "@/config/metadata-config";
 
 export default function DatasetStats({ statsItem, itemDataset }: { statsItem: any, itemDataset: string }) {
   return <div className="flex flex-wrap gap-1.5 text-sm">
-    {statsItem?.doc_count && (
+    {statsItem?.doc_count != null && (
       <div className="flex items-center">
         <span className="font-medium text-neutral-900 mr-1">Oppslag:</span>
         <span className="text-neutral-900 font-semibold">{statsItem.doc_count.toLocaleString()}</span>

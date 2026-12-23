@@ -1,6 +1,7 @@
 //export the runtime = 'edge'
 
 import { base64UrlToString } from '@/lib/param-utils';
+import { preferLookupFormInFields, registrationNameSource } from '@/lib/registration';
 import { extractFacets } from '../../_utils/facets';
 import { postQuery } from '../../_utils/post';
 import { getQueryString } from '../../_utils/query-string';
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       baseSort.push({
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       })
@@ -57,6 +59,7 @@ export async function POST(request: Request) {
       baseSort.push({
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       })
@@ -69,14 +72,14 @@ export async function POST(request: Request) {
     ...from ? { from } : {},
     ...highlight ? { highlight } : {},
     "track_scores": true,
-    "fields": ["group.adm1", "group.adm2", "group.id", "adm1", "adm2", "group.label", "uuid", "boost", "label", "location", "iiif", "sosi"],
-    ...(!sourceViewOn && !selectedGroup ? {
+    "fields": ["group.adm1", "group.adm2", "group.id", "adm1", "adm2", "group.label", "uuid", "boost", "label", "location", "iiif", "sosi", "placeType", "teamName"],
+    ...(!sourceViewOn && reservedParams.sourceView !== 'on' && !selectedGroup ? {
       "collapse": {
         "field": "group.id",
       }
     } : {}),
     "sort": baseSort,
-    "_source": false
+    "_source": registrationNameSource
   }
 
   if (exclude && idField) {
@@ -199,6 +202,7 @@ export async function POST(request: Request) {
   query.query = baseQuery;
 
   const [data, status] = await postQuery('all', query, "dfs_query_then_fetch")
+  preferLookupFormInFields(data.hits?.hits)
 
   return Response.json(data, { status: status })
 

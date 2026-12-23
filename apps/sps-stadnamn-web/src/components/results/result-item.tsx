@@ -11,6 +11,7 @@ import { useNotificationStore } from '@/state/zustand/notification-store';
 import { useSessionStore } from '@/state/zustand/session-store';
 import { useSearchParams } from 'next/navigation';
 import { useContext, useEffect, useRef } from 'react';
+import RegistrationTeam from './registration-team';
 import DistanceBadge from '@/components/results/distance-badge';
 import AdmInfo from '@/components/shared/adm-info';
 
@@ -35,7 +36,7 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
     const label = (sourceViewOn || isGrunnord) ? hit.fields?.label?.[0] : hit.fields?.["group.label"]?.[0] || ''
     const otherLabel = !sourceViewOn && hit.fields?.label?.[0] != label ? hit.fields?.label?.[0] : null
 
-    const rawSosi = hit.fields?.sosi
+    const rawSosi = (docDataset === 'reg' && hit.fields?.placeType) || hit.fields?.sosi
     const sosiArray = Array.isArray(rawSosi) ? rawSosi : rawSosi ? [rawSosi] : []
     const sosiTypes = sosiArray.reduce((acc: Record<string, string>, item: string) => {
         const key = String(item)
@@ -122,7 +123,9 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                         (docDataset || showSosi) && (
                             <span className="text-neutral-700 text-sm">
                                 {docDataset && (
-                                    <span>{datasetTitles[docDataset] || docDataset}</span>
+                                    docDataset === 'reg'
+                                        ? <RegistrationTeam className="inline text-sm" teamName={hit.fields.teamName} />
+                                        : <span>{datasetTitles[docDataset] || docDataset}</span>
                                 )}
                                 {docDataset && showSosi && (
                                     <span className="text-neutral-700 px-1">|</span>
@@ -149,7 +152,9 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                             <AdmInfo hit={hit} />
                         </span>
             
-            {hit.highlight && <>{formatHighlight(hit.highlight['content.html']?.[0] || hit.highlight['content.text']?.[0])}</>}
+            {docDataset === 'reg'
+                ? <span className="block [overflow-wrap:anywhere]">{(hit.highlight?.['content.note']?.[0] || hit.highlight?.['content.text']?.[0])?.replace(/<\/?mark>/g, '')}</span>
+                : hit.highlight && <>{formatHighlight(hit.highlight['content.html']?.[0] || hit.highlight['content.text']?.[0] || hit.highlight['content.note']?.[0] || '')}</>}
             
         </Clickable>
 

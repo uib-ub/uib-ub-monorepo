@@ -84,9 +84,8 @@ export default function useAutocompleteData(inputState: string) {
     const isTableMode = mode === 'table';
     
     const queryResult = useQuery({
-        queryKey: ['autocomplete', inputState, datasetFilters, isTableMode],
+        queryKey: ['autocomplete', inputState, searchFilterParamsString, isTableMode],
         enabled: !isTableMode && !!inputState.trim(),
-        placeholderData: (prevData: any) => prevData,
         queryFn: () =>
             autocompleteQuery(
                 searchFilterParamsString,

@@ -1,3 +1,5 @@
+import { registrationParcelFilter } from './registration-parcel'
+
 function modifyQuery(query: string) {
   const lowerCaseQuery = query.toLowerCase();
 
@@ -25,7 +27,7 @@ const baseNameFields = [
   "attestations.label^3",
 ]
 
-const fulltextFields = ["content.text", "content.html", "note"]
+const fulltextFields = ["content.text", "content.html", "content.note", "note"]
 const admFieldsWeighted = ["adm2^2", "group.adm2^2", "group.adm1^1.5", "adm1^1.5"]
 const gnrLikeFields = ["gnr", "mnr", "cadastre.gnr"]
 
@@ -91,6 +93,10 @@ function buildCadastreFirstTokenClause(token: string) {
   if (!structuredFilters.length) {
     return null
   }
+
+  const [, gnr, bnr] = remaining.match(/^(\d+)(?:\/(\d+))?$/) ?? []
+  const parcelFilter = registrationParcelFilter(knrPrefixedMatch ? [knrPrefixedMatch[1]] : [], gnr ? [gnr] : [], bnr ? [bnr] : [])
+  if (parcelFilter) structuredFilters.push(parcelFilter)
 
   return {
     bool: {

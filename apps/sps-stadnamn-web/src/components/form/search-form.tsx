@@ -17,7 +17,7 @@ import { PiCaretLeftBold, PiMagnifyingGlass, PiSliders, PiX } from 'react-icons/
 export default function SearchForm() {
     const pathname = usePathname()
     const searchParams = useSearchParams()
-    const { isMobile, preferredTabs, inputValue, mapFunctionRef } = useContext(GlobalContext)
+    const { isMobile, preferredTabs, inputValue: inputValueRef, mapFunctionRef } = useContext(GlobalContext)
     const menuOpen = useSessionStore((s: any) => s.menuOpen)
     const autocompleteOpen = useSessionStore((s: any) => s.autocompleteOpen)
     const autocompleteActiveIndex = useSessionStore((s: any) => s.autocompleteActiveIndex)
@@ -65,7 +65,7 @@ export default function SearchForm() {
         coordinates?: [number, number],
         submitQ?: string,
     ) => {
-        inputValue.current = inputString
+        inputValueRef.current = inputString
         if (group) {
             setSelectedGroup(group)
             setInputState(inputString)
@@ -101,7 +101,7 @@ export default function SearchForm() {
 
 
     const clearQuery = () => {
-        inputValue.current = '';
+        inputValueRef.current = '';
         setInputState('')
         setSelectedGroup(null) // Clear the selected group when clearing query
         if (input.current) {
@@ -149,7 +149,7 @@ export default function SearchForm() {
                     : 1)
         }}>
         <header className={`${isMobile && autocompleteOpen ? 'sr-only' : `flex flex-none ${isMobile ? 'w-14 h-14' : 'absolute top-2 left-2 h-12 w-auto'}`} ${(autocompleteOpen || menuOpen) ? '' : 'shadow-lg'} bg-neutral-50`}><Menu shadow autocompleteShowing={autocompleteOpen && autocompleteHasResults} /></header>
-        <Form ref={form} suppressHydrationWarning={true} onSubmitCapture={() => { setSelectedGroup(null); setSubmittedPoint(null) }} action="/search" id="search-form" aria-label="Stadnamnsøk"
+        <Form ref={form} suppressHydrationWarning={true} onSubmitCapture={() => { setSelectedGroup(null); setSubmittedPoint(null) }} action="/search" prefetch={false} id="search-form" aria-label="Stadnamnsøk"
             className={`${isMobile ? 'h-14' : 'h-12'} ${isMobile && autocompleteOpen ? 'w-[100svw]' : isMobile ? 'w-[calc(100svw-3.5rem)]' : 'w-[calc(100svw-4rem)] lg:w-[calc(30svw-4rem)] xl:w-[calc(25svw-4rem)] absolute top-2 left-[3.5rem]'} ${(autocompleteOpen || menuOpen || keyboardOpen) ? `z-[7000] ${!isMobile && '!rounded-b-none'}` : 'z-[3001]'}`}
 
 
@@ -192,7 +192,7 @@ export default function SearchForm() {
                     autoFocus={!isMobile && pathname == '/search'}
                     onChange={(event) => {
                         const v = event.target.value
-                        inputValue.current = v
+                        inputValueRef.current = v
                         setInputState(v)
                     }}
                     className={`bg-transparent px-4 focus:outline-none flex w-full shrink text-lg xl:text-base`}

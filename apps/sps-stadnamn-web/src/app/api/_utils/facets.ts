@@ -1,9 +1,10 @@
 import { datasetTitles } from "@/config/metadata-config";
-import { baseAllConfig } from "@/config/search-config";
+import { baseAllConfig, facetField } from "@/config/search-config";
 import { treeSettings } from "@/config/server-config";
 import { base64UrlToString } from "@/lib/param-utils";
 import { isServerAllowedSearchParamKey } from "@/lib/reserved-param-types";
 import type { ServerAllowedParams } from "@/lib/reserved-param-types";
+import { registrationParcelFilter } from "./registration-parcel";
 
 export function extractFacets(request: Request) {
   const urlParams = new URL(request.url).searchParams;
@@ -217,11 +218,17 @@ export function extractFacets(request: Request) {
     for (const [key, values] of Object.entries(serverFacets)) {
       const hasFalse = values.includes("_false");
       const hasTrue = values.includes("_true");
-      const excludedValues = values.filter((value) => value.startsWith("!")).map((value) => value.slice(1));
+      const numeric = baseAllConfig[key]?.type === 'integer'
+      const parseValue = (value: string) => numeric && /^\d+$/.test(value) ? Number(value) : value
+      const excludedValues = values.filter((value) => value.startsWith("!")).map((value) => parseValue(value.slice(1)))
       const filteredValues = values.filter(
         (value) => value !== "_false" && value !== "_true" && !value.startsWith("!")
-      );
-      const fieldName = `${key}${(baseAllConfig[key as keyof typeof baseAllConfig]?.keyword ?? false) ? '' : '.keyword'}`;
+      ).map(parseValue)
+      if (numeric && [...filteredValues, ...excludedValues].some(value => !Number.isSafeInteger(value))) {
+        termFilters.push({ match_none: {} })
+        continue
+      }
+      const fieldName = facetField(key)
       const configuredFields = (baseAllConfig[key as keyof typeof baseAllConfig]?.fields as string[] | undefined)?.filter(Boolean);
       const fieldNames = configuredFields?.length ? configuredFields : [fieldName];
       const facetOperator = baseAllConfig[key as keyof typeof baseAllConfig]?.facetOperator || 'OR';
@@ -259,8 +266,9 @@ export function extractFacets(request: Request) {
 
       } else if (key == 'dataset') {
         values.forEach(value => {
-          if (!datasets.includes(value)) {
-            datasets.push(value);
+          const code = value === 'snor' ? 'reg' : value
+          if (!datasets.includes(code)) {
+            datasets.push(code);
           }
         });
 
@@ -358,7 +366,7 @@ export function extractFacets(request: Request) {
                   ]
                 }
                 : {}),
-              "minimum_should_match": 1
+              "minimum_should_match": hasTrue || hasFalse || filteredValues.length ? 1 : 0
             }
           });
         }
@@ -370,11 +378,26 @@ export function extractFacets(request: Request) {
     }
   }
 
+  const parcelValues = ['knr', 'gnr', 'bnr'].map(key => serverFacets[key] ?? [])
+  if (!parcelValues.flat().some(value => value.startsWith('!') || value.startsWith('_'))) {
+    const parcelFilter = registrationParcelFilter(parcelValues[0], parcelValues[1], parcelValues[2])
+    if (parcelFilter) termFilters.push(parcelFilter)
+  }
+
   // Exclude group.id "suppressed" and "noname" from all queries unless tree/cadastral view or includeSuppressed
   if (reservedParams.includeSuppressed !== 'on') {
     termFilters.push({
       bool: { must_not: { terms: { 'group.id': ['suppressed', 'noname'] } } }
     });
+  }
+
+  // A missing support year is meaningful only among registrations, including
+  // when computing the missing bucket after removing the active facet.
+  const registrationFacet = ['teamId', 'sprakradetSupportYears'].some(key =>
+    urlParams.has(key) || reservedParams.facets?.split(',').includes(key))
+  if (registrationFacet &&
+      !(datasets.length === 1 && datasets[0] === 'reg')) {
+    termFilters.push({ term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } })
   }
 
   if (datasets.length) {

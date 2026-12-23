@@ -1,3 +1,6 @@
+import RegistrationNameDetails, { RecordedForm } from "../registration-name-details";
+import RegistrationTeam from "../registration-team";
+import DatasetInfoLink from "@/components/ui/dataset-info-link";
 import AudioPlayerList from "@/components/audio/audio-player-list";
 import AudioPreviewButtons from "@/components/audio/audio-preview-buttons";
 import Clickable from "@/components/ui/clickable/clickable";
@@ -6,6 +9,7 @@ import type { ParamProps } from "@/components/ui/clickable/param-types";
 import IconButton from "@/components/ui/icon-button";
 import { datasetTitles } from "@/config/metadata-config";
 import { useActivePoint, useCenterParam, useGroupParam, useHighlightPoint, useInitParam, usePoint, useSourceViewOn, useZoomParam } from "@/lib/param-hooks";
+import { registrationFilters } from '@/lib/registration-search'
 import { stringToBase64Url } from "@/lib/param-utils";
 import { panPointIntoView } from "@/lib/map-utils";
 import { buildTreeParam } from "@/lib/tree-param";
@@ -135,7 +139,7 @@ function GroupBottomToolbar({
 }) {
     const searchParams = useSearchParams();
     const sourceViewOn = useSourceViewOn();
-    const { mapFunctionRef, isMobile, parentSearchUrl } = useContext(GlobalContext);
+    const { mapFunctionRef, isMobile, parentSearchUrl: parentSearchUrlRef } = useContext(GlobalContext);
     const snappedPosition = useSessionStore((s) => s.snappedPosition);
     const setSnappedPosition = useSessionStore((s) => s.setSnappedPosition);
     const highlightPoint = useHighlightPoint();
@@ -208,6 +212,11 @@ function GroupBottomToolbar({
     );
 
     if (isMulti) {
+        const members = registrationFilters(new URLSearchParams(searchParams))
+        members.set('sourceView', 'on')
+        members.set('group', stringToBase64Url(groupData.id))
+        if (center) members.set('center', center)
+        if (zoom) members.set('zoom', zoom)
         return (
             <div className={`px-0 ml-auto mt-auto ${isMobile ? "px-3" : "px-2"}`}>
                 <div className="flex flex-row items-center gap-2">
@@ -216,12 +225,7 @@ function GroupBottomToolbar({
                         <Clickable
                             className="btn btn-outline btn-compact rounded-full items-center gap-2 !pr-2 flex h-10 pl-4 shadow-none"
                             // IMPORTANT: scroll should not be transferred to the sourceView URL
-                            only={{
-                                sourceView: "on",
-                                group: stringToBase64Url(groupData.id),
-                                center,
-                                zoom,
-                            }}
+                            href={`/search?${members}`}
                             onClick={() => {
                                 // Keep the current list URL (reset target) synced with the clicked card.
                                 // But do NOT include `scroll` in the URL we navigate to (sourceView).
@@ -233,7 +237,7 @@ function GroupBottomToolbar({
                                 }
                                 const resetUrl = nextCurrent.toString() ? `/search?${nextCurrent.toString()}` : "/search";
                                 setSourceViewResetUrl(resetUrl);
-                                parentSearchUrl.current = resetUrl;
+                                parentSearchUrlRef.current = resetUrl;
                                 replaceScrollParamInHistory({
                                     scrollIndex: scrollValue,
                                     basePathname: "/search",
@@ -255,21 +259,21 @@ function GroupBottomToolbar({
             <div className="flex items-center gap-2 flex-wrap">
                 <div className={`ml-auto flex items-center gap-2 ${isActivePoint ? "mt-1" : ""}`}>
                     {toolbarItems}
-                    <Clickable
-                        link={true}
-                        href={uuid ? `/uuid/${uuid}` : ""}
+                    {uuid && <Clickable
+                        link
+                        href={`/uuid/${uuid}`}
                         onClick={() => {
                             // In source-view without a selected group, "Overordna søk" should keep
                             // its own query context but still follow the selected row scroll.
                             if (sourceViewOn && !group) {
-                                const [basePath, rawQuery = ""] = (parentSearchUrl.current || "/search").split("?");
+                                const [basePath, rawQuery = ""] = (parentSearchUrlRef.current || "/search").split("?");
                                 const nextParent = new URLSearchParams(rawQuery);
                                 if (scrollValue != null) {
                                     nextParent.set("scroll", String(scrollValue));
                                 } else {
                                     nextParent.delete("scroll");
                                 }
-                                parentSearchUrl.current = nextParent.toString() ? `${basePath}?${nextParent.toString()}` : basePath;
+                                parentSearchUrlRef.current = nextParent.toString() ? `${basePath}?${nextParent.toString()}` : basePath;
                             }
 
                             replaceScrollParamInHistory({
@@ -282,7 +286,7 @@ function GroupBottomToolbar({
                     >
                         Detaljar
                         <PiCaretRightBold aria-hidden="true" className="text-primary-700" />
-                    </Clickable>
+                    </Clickable>}
                 </div>
             </div>
             {isActivePoint && sourceViewOn && (!group || init) &&(
@@ -309,7 +313,9 @@ export default function ResultCard({
     mobilePreview,
     highlight,
     onLoadingChange,
+    onClose,
 }: {
+    onClose?: () => void;
     itemId: string | null;
     scrollIndex?: number;
     hasIiif?: boolean;
@@ -346,6 +352,10 @@ export default function ResultCard({
 
     const dataset = Array.isArray(datasets) && datasets.length > 0 ? datasets[0] : undefined;
     const hasSingleSource = resultCardTotal === 1;
+    const firstTeam = textItems?.[0]?.teamId;
+    const oneTeam = firstTeam && textItems.every((item: { teamId?: string }) => item.teamId === firstTeam);
+    const registration = dataset === 'reg' && datasets.length === 1 && (hasSingleSource || oneTeam)
+        ? textItems?.[0] : undefined;
     // Use group fields as primary data source; docData is deprecated and no longer required.
     const source = undefined as any;
     const label = resultCardData?.label
@@ -367,7 +377,7 @@ export default function ResultCard({
     const adm2 = plainAdm2 || (source ? toText((source as any).adm2) : "");
     const admText = `${adm2 && adm1 && adm2 !== adm1 ? `${adm2}, ` : ""}${adm1}`.trim();
 
-    const rawSosi = source?.sosi ?? fields.sosi;
+    const rawSosi = (dataset === 'reg' && fields.placeType) || (source?.sosi ?? fields.sosi);
     const treeCadastreHit: any = { fields };
     const cadastre = {
         within: toText((fields as any)?.within).split(" | ")[0].trim(),
@@ -386,7 +396,8 @@ export default function ResultCard({
     const uuid = fields.uuid?.[0] ?? null;
     const finalCadastreSegment = [isBruk ? brukNumber : parentNumber, label].filter(Boolean).join(" ").trim() || (isBruk ? "Bruk" : "Gard");
     const noWithinSubtitle = [adm2, adm1].filter(Boolean).join(", ");
-    const titleLabel = label || "Utan namn";
+    const registrationNames = hasSingleSource ? registration?.names : undefined;
+    const titleLabel = registrationNames?.lookupForm || label || "Utan namn";
     const flatSingleSubtitle = noWithinSubtitle || admText;
     const hasGnrCadastre = Boolean(cadastre.gnr);
     const primaryCadastreNumber = cadastre.gnr || cadastre.mnr;
@@ -441,21 +452,8 @@ export default function ResultCard({
         return <ResultCardSkeleton hasIiif={hasIiif} />
     }
 
-    if (!sourceViewOn && !resultCardData?.["id"]) {
-        console.log("Group ID not found");
-        const props = {
-            message: `Group ID not found: ${JSON.stringify(resultCardData)} ${itemId}`,
-        };
-
-        fetch("/api/error", {
-            method: "POST",
-            body: JSON.stringify(props),
-        });
-        return (
-            <div className="p-2">
-                Kunne ikkje lasta inn gruppe {JSON.stringify(resultCardData)} {itemId}
-            </div>
-        );
+    if (!resultCardData?.id) {
+        return <div className="p-2" role="status">Kunne ikkje hente dette treffet.</div>
     }
 
 
@@ -467,18 +465,23 @@ export default function ResultCard({
             className={`relative flex min-w-0 flex-col  ${mobilePreview ? 'gap-1 flex-wrap pb-8 pt-3' : 'gap-3 py-4'}`}
         >
             <div className={`min-w-0 w-full flex flex-col px-3 ${mobilePreview ? 'gap-1 flex-wrap' : 'gap-3'}`}>
-                {datasets && datasets.length == 1 && <div className={`flex items-center gap-2 ${mobilePreview ? 'flex-wrap' : ''}`}>
-                    {datasets && datasets.length == 1 && (
-                        <span className={`uppercase tracking-wider text-neutral-700 ${mobilePreview ? 'text-xs' : 'text-sm'}`}>{datasetTitles[datasets[0]] || datasets[0]}</span>
-                    )}
-                    
-                </div>}
+                {registration ? (
+                    <div className={isInit ? 'pr-10' : point ? 'pr-20' : ''}>
+                        <RegistrationTeam teamId={registration.teamId} teamName={registration.teamName}
+                            sprakradetSupportYears={registration.sprakradetSupportYears}
+                            className={`flex ${mobilePreview ? 'text-xs' : 'text-sm'}`}
+                            titleClassName="uppercase tracking-wider text-neutral-700" />
+                    </div>
+                ) : datasets?.length === 1 && dataset !== 'reg' && (
+                    <span className={`uppercase tracking-wider text-neutral-700 [overflow-wrap:anywhere] ${isInit ? 'pr-10' : ''} ${mobilePreview ? 'text-xs' : 'text-sm'}`}><DatasetInfoLink dataset={dataset} /></span>
+                )}
                 {isInit && !(init && group) && (
                     <div className={`absolute flex items-end gap-2 ${isMobile ? 'top-3 right-3 flex-col items-end' : 'gap-2 items-center right-2 top-2'}`}>
                         <ClickableIcon
                             label="Lukk framheva gruppe"
                             remove={["activePoint", "activeYear", "activeName", "init", "resultLimit"]}
                             onClick={() => {
+                               onClose?.();
                                setSnappedPosition("bottom");
                             }}
                             className={`btn btn-outline rounded-full text-neutral-900 p-2`}
@@ -498,11 +501,14 @@ export default function ResultCard({
                             label={titleLabel}
                             cadastrePrefix=""
                             mobilePreview={mobilePreview}
-                            additionalLabels={resultCardData?.additionalLabels as string[] | undefined ?? []}
+                            additionalLabels={registrationNames?.lookupForm ? [] : resultCardData?.additionalLabels as string[] | undefined ?? []}
                             audioItems={audioItems}
                         />
                     </div>
-                    
+                    {registrationNames && <>
+                        <RecordedForm names={registrationNames} />
+                        <RegistrationNameDetails names={registrationNames} />
+                    </>}
 
                     {groupAdmText && (resultCardTotal ?? 0) > 1 && (
                         <div className="text-sm text-neutral-800 flex items-center gap-1 flex-wrap">
@@ -633,7 +639,7 @@ export default function ResultCard({
                 />
             )}                
             {textItems?.length > 0 ? (
-                <TextItemsSection textItems={textItems} highlight={highlight} />
+                <TextItemsSection textItems={textItems} highlight={highlight} teamInHeader={!!registration} namesInHeader={!!registrationNames} />
             ) : (
                 linkItems?.length > 0 && <LinkItemsSection linkItems={linkItems} />
             )}

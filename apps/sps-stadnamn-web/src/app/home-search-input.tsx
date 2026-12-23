@@ -10,7 +10,7 @@ export default function HomeSearchInput() {
     const actionClass = 'flex shrink-0 items-center justify-center gap-2 font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
 
     return (
-        <Form suppressHydrationWarning={true} id="search-form" action="/search" role="search"
+        <Form suppressHydrationWarning={true} id="search-form" action="/search" prefetch={false} role="search"
             className="mt-5 grid max-w-[52.625rem] gap-2.5 md:mt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-3.5">
             <label htmlFor="search_input" className="sr-only">Stadnamnsøk</label>
             <div className="relative flex min-h-15 min-w-0 items-center gap-1 rounded-xl border border-neutral-500 bg-white p-1.5 focus-within:border-transparent focus-within:ring-2 focus-within:ring-primary-600 md:min-h-17 md:gap-2.5">

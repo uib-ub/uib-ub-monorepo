@@ -1,13 +1,11 @@
-import Link from "next/link";
+import { sourceUrl } from '@/lib/registration'
 
 export default function SourceLink({ url, label, suffix }: { url: string, label?: string, suffix?: string }) {
-
-  if (!label) {
-    let hostname = new URL(url).hostname
-    hostname = hostname.replace(/^www\./, '');
-    label = hostname
-  }
+  const source = sourceUrl(url)
+  if (!source) return null
   return (
-    <Link className="external-link" href={url}>{label}{suffix}</Link>
+    <a className="external-link [overflow-wrap:anywhere]" href={source.href}>
+      {label || source.hostname.replace(/^www\./, '')}{suffix}
+    </a>
   )
 }

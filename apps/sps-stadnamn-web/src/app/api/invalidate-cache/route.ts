@@ -16,6 +16,7 @@ export async function GET(request: Request) {
         }
     }
 
-    revalidateTag('all', 'max')
+    // After an archive swap, even the first request must see the new publication.
+    revalidateTag('all', { expire: 0 })
     return new Response('Cache invalidated', { status: 200 })
 }

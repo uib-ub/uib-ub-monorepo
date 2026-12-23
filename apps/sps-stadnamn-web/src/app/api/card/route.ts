@@ -1,7 +1,7 @@
 
 import { extractFacets } from '../_utils/facets'
 import { postQuery } from '../_utils/post';
-import { base64UrlToString } from '@/lib/param-utils';
+import { preferLookupForm, registrationNames, registrationText, sourceLinks, textValues } from '@/lib/registration'
 import { fetchDoc } from '../_utils/actions';
 import { indexToCode } from '@/lib/utils';
 
@@ -28,6 +28,10 @@ const INNER_HIT_FIELDS = [
   "label",
   "links",
   "altLabels.label",
+  "altLabels",
+  "teamId",
+  "teamName",
+  "sprakradetSupportYears",
   "attestations.label",
   "sosi",
   "content.html",
@@ -39,7 +43,11 @@ const INNER_HIT_FIELDS = [
   "misc.Enhetsnummer",
 ];
 
-const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid') => {
+// rawData is disabled in the mapping. These fields are only available from _source.
+const registrationSource = ["rawData.locationTypeFreetext", "rawData.url", "rawData.lookupForm",
+  "rawData.recordedForm", "rawData.preposition", "rawData.dative", "rawData.pronunciations"]
+
+const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid', filters: unknown[]) => {
   const baseFields = [
     "group.label",
     "label",
@@ -52,6 +60,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     "adm2",
     "adm3",
     "sosi",
+    "placeType",
     "coordinateType",
     "uuid",
     "gnr",
@@ -75,19 +84,27 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     "fields": baseFields,
     "query": {
       "bool": {
-        "filter": [{
-          "term": {
-            [filterField]: id
-          }
-        }]
+        "filter": [...filters, filterField === 'uuid' ? {
+          bool: {
+            should: [
+              { term: { uuid: id } },
+              { bool: { filter: [
+                { term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } },
+                { term: { redirects: id } },
+              ] } },
+            ],
+            minimum_should_match: 1,
+          },
+        } : { term: { 'group.id': id } }]
       }
     },
     "track_scores": false,
-    "_source": false,
+    "_source": registrationSource,
     "sort": [
       {
         boost: {
           order: "desc",
+          unmapped_type: "double",
           missing: "_last"
         }
       },
@@ -99,15 +116,18 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
       "field": "group.id",
       "inner_hits": {
         "name": "items",
-        "size": 1000,
+        // REG groups are small and use the default inner-hit window.
+        "size": id.startsWith('reg:') ? 100 : 1000,
         "sort": [
           {
             "boost": {
               "order": "desc",
+              "unmapped_type": "double",
               "missing": "_last"
             }
           }
         ],
+        "_source": registrationSource,
         "fields": INNER_HIT_FIELDS,
       }
     };
@@ -120,7 +140,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
 }
 
 export async function GET(request: Request) {
-  const { reservedParams } = extractFacets(request)
+  const { reservedParams, termFilters } = extractFacets(request)
 
   const perspective = reservedParams.perspective || 'all'
   const isSourceView = reservedParams.sourceView === 'on'
@@ -129,14 +149,23 @@ export async function GET(request: Request) {
   const itemId = reservedParams.id || ''
 
 
-  let [data, status] = await postQuery(perspective, buildResultCardQuery(itemId, useInnerHits, filterField), "dfs_query_then_fetch")
+  const fetchCard = (id: string) => postQuery(perspective,
+    buildResultCardQuery(id, useInnerHits, filterField, termFilters), "dfs_query_then_fetch",
+    isSourceView || id.startsWith('reg:') ? null : ['all'])
+  let [data, status] = await fetchCard(itemId)
 
   // Find group if the doc has been demoted within the group
   if (useInnerHits && data.hits?.hits.length === 0) {
     const doc = await fetchDoc({ uuid: itemId })
-    if (doc) {
-      [data, status] = await postQuery(perspective, buildResultCardQuery(doc._source.group.id, useInnerHits, 'group.id'), "dfs_query_then_fetch")
+    if (doc?._source?.group?.id) {
+      [data, status] = await fetchCard(doc._source.group.id)
     }
+  }
+
+  if (status !== 200) return Response.json(data, { status })
+  if (data.timed_out || data._shards?.failed) return Response.json({ error: 'SEARCH_FAILED' }, { status: 502 })
+  if (!data.hits?.hits?.length || (isSourceView && data.hits.total?.value > 1)) {
+    return Response.json({ error: 'NOT_FOUND' }, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
   }
 
   const iiifItems: any[] = []
@@ -151,6 +180,7 @@ export async function GET(request: Request) {
   const seenAudioFiles = new Set<string>()
   const additionalLabelsByKey = new Map<string, string>()
   const sosi = new Set<string>()
+  preferLookupForm(data.hits.hits)
   const topHit = data?.hits?.hits?.[0]
   let location = topHit?.fields?.['location']?.[0]
 
@@ -196,10 +226,6 @@ export async function GET(request: Request) {
       seenDatasets.add(dataset)
     }
 
-    if (hit.fields?.['uuid'][0] == topHit?.fields?.['uuid'][0]) {
-      console.error("Duplicate UUID found in group data", hit.fields?.['uuid'][0])
-    }
-
     if (!location && hit.fields?.['location']?.[0]) {
       location = hit.fields?.['location']?.[0]
     }
@@ -216,13 +242,21 @@ export async function GET(request: Request) {
     if (hit.fields?.['sosi']?.[0]) sosi.add(hit.fields?.['sosi']?.[0])
 
     const textId = hit.fields?.['misc.Enhetsnummer']?.[0]
-    const rawLinks = hit.fields?.['links']?.[0]
-    const links: string[] =
-      Array.isArray(rawLinks)
-        ? rawLinks.filter((link: unknown): link is string => typeof link === 'string' && link.length > 0)
-        : typeof rawLinks === 'string' && rawLinks
-          ? [rawLinks]
-          : []
+    const links = sourceLinks(dataset === 'reg' ? [hit.fields?.links, hit._source?.rawData?.url] : hit.fields?.links)
+    if (dataset === 'reg') {
+      const names = registrationNames(hit._source)
+      ;[...textValues(hit.fields?.altLabels), names.recordedForm].forEach(addAdditionalLabel)
+      const text = registrationText(
+        hit._source?.rawData?.locationTypeFreetext,
+        hit.fields?.['content.note'],
+        hit.fields?.['content.text'],
+      )
+      const teamName = textValues(hit.fields?.teamName)[0]
+      if (text || teamName || links.length) {
+        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links, names,
+          teamId: hit.fields?.teamId?.[0], sprakradetSupportYears: hit.fields?.sprakradetSupportYears ?? [] })
+      }
+    }
 
     if (hit.fields?.['iiif']?.[0] && !seenIiif.has(hit.fields?.['iiif']?.[0])) {
       seenIiif.add(hit.fields?.['iiif']?.[0])
@@ -231,13 +265,13 @@ export async function GET(request: Request) {
         dataset
       })
     }
-    if (!textId || !seenTextIds.has(textId)) {
+    if (dataset !== 'reg' && (!textId || !seenTextIds.has(textId))) {
       if (hit.fields?.['content.html']?.[0]) {
         seenTextIds.add(textId)
         textItems.push({
           text: hit.fields?.['content.html']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }
@@ -245,7 +279,7 @@ export async function GET(request: Request) {
         textItems.push({
           text: hit.fields?.['content.text']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }
@@ -253,7 +287,7 @@ export async function GET(request: Request) {
         textItems.push({
           text: hit.fields?.['content.note']?.[0],
           uuid: hit.fields?.['uuid']?.[0],
-          links: rawLinks,
+          links,
           dataset
         })
       }
@@ -307,8 +341,12 @@ export async function GET(request: Request) {
   // Remove main label from additional labels (case-insensitive).
   if (outputData.label) additionalLabelsByKey.delete(labelKey(outputData.label))
 
+  // gnr and bnr are independent lists in REG. The first parcel has the matching pair.
+  const parcel = topHit?._index && indexToCode(topHit._index)[0] === 'reg' ? topFields.cadastre?.[0] : undefined
+
   outputData.fields = {
     ...outputData.fields,
+    ...(parcel ? { gnr: (parcel.gnr ?? []).map(String), bnr: (parcel.bnr ?? []).map(String) } : {}),
     // Expose a synthetic cadastre__gnr / cadastre__bnr so helpers that
     // expect the double-underscore convention keep working.
     ...(topFields["cadastre.gnr"] ? { "cadastre__gnr": topFields["cadastre.gnr"] } : {}),
@@ -327,6 +365,6 @@ export async function GET(request: Request) {
   if (additionalLabelsByKey.size > 0) outputData.additionalLabels = Array.from(additionalLabelsByKey.values());
 
 
-  return Response.json(outputData, { status: status })
+  return Response.json(outputData, { status, headers: { 'Cache-Control': 'private, no-store' } })
 
 }

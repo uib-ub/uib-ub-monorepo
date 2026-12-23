@@ -112,6 +112,24 @@ export const contentSettings: Record<string, ContentSettingsItem> = {
     adm: 2,
     cadastre: true,
   },
+  m1904: {
+    display: 'map',
+    adm: 3,
+    cadastre: true,
+    sort: ["_score", "label.keyword"]
+  },
+  n50: {
+    display: 'map',
+    adm: 2,
+    cadastre: false,
+    sort: ["_score", "label.keyword"]
+  },
+  sf1972: {
+    display: 'map',
+    adm: 2,
+    cadastre: false,
+    sort: ["_score", "label.keyword"]
+  },
   mu1950: {
     display: 'map',
     adm: 2,
@@ -219,7 +237,7 @@ export const contentSettings: Record<string, ContentSettingsItem> = {
     cadastre: false,
     sort: ["_score", "label.keyword"]
   },
-  snor: {
+  reg: {
     display: 'map',
     adm: 2,
     cadastre: false,

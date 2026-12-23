@@ -1,7 +1,67 @@
 
-export async function postQuery(perspective: string, query: any, search_type?: string, cacheTags: string[] = ['all']): Promise<any[]> {
+export async function postQuery(perspective: string, query: any, search_type?: string, cacheTags: string[] | null = ['all']): Promise<any[]> {
 
-    // TODO: use the same variable name in prod and test
+    // A perspective can come directly from the request. Only internal IIIF
+    // and vocabulary queries use patterns. Team metadata has its own query.
+    if (perspective === 'snor' || perspective === 'reg_t' ||
+        (!/^[a-z0-9_]+$/.test(perspective) && !['iiif_*', 'vocab_*'].includes(perspective))) {
+        return [{ error: 'INVALID_DATASET' }, 400]
+    }
+
+    if (perspective === 'all') {
+        query = {
+            ...query,
+            query: {
+                bool: {
+                    must: query.query ?? { match_all: {} },
+                    must_not: [
+                        { prefix: { _index: 'search-stadnamn-reg_t-' } },
+                        { prefix: { _index: 'search-stadnamn-snor-' } },
+                    ],
+                },
+            },
+        }
+    }
+    return requestIndex(perspective, query, search_type, cacheTags)
+}
+
+export async function registrationTeamNames(): Promise<Record<string, string>> {
+    const [data, status] = await requestIndex('reg_t', {
+        size: 10000,
+        _source: ['teamId', 'teamName'],
+        query: { range: { postCount: { gt: 0 } } },
+        track_total_hits: false,
+        sort: ['_doc'],
+    })
+    if (status !== 200) return {}
+    const names: Record<string, string> = {}
+    for (const { _source } of data.hits.hits) {
+        if (typeof _source?.teamId === 'string' && typeof _source.teamName === 'string') {
+            names[_source.teamId] = _source.teamName
+        }
+    }
+    return names
+}
+
+type RegistrationTeam = {
+    teamId: string
+    teamName: string
+    postCount: number
+    lastEditedAt?: string
+    sprakradetSupportYears?: number[]
+}
+
+export async function registrationTeam(teamId: string): Promise<RegistrationTeam | undefined> {
+    const [data, status] = await requestIndex('reg_t', {
+        size: 1,
+        _source: ['teamId', 'teamName', 'postCount', 'lastEditedAt', 'sprakradetSupportYears'],
+        query: { bool: { filter: [{ term: { teamId } }, { range: { postCount: { gt: 0 } } }] } },
+    }, undefined, null)
+    if (status !== 200) throw new Error('Kunne ikkje hente innsamlingslaget')
+    return data.hits.hits[0]?._source
+}
+
+async function requestIndex(perspective: string, query: unknown, search_type?: string, cacheTags: string[] | null = ['all']): Promise<any[]> {
     const endpoint = process.env.STADNAMN_ES_ENDPOINT
     const token = process.env.STADNAMN_ES_TOKEN
     let res
@@ -12,7 +72,7 @@ export async function postQuery(perspective: string, query: any, search_type?: s
 
     try {
         res = await fetch(url, {
-            cache: 'force-cache', next: { tags: cacheTags },
+            ...(cacheTags ? { cache: 'force-cache' as const, next: { tags: cacheTags } } : { cache: 'no-store' as const }),
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

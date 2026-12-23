@@ -7,7 +7,7 @@ import { datasetTitles } from "@/config/metadata-config"
 import { formatCadastre } from "@/config/result-renderers"
 import { facetConfig } from "@/config/search-config"
 import { contentSettings, treeSettings } from "@/config/server-config"
-import { useDocParam, useOptionsOn, usePerspective, useTreeParam } from "@/lib/param-hooks"
+import { useDocParam, useOptionsOn, usePerspective, useSourceViewOn, useTreeParam } from "@/lib/param-hooks"
 import { useSearchQuery } from "@/lib/search-params"
 import { getGnr, getSkeletonLength, getValueByPath, indexToCode } from "@/lib/utils"
 import useSearchData from "@/state/hooks/search-data"
@@ -24,6 +24,7 @@ import SearchQueryDisplay from "../results/search-query-display"
 
 export default function TableExplorer() {
     const perspective = usePerspective()
+    const sourceView = useSourceViewOn()
     const { docTotalHits, searchLoading } = useSearchData()
     const doc = useDocParam()
     const tree = useTreeParam()
@@ -55,6 +56,7 @@ export default function TableExplorer() {
             return getDatasetTitle(index);
         }
 
+        if (key === 'teamId' && source.teamName) return source.teamName
         let value = getValueByPath(source, key);
 
         if (value && key == 'datasets') {
@@ -116,7 +118,7 @@ export default function TableExplorer() {
                                     }
                                     {facetConfig[perspective]?.filter(item => item.key && item.key !== 'adm' && visibleColumnsArray.includes(item.key))?.map((facet: any) => (
                                         <th key={facet.key}>
-                                            <SortHeader field={(facet.type || facet.keyword) ? facet.key.replace("__", ".") : facet.key.replace("__", ".") + ".keyword"} label={facet.label} description={facet.description} />
+                                            <SortHeader field={facet.key === 'teamId' ? 'teamName.keyword' : (facet.type || facet.keyword) ? facet.key.replace("__", ".") : facet.key.replace("__", ".") + ".keyword"} label={facet.label} description={facet.description} />
                                         </th>
                                     ))}
                                 </tr>
@@ -135,17 +137,17 @@ export default function TableExplorer() {
                                             {/* TODO: investigate whether rowgroup is still needed */}
                                             <th id={"rowHeader_" + hit._id} scope={'row'} className="!p-0">
                                                 <div className="flex gap-1 items-center">
-                                                    <Clickable className="flex group items-center gap-2 p-2 no-underline"
+                                                    {hit._source?.uuid ? <Clickable className="flex group items-center gap-2 p-2 no-underline"
                                                         link
                                                         href={`/uuid/${hit._source?.uuid}`}
                                                     >
                                                         {hit._source?.label}
-                                                    </Clickable>
+                                                    </Clickable> : hit._source?.label}
                                                     {hit._source?.location?.coordinates && <ClickableIcon
                                                         className="p-1 hover:bg-neutral-100 rounded-full"
                                                         link
                                                         add={{
-                                                            init: hit._source?.group?.id,
+                                                            init: sourceView ? hit._source?.uuid : hit._source?.group?.id,
                                                             activePoint: [hit._source.location.coordinates[1], hit._source.location.coordinates[0]].join(','),
                                                             mode: null,
                                                             center: [hit._source.location.coordinates[1], hit._source.location.coordinates[0]].join(','),
