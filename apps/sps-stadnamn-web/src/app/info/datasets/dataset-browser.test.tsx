@@ -1,18 +1,37 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { listedDatasets } from '@/config/metadata-config'
+import DatasetImageCredit from '@/components/ui/dataset-image-credit'
+import { datasetPresentation, listedDatasets } from '@/config/metadata-config'
+import { renderWithImages } from '@/app/render-with-images'
 import DatasetBrowser from './dataset-browser'
 
 test('dataset search has an accessible name and an uncluttered initial state', () => {
-  const html = renderToStaticMarkup(<DatasetBrowser />)
+  const html = renderWithImages(<DatasetBrowser />)
   assert.match(html, /<input[^>]*type="search"[^>]*aria-label="Søk i datasett"/)
   assert.doesNotMatch(html, /Namn eller omtale|Nullstill/)
   assert.ok(html.includes(`>${listedDatasets.length} datasett</h2>`))
 })
 
+test('new register illustrations have dated cards, crop credits and linked sources and rights', () => {
+  const html = renderWithImages(<DatasetBrowser />)
+  const items = html.match(/<li\b[^>]*>[^]*?<\/li>/g) ?? []
+  for (const code of ['m1904', 'n50', 'sf1972']) {
+    const { img, imageAttribution, imageLicense, imageUrl } = datasetPresentation[code]
+    const item = items.find(row => row.includes(`href="/info/datasets/${code}"`))
+    assert.ok(item && imageUrl && imageLicense)
+    assert.match(item, /<time dateTime="2026-12-23">23\.12\.2026<\/time>/i)
+    assert.ok(item.includes(encodeURIComponent(img)))
+    assert.ok(item.includes(`${imageAttribution} (utsnitt) · ${imageLicense.name}`))
+    const credit = renderToStaticMarkup(<DatasetImageCredit dataset={code} />)
+    assert.ok(credit.includes(imageAttribution))
+    assert.ok(credit.includes(`href="${imageUrl.url}"`))
+    assert.ok(credit.includes(`href="${imageLicense.url}"`))
+  }
+})
+
 test('dataset results are list items that only link to the info page, sorted by name', () => {
-  const html = renderToStaticMarkup(<DatasetBrowser />)
+  const html = renderWithImages(<DatasetBrowser />)
   assert.doesNotMatch(html, /<table\b/)
   assert.match(html, /<option value="namn" selected="">/)
   assert.doesNotMatch(html, /Standard|Beste treff/)

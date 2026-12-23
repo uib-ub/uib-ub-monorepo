@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderWithImages } from './render-with-images'
 import { datasetPresentation, datasetTitles, publishDates } from '@/config/metadata-config'
 import HomeDatasets from './home-datasets'
 
-const html = renderToStaticMarkup(<HomeDatasets datasetCount={29} mapCount={4076} archiveCount={731959} />)
+const html = renderWithImages(<HomeDatasets datasetCount={29} mapCount={4076} archiveCount={731959} />)
 
 test('collection links follow Utvalde datasett and include their counts', () => {
   const showcase = html.indexOf('id="dataset_showcase"')

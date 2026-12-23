@@ -1,3 +1,5 @@
+import { datasetImages } from './dataset-images.mjs'
+
 export interface DatasetTitles {
   [key: string]: string;
 }
@@ -19,6 +21,7 @@ export interface DatasetPresentation {
     alt: string;
     imageAttribution: string;
     imagePosition?: string;
+    imageSize?: { width: number, height: number };
     imageLicense?: { name: string, url: string };
     imageUrl?: { name: string, url: string };
     license?: { name: string, url: string };
@@ -51,7 +54,7 @@ export const datasetTitles: DatasetTitles = {
   m1838: "Matrikkelen 1838",
   m1886: "Matrikkelen 1886",
   m1904: "Matrikkelen 1904",
-  n50: "Navneregister for kart i 1:50 000 over Norge, serie M711",
+  n50: "N50 (M711) – stadnamn frå 1990–91",
   sf1972: "Stedsfortegnelse 1972",
   mu1950: "Matrikkelutkastet 1950",
   skul: "Skulebarnsoppskriftene",
@@ -82,8 +85,8 @@ export const datasetTitles: DatasetTitles = {
 
 export const datasetDescriptions: Record<string, string> = {
   m1904: "",
-  n50: "",
-  sf1972: "",
+  n50: "N50 (M711) er eit stadnamnregister i tre band, utgjeve av Statens kartverk i 1990–91. Registeret har om lag 380 000 namn frå kartserien M711 i målestokk 1:50 000, kvart med objekttype, kartblad og posisjon. Stader som står i to band, er slegne saman, så datasettet har 339 399 rader. Det moderne motstykket er det løpande oppdaterte N50-datasettet frå Kartverket.\n\nRegisteret er difor eit tidssnitt frå tida då kartdata gjekk over til å bli digitale.\n\nKvart namn har ein UTM-rutereferanse som peikar ut ei kilometerrute, og i tillegg breidd og lengd i grader og minutt. Band I nyttar datumet ED50, band II og III WGS 84. I datasettet er alle posisjonane rekna om til WGS 84 (EPSG:4326) i desimalgrader. Namna er òg kopla til Sentralt stadnamnregister (SSR) med stadnummer, skrivemåtestatus og kommuneinndelinga for 2026.\n\nKunstig intelligens (KI) vart nytta til å tolke dei skanna sidene, transkribere oppslaga og kontrollere resultatet. Kontrollen bygde i tillegg på stikkprøver og automatiske kontrollskript.",
+  sf1972: "Postverkets Stedsfortegnelse 1972 listar om lag 153 000 stadnamn – gardar, bruk, grender, poststader og andre lokalitetar – med kommune, fylke og postadresse. Forteikninga er digitalisert med OCR i ABBYY FineReader. Koordinatane er laga med hjelp av KI, som skreiv og køyrde programkode som koplar namna mot matrikkelutkastet frå 1950, Matrikkelen 2010, Sentralt stadnamnregister (SSR) og N50 1990–91. Gardsnummer- og kommunelister frå 1973 avgrensar søket til rett kommune. Kvar rad har eit sikkerheitsnivå frå A (eintydig treff) til E (ikkje funnen); nivå D gjev berre koordinaten til poststaden.",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   wikidata: "",
@@ -118,8 +121,8 @@ export const datasetDescriptions: Record<string, string> = {
 
 export const datasetShortDescriptions: Record<string, string> = {
   m1904: "",
-  n50: "",
-  sf1972: "",
+  n50: "Stadnamn frå kartserien M711 i målestokk 1:50 000, med objekttype, kartblad og posisjon.",
+  sf1972: "Om lag 153 000 stadnamn frå Postverkets forteikning, med kommune, fylke og postadresse.",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   ssr: "Kartverket sitt offisielle register over stadnamn i Noreg. Oppslaga er ordna etter stadnamnnummer.",
@@ -156,6 +159,9 @@ export const datasetShortDescriptions: Record<string, string> = {
 
 
 export const publishDates: Record<string, string> = {
+  sf1972: "2026-12-23",
+  n50: "2026-12-23",
+  m1904: "2026-12-23",
   bsn: "2024-05-29",
   wikidata: "2025-07-07",
   hord: "2024-02-07",
@@ -188,6 +194,10 @@ export const publishDates: Record<string, string> = {
 
 
 export const licenses: Record<string, { name: string, url: string }> = {
+  ccby2: {
+    name: "CC BY 2.0",
+    url: "https://creativecommons.org/licenses/by/2.0/"
+  },
   ccby4: {
     name: "CC BY 4.0",
     url: "https://creativecommons.org/licenses/by/4.0/deed.no"
@@ -271,21 +281,24 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   },
   m1904: {
-    img: "/uib-logo.svg",
-    alt: "Logoen til Universitetet i Bergen",
-    imageAttribution: "Universitetet i Bergen",
+    ...datasetImages.m1904,
+    alt: "Viul hovudgard ved Randselva på Ringerike i 1913",
+    imageAttribution: "Anders Beer Wilse, via Nasjonalbiblioteket",
+    imageLicense: { name: "Public domain", url: "https://creativecommons.org/publicdomain/mark/1.0/" },
     attribution: "Språksamlingane",
   },
   n50: {
-    img: "/datasets/Logo ståande, WEB-fargar.svg",
-    alt: "Kartverkets logo",
-    imageAttribution: "Statens kartverk",
+    ...datasetImages.n50,
+    alt: "Kompass og kart frå kartserien Noreg i målestokk 1:50 000",
+    imageAttribution: "Kartverket",
+    imageLicense: licenses.ccby2,
     attribution: "Statens kartverk og Språksamlingane",
   },
   sf1972: {
-    img: "/uib-logo.svg",
-    alt: "Logoen til Universitetet i Bergen",
-    imageAttribution: "Universitetet i Bergen",
+    ...datasetImages.sf1972,
+    alt: "Posthuset i Dronningens gate i Trondheim i 1972",
+    imageAttribution: "Byantikvaren, Trondheim byarkiv",
+    imageLicense: licenses.ccby2,
     attribution: "Språksamlingane",
   },
   mu1950: {
@@ -417,7 +430,7 @@ export const datasetPresentation: DatasetPresentation = {
     imagePosition: "left top",
     imageAttribution: "Håkan Dahlström",
     imageUrl: { name: "Flag countryside", url: "https://commons.wikimedia.org/wiki/File:Flag_countryside_(3707792202).jpg" },
-    imageLicense: { name: "CC BY 2.0", url: "https://creativecommons.org/licenses/by/2.0/" },
+    imageLicense: licenses.ccby2,
     attribution: "Språksamlingane",
     license: licenses.ccby4,
   },

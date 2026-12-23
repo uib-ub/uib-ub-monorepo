@@ -19,22 +19,31 @@ test('datasets are sorted by name by default, with title hits first for text sea
   assert.deepEqual(search('search=zzzzzzzz'), [])
 })
 
-test('the three new registers are discoverable by title with map search and empty descriptions', () => {
+test('the December registers have searchable titles, publication dates and map search', () => {
   for (const [code, title] of Object.entries({
     m1904: 'Matrikkelen 1904',
-    n50: 'Navneregister for kart i 1:50 000 over Norge, serie M711',
+    n50: 'N50 (M711) – stadnamn frå 1990–91',
     sf1972: 'Stedsfortegnelse 1972',
   })) {
     assert.equal(datasetTitles[code], title)
     assert.ok(search('resources=coordinates&search=' + encodeURIComponent(title)).includes(code))
-    assert.equal(datasetDescriptions[code], '')
-    assert.equal(datasetShortDescriptions[code], '')
+    assert.equal(publishDates[code], '2026-12-23')
     assert.equal(contentSettings[code].display, 'map')
     assert.ok(fieldConfig[code].adm && fieldConfig[code].label)
     for (const field of ['snid', 'gnidu', 'midu', 'ssr']) {
       if (fieldConfig[code][field]) assert.equal(facetField(field), field)
     }
   }
+})
+
+test('the catalogue searches descriptions and keeps the four N50 paragraphs', () => {
+  assert.deepEqual(search('search=UTM-rutereferanse'), ['n50'])
+  assert.deepEqual(search('search=ABBYY'), ['sf1972'])
+  assert.equal(datasetDescriptions.n50.split('\n\n').length, 4)
+  assert.match(datasetShortDescriptions.n50, /M711/)
+  assert.match(datasetShortDescriptions.sf1972, /Postverket/)
+  assert.equal(datasetDescriptions.m1904, '')
+  assert.equal(datasetShortDescriptions.m1904, '')
 })
 
 test('dataset links can combine text, types, multiple resources and fields', () => {

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
@@ -85,7 +86,11 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
             </div>
         </div>
         <figure className="md:w-1/3">
-            <img src={info.img} alt={info.alt} className="w-full h-auto rounded-md" />
+            {info.imageSize ? (
+                <Image src={info.img} alt={info.alt} {...info.imageSize} sizes="(min-width: 768px) 33vw, 100vw" className="w-full h-auto rounded-md" />
+            ) : (
+                <img src={info.img} alt={info.alt} className="w-full h-auto rounded-md" />
+            )}
             <figcaption className="mt-2 text-sm">
                 <DatasetImageCredit dataset={dataset} />
             </figcaption>

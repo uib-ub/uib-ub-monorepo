@@ -1,5 +1,6 @@
 
 import createMDX from '@next/mdx'
+import { datasetImages } from './src/config/dataset-images.mjs'
  
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -30,6 +31,7 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
+      ...Object.values(datasetImages).map(({ img }) => new URL(img)),
       {
         protocol: 'https',
         hostname: '**.ubbe.no',
