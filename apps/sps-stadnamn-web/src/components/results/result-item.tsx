@@ -36,7 +36,7 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
     const label = (sourceViewOn || isGrunnord) ? hit.fields?.label?.[0] : hit.fields?.["group.label"]?.[0] || ''
     const otherLabel = !sourceViewOn && hit.fields?.label?.[0] != label ? hit.fields?.label?.[0] : null
 
-    const rawSosi = hit.fields?.sosi
+    const rawSosi = (docDataset === 'reg' && hit.fields?.placeType) || hit.fields?.sosi
     const sosiArray = Array.isArray(rawSosi) ? rawSosi : rawSosi ? [rawSosi] : []
     const sosiTypes = sosiArray.reduce((acc: Record<string, string>, item: string) => {
         const key = String(item)

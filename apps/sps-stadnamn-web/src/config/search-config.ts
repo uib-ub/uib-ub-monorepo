@@ -78,6 +78,7 @@ const resources: FieldConfigItem = {
   valueMap: {
     "geo": "Koordinatar",
     "text": "Tekst",
+    "note": "Merknad",
     "image": "Skanna materiale",
     "phonetic": "Lydskrift",
     "audio": "Lyd"
@@ -497,6 +498,7 @@ const rawFieldConfig = {
     ...required, adm, adm1, adm2, h3,
     altLabels: labelDefaults.altLabels,
     ...registrationFacets,
+    placeType, sosi: { ...sosi, table: false }, knr, ...cadastreRaw,
     teamName: { label: "Namn på innsamlingslag", result },
     "rawData.locationTypeFreetext": { label: "Skildring av staden", result },
     ...note,

@@ -377,7 +377,7 @@ export default function ResultCard({
     const adm2 = plainAdm2 || (source ? toText((source as any).adm2) : "");
     const admText = `${adm2 && adm1 && adm2 !== adm1 ? `${adm2}, ` : ""}${adm1}`.trim();
 
-    const rawSosi = source?.sosi ?? fields.sosi;
+    const rawSosi = (dataset === 'reg' && fields.placeType) || (source?.sosi ?? fields.sosi);
     const treeCadastreHit: any = { fields };
     const cadastre = {
         within: toText((fields as any)?.within).split(" | ")[0].trim(),

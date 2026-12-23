@@ -12,11 +12,11 @@ const toFirst = (value: unknown): string => {
   return String(value).trim();
 };
 
-export default function CadastralSearchLinks({ source }: CadastralSearchLinksProps) {
+export default function CadastralSearchLinks({ source, dataset }: CadastralSearchLinksProps) {
   if (!source || source.within) return null;
 
-  const knr = toFirst(source.knr) || toFirst(source?.misc?.KNR) || toFirst(source?.misc?.knr);
-  const toChip = (item: Record<string, any>, key: string) => {
+  const mainKnr = toFirst(source.knr) || toFirst(source?.misc?.KNR) || toFirst(source?.misc?.knr);
+  const toChip = (item: Record<string, any>, key: string, knr = mainKnr) => {
     const gnr = toFirst(item?.gnr);
     const bnr = toFirst(item?.bnr);
     const mnr = toFirst(item?.mnr);
@@ -43,11 +43,20 @@ export default function CadastralSearchLinks({ source }: CadastralSearchLinksPro
     };
   };
 
-  const chipsFromCadastre = (Array.isArray(source.cadastre) ? source.cadastre : [])
-    .map((item: Record<string, any>, index: number) => toChip(item, String(index)))
+  // A REG post can span municipalities. Only cadastrePath has the number each parcel belongs to.
+  const parcels = dataset === "reg" && Array.isArray(source.cadastrePath)
+    ? source.cadastrePath.flatMap((path: string) => {
+      const match = /^(\d+)-(\d+)(?:\/(\d+))?$/.exec(path);
+      return match ? [{ knr: match[1], gnr: match[2], bnr: match[3] }] : [];
+    })
+    : [];
+  const items = parcels.length ? parcels : Array.isArray(source.cadastre) ? source.cadastre : [];
+  const chipsFromCadastre = items
+    .map((item: Record<string, any>, index: number) => toChip(item, String(index), item.knr))
     .filter((chip): chip is NonNullable<ReturnType<typeof toChip>> => Boolean(chip));
 
-  const fallbackChip = toChip(source, "fallback");
+  // A bruksnummer without a gardsnummer does not identify a parcel.
+  const fallbackChip = dataset === "reg" && !toFirst(source.gnr) ? null : toChip(source, "fallback");
   const chips = chipsFromCadastre.length > 0 ? chipsFromCadastre : fallbackChip ? [fallbackChip] : [];
   if (chips.length === 0) return null;
 

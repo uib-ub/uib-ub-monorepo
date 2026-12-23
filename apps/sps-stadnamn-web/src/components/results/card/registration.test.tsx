@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 import { datasetTitles } from '@/config/metadata-config'
 import { renderWithImages } from '@/app/render-with-images'
 import { infoPageRenderers } from '@/config/info-renderers'
 import { registrationNames, sourceLinks } from '@/lib/registration'
 import RegistrationNameDetails, { RecordedForm } from '../registration-name-details'
+import CadastralSearchLinks from '@/app/uuid/[uuid]/cadastral-search-links'
 import DatasetInfoLink from '@/components/ui/dataset-info-link'
 import RegistrationTeam from '../registration-team'
 import SourceLink from './source-link'
@@ -65,6 +67,25 @@ test('the record page does not repeat the title or the oppskrivarform under othe
   for (const [label, alt] of [['´åæ', 'Åa'], ['Åa', '´åæ']]) {
     assert.equal(infoPageRenderers.reg!({ label, altLabels: [alt], rawData }), null)
   }
+})
+
+test('the record page shows the place type and the year, which newer releases store as text', () => {
+  const render = (source: object) => renderToStaticMarkup(<>{infoPageRenderers.reg!({ label: 'Fjell', ...source })}</>)
+  assert.match(render({ year: '1931', placeType: 'Myr, mose' }), /Lokalitetstype<\/dt><dd[^>]*>Myr, mose<.*År<\/dt><dd[^>]*>1931</)
+  assert.match(render({ year: 1931 }), /1931/)
+  assert.equal(render({ year: '0' }), '')
+})
+
+test('cadastre links use the municipality of each parcel and need a gardsnummer', () => {
+  const render = (source: object) => renderToStaticMarkup(<AppRouterContext.Provider value={{} as AppRouterInstance}>
+    <CadastralSearchLinks dataset="reg" source={source} />
+  </AppRouterContext.Provider>)
+  const html = render({ knr: ['4206', '1003'], gnr: ['233'], bnr: ['10', '2'],
+    cadastre: [{ gnr: 233, bnr: 10 }, { gnr: 233, bnr: 2 }], cadastrePath: ['4206-233/10', '1003-233/2'] })
+  assert.match(html, />4206-233\/10<.*>1003-233\/2</)
+  assert.doesNotMatch(html, /4206-233\/2/)
+  assert.match(render({ knr: ['4206'], gnr: ['5'], cadastre: [{ gnr: 5 }] }), />4206-5</)
+  assert.equal(render({ knr: ['4206'], bnr: ['7'] }), '')
 })
 
 test('the record page keeps full descriptions, names, sources and approved credits', () => {

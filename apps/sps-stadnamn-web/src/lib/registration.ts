@@ -32,8 +32,9 @@ export function registrationNames(source?: { rawData?: Record<string, unknown>, 
 export const registrationNameSource = ['rawData.lookupForm', 'rawData.recordedForm']
 
 /**
- * The oppslagsform is the main name of a registration, but the REG index may
- * have the oppskrivarform in label. Swap them in place, whichever way they were stored.
+ * The oppslagsform is the main name of a registration. REG releases before
+ * 23 December 2026 have the oppskrivarform in label. Swap them in place, whichever way
+ * they were stored. Remove this when all environments have a newer release.
  */
 export function preferLookupForm(hits: any[] | undefined) {
   for (const hit of hits ?? []) {

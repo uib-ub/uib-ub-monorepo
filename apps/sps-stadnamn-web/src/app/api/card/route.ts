@@ -60,6 +60,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     "adm2",
     "adm3",
     "sosi",
+    "placeType",
     "coordinateType",
     "uuid",
     "gnr",
@@ -340,8 +341,12 @@ export async function GET(request: Request) {
   // Remove main label from additional labels (case-insensitive).
   if (outputData.label) additionalLabelsByKey.delete(labelKey(outputData.label))
 
+  // gnr and bnr are independent lists in REG. The first parcel has the matching pair.
+  const parcel = topHit?._index && indexToCode(topHit._index)[0] === 'reg' ? topFields.cadastre?.[0] : undefined
+
   outputData.fields = {
     ...outputData.fields,
+    ...(parcel ? { gnr: (parcel.gnr ?? []).map(String), bnr: (parcel.bnr ?? []).map(String) } : {}),
     // Expose a synthetic cadastre__gnr / cadastre__bnr so helpers that
     // expect the double-underscore convention keep working.
     ...(topFields["cadastre.gnr"] ? { "cadastre__gnr": topFields["cadastre.gnr"] } : {}),

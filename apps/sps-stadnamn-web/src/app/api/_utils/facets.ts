@@ -4,6 +4,7 @@ import { treeSettings } from "@/config/server-config";
 import { base64UrlToString } from "@/lib/param-utils";
 import { isServerAllowedSearchParamKey } from "@/lib/reserved-param-types";
 import type { ServerAllowedParams } from "@/lib/reserved-param-types";
+import { registrationParcelFilter } from "./registration-parcel";
 
 export function extractFacets(request: Request) {
   const urlParams = new URL(request.url).searchParams;
@@ -375,6 +376,12 @@ export function extractFacets(request: Request) {
 
 
     }
+  }
+
+  const parcelValues = ['knr', 'gnr', 'bnr'].map(key => serverFacets[key] ?? [])
+  if (!parcelValues.flat().some(value => value.startsWith('!') || value.startsWith('_'))) {
+    const parcelFilter = registrationParcelFilter(parcelValues[0], parcelValues[1], parcelValues[2])
+    if (parcelFilter) termFilters.push(parcelFilter)
   }
 
   // Exclude group.id "suppressed" and "noname" from all queries unless tree/cadastral view or includeSuppressed

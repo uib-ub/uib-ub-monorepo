@@ -28,8 +28,10 @@ export const infoPageRenderers: Record<string, null | ((source: any) => ReactEle
       (person: { name?: string, birthYear?: number }) => textValues(person?.name).map(name =>
         Number.isInteger(person.birthYear) ? `${name} (f. ${person.birthYear})` : name)
     )
+    const year = String(source.year ?? '')
     const details = [
-      ['År', Number.isInteger(source.year) ? String(source.year) : undefined],
+      ['Lokalitetstype', source.placeType],
+      ['År', /^[1-9]\d*$/.test(year) ? year : undefined],
       ['Kjeldetype', kinds[raw.sourceKind] ?? raw.sourceKind],
       ['Kjelde', raw.literatureReference],
       ['Registrert av', raw.creatorName],

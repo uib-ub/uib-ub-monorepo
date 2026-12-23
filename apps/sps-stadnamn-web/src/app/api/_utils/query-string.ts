@@ -1,3 +1,5 @@
+import { registrationParcelFilter } from './registration-parcel'
+
 function modifyQuery(query: string) {
   const lowerCaseQuery = query.toLowerCase();
 
@@ -91,6 +93,10 @@ function buildCadastreFirstTokenClause(token: string) {
   if (!structuredFilters.length) {
     return null
   }
+
+  const [, gnr, bnr] = remaining.match(/^(\d+)(?:\/(\d+))?$/) ?? []
+  const parcelFilter = registrationParcelFilter(knrPrefixedMatch ? [knrPrefixedMatch[1]] : [], gnr ? [gnr] : [], bnr ? [bnr] : [])
+  if (parcelFilter) structuredFilters.push(parcelFilter)
 
   return {
     bool: {

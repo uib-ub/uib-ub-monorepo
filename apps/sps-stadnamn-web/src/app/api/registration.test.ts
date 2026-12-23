@@ -7,6 +7,7 @@ import { proxy } from '@/proxy'
 import { registrationFilters, setSupportedTeamsOnly } from '@/lib/registration-search'
 import { getAutocompleteSelection } from '@/state/hooks/autocomplete-data'
 import { extractFacets } from './_utils/facets'
+import { getQueryString } from './_utils/query-string'
 import { GET as search } from './search/route'
 import { POST as list } from './search/list/route'
 import { GET as table } from './search/table/route'
@@ -26,9 +27,11 @@ const old = '00000000-0000-3000-8000-000000000001'
 const teamId = '00000000-0000-3000-8000-000000000003'
 const team = { teamId, teamName: 'Fjellag', postCount: 1, sprakradetSupportYears: [2021, 2024] }
 const place = {
-  uuid, teamId, teamName: team.teamName, dataset: 'reg', label: 'Fjell', altLabels: ['Fjellet'],
+  uuid, teamId, teamName: team.teamName, label: 'Fjell', altLabels: ['Fjellet'],
   redirects: [old], sprakradetSupportYears: team.sprakradetSupportYears,
-  adm1: 'Vestland', adm2: 'Bergen', group: { id: 'test-group', label: 'Fjell', suggest: 'fjell' },
+  adm1: ['Vestland'], adm2: ['Bergen'], knr: ['4601'], gnr: ['15'], bnr: ['1', '4'], cadastre: [{ gnr: 15, bnr: 4 }],
+  cadastrePath: ['4601-15/4'], placeType: 'Myr, mose', sosi: ['myr'], wikiAdm: 'Q26793', year: '1931', resources: ['geo', 'note'],
+  group: { id: 'test-group', label: 'Fjell', suggest: 'fjell' },
   h3: '8908308280fffff', location: { type: 'Point', coordinates: [5, 60] },
   rawData: { locationTypeFreetext: 'Ei lang skildring. '.repeat(60) }, content: { note: 'Ei <b>skildring</b>.' },
 }
@@ -81,6 +84,7 @@ test('the default reader, list, suggestions and tiles use REG place fields and n
     assert.ok(filters.some((f: any) => f.bool?.should?.[0].terms?.[year]?.[0] === 2024))
   }
   assert.equal(calls[1].body.collapse.field, 'group.id')
+  assert.ok(calls[1].body.fields.includes('placeType'))
   assert.equal(calls[2].body.collapse.field, 'group.suggest')
   assert.equal(calls[3].body.aggs.grid.geotile_grid.field, 'location')
   const hit = { fields: { 'group.id': [place.group.id], uuid: [uuid], label: ['Fjell'], location: [place.location] } }
@@ -202,6 +206,10 @@ test('year membership uses integer terms, indexed existence and an independent m
     assert.equal(fields.filters.filters[key].exists.field, key)
     assert.equal(fields.aggs[key].terms.field, key)
   }
+  for (const [key, field] of [['placeType', 'placeType.keyword'], ['gnr', 'gnr.keyword'], ['sosi', 'sosi'], ['year', 'year.keyword']]) {
+    await facet(request('dataset=reg&facets=' + key))
+    assert.equal(calls.at(-1).aggs[key].terms.field, field)
+  }
 })
 
 test('dataset statistics count all registrations once in REG', async t => {
@@ -251,6 +259,26 @@ test('old SNOR links go to REG without inferring team support', async () => {
   assert.deepEqual(explicit.getAll(year), ['2021', '2024'])
 })
 
+test('farm numbers match one parcel in REG, from both filters and the search field', () => {
+  const guard = (filters: any[]) => filters.find(f => f.bool?.must_not?.[0]?.bool?.should)?.bool.must_not[0].bool
+  const facets = (values: string) => guard(extractFacets(request(values)).termFilters as any[])
+  const typed = (q: string) => guard(getQueryString({ q }).simple_query_string.bool.should[1].bool.filter)
+  for (const rule of [facets('gnr=201&bnr=1'), typed('201/1')]) {
+    assert.match(rule.filter[0].term._index, /-reg$/)
+    assert.equal(rule.should.length, 1)
+    assert.deepEqual(rule.should[0].bool.must_not[0].nested.query.bool.filter,
+      [{ terms: { 'cadastre.gnr': [201] } }, { terms: { 'cadastre.bnr': [1] } }])
+  }
+  for (const rule of [facets('knr=1003&gnr=233&bnr=10'), typed('1003-233/10')]) {
+    assert.deepEqual(rule.should[1].bool.must_not, [{ terms: { 'cadastrePath.keyword': ['1003-233/10'] } }])
+  }
+  for (const rule of [facets('knr=1003&gnr=233'), typed('1003-233')]) {
+    assert.deepEqual(rule.should[0].bool.must_not,
+      [{ terms: { 'cadastrePath.keyword': ['1003-233'] } }, { prefix: { 'cadastrePath.keyword': '1003-233/' } }])
+  }
+  for (const values of ['gnr=201', 'bnr=1', 'gnr=201&bnr=_true', 'gnr=201&bnr=!1', 'gnr=a&bnr=1']) assert.equal(facets(values), undefined)
+})
+
 test('the metadata route returns only team IDs and names', async t => {
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     assert.match(url, /-reg_t\/_search$/)
@@ -288,7 +316,8 @@ test('source and group cards keep the filters, free text, flat names and safe li
   const { card } = await serverRoutes()
   const links = ['https://example.invalid/1', 'malformed', 'https://example.invalid/2']
   const fields = { uuid: [uuid], 'group.id': ['test-group'], label: ['Fjell'], 'group.label': ['Fjell'],
-    'content.note': [place.content.note], altLabels: place.altLabels, teamName: [place.teamName], links }
+    'content.note': [place.content.note], altLabels: place.altLabels, teamName: [place.teamName], links,
+    placeType: [place.placeType], gnr: place.gnr, bnr: place.bnr, cadastre: [{ gnr: [15], bnr: [4] }] }
   const url = 'https://example.invalid/archive'
   const hit = { fields: { ...fields, [year]: team[year] }, _index: index, _source: { rawData: { ...place.rawData, url,
     lookupForm: 'Fjellet', recordedForm: 'Fjell', preposition: 'på', dative: 'Fjello', pronunciations: ['fjel'] } } }
@@ -308,6 +337,8 @@ test('source and group cards keep the filters, free text, flat names and safe li
     assert.equal(filters[0].bool.should[0].terms.teamId[0], teamId)
     assert.equal(filters[1].bool.should[0].terms[year][0], 2024)
     assert.equal(data.label, 'Fjellet')
+    assert.ok(queries.at(-1).fields.includes('placeType'))
+    assert.deepEqual([data.fields.placeType, data.fields.gnr, data.fields.bnr], [['Myr, mose'], ['15'], ['4']])
     assert.deepEqual(data.additionalLabels, ['Fjell'])
     assert.equal(data.textItems[0].text, place.rawData.locationTypeFreetext + '\n\n' + place.content.note)
     const projection = queries.at(-1).collapse?.inner_hits ?? queries.at(-1)
