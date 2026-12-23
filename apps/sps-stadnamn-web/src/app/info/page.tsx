@@ -19,7 +19,7 @@ export default function InfoPage() {
   Universitetsbiblioteket i Bergen har òg samla inn stadnamn frå andre kjelder.
   Vi ynskjer så langt som mogleg å samle alle stadnamn i Noreg i eitt søk.
   Vi har òg utvikla eit registreringsverktøy for stadnamn.
-  Det er inspirert av verktøyet som Christian-Emil Smith Ore ved Universitetet i Oslo drifta fram til sommaren 2026.
+  Det er inspirert av verktøyet drivta ved UiO fram til sommaren 2026.
   Vi overtok òg det tekniske ansvaret for innsamlingsarbeidet som fekk støtte gjennom tilskottsordninga til Språkrådet.
 </p>
       
