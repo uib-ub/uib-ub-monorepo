@@ -1,5 +1,6 @@
 import { datasetTitles, publishDates } from "@/config/metadata-config"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ dataset: string }> }) {
@@ -22,6 +23,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function Updates({ searchParams }: { searchParams: Promise<{ dataset: string }> }) {
     const { dataset } = await searchParams
+    if (dataset === 'snor') redirect('/info/datasets/reg')
 
     function format_timestamp(timestamp: string) {
         const date = new Date(timestamp)
@@ -47,7 +49,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
                         <h1>Historikk: {datasetTitles[dataset]}</h1>
 
                         <p>Endringshistorikk for datasettet {datasetTitles[dataset]} etter at det vart publisert på Stadnamn.no.</p>
-                        Lagt til: {format_timestamp(publishDates[dataset])}
+                        {publishDates[dataset] && <>Lagt til: {format_timestamp(publishDates[dataset])}</>}
                         <h2>Oppdateringar:</h2>
                     </>
                     :

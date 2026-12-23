@@ -1,5 +1,5 @@
 
-export async function postQuery(perspective: string, query: any, search_type?: string, cacheTags: string[] = ['all']): Promise<any[]> {
+export async function postQuery(perspective: string, query: any, search_type?: string, cacheTags: string[] | null = ['all']): Promise<any[]> {
 
     // A perspective can come directly from the request. Only internal IIIF
     // and vocabulary queries use patterns. Team metadata has its own query.
@@ -28,21 +28,22 @@ export async function postQuery(perspective: string, query: any, search_type?: s
 export async function registrationTeamNames(): Promise<Record<string, string>> {
     const [data, status] = await requestIndex('reg_t', {
         size: 10000,
-        _source: ['uuid', 'teamName'],
+        _source: ['teamId', 'teamName'],
+        query: { range: { postCount: { gt: 0 } } },
         track_total_hits: false,
         sort: ['_doc'],
     })
     if (status !== 200) return {}
     const names: Record<string, string> = {}
     for (const { _source } of data.hits.hits) {
-        if (typeof _source?.uuid === 'string' && typeof _source.teamName === 'string') {
-            names[_source.uuid] = _source.teamName
+        if (typeof _source?.teamId === 'string' && typeof _source.teamName === 'string') {
+            names[_source.teamId] = _source.teamName
         }
     }
     return names
 }
 
-async function requestIndex(perspective: string, query: unknown, search_type?: string, cacheTags = ['all']): Promise<any[]> {
+async function requestIndex(perspective: string, query: unknown, search_type?: string, cacheTags: string[] | null = ['all']): Promise<any[]> {
     const endpoint = process.env.STADNAMN_ES_ENDPOINT
     const token = process.env.STADNAMN_ES_TOKEN
     let res
@@ -53,7 +54,7 @@ async function requestIndex(perspective: string, query: unknown, search_type?: s
 
     try {
         res = await fetch(url, {
-            cache: 'force-cache', next: { tags: cacheTags },
+            ...(cacheTags ? { cache: 'force-cache' as const, next: { tags: cacheTags } } : { cache: 'no-store' as const }),
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

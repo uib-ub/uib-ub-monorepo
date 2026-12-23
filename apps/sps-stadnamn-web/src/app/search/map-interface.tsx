@@ -299,7 +299,7 @@ export default function MapInterface() {
                         ) : facet == 'dataset' ? (
                             <DatasetFacet />
                         ) : (
-                            <ServerFacet />
+                            <ServerFacet key={facet} />
                         )}
                         {isMobile && <ShowResultsButton />}
                     </div>}

@@ -29,8 +29,9 @@ const INNER_HIT_FIELDS = [
   "links",
   "altLabels.label",
   "altLabels",
+  "teamId",
   "teamName",
-  "rawData.locationTypeFreetext",
+  "sprakradetSupportYears",
   "attestations.label",
   "sosi",
   "content.html",
@@ -41,6 +42,9 @@ const INNER_HIT_FIELDS = [
   "area",
   "misc.Enhetsnummer",
 ];
+
+// rawData is disabled in the mapping. These fields are only available from _source.
+const registrationSource = ["rawData.locationTypeFreetext", "rawData.url"]
 
 const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'group.id' | 'uuid', filters: unknown[]) => {
   const baseFields = [
@@ -78,11 +82,18 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     "fields": baseFields,
     "query": {
       "bool": {
-        "filter": [...filters, {
-          "term": {
-            [filterField]: id
-          }
-        }]
+        "filter": [...filters, filterField === 'uuid' ? {
+          bool: {
+            should: [
+              { term: { uuid: id } },
+              { bool: { filter: [
+                { term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } },
+                { term: { redirects: id } },
+              ] } },
+            ],
+            minimum_should_match: 1,
+          },
+        } : { term: { 'group.id': id } }]
       }
     },
     "track_scores": false,
@@ -103,7 +114,8 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
       "field": "group.id",
       "inner_hits": {
         "name": "items",
-        "size": 1000,
+        // REG groups are small and use the default inner-hit window.
+        "size": id.startsWith('reg:') ? 100 : 1000,
         "sort": [
           {
             "boost": {
@@ -113,13 +125,13 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
             }
           }
         ],
-        "_source": ["rawData.locationTypeFreetext"],
+        "_source": registrationSource,
         "fields": INNER_HIT_FIELDS,
       }
     };
   }
   else {
-    query._source = ["rawData.locationTypeFreetext"]
+    query._source = registrationSource
     query.fields = [...baseFields, ...INNER_HIT_FIELDS]
   }
 
@@ -136,17 +148,24 @@ export async function GET(request: Request) {
   const itemId = reservedParams.id || ''
 
 
-  let [data, status] = await postQuery(perspective, buildResultCardQuery(itemId, useInnerHits, filterField, termFilters), "dfs_query_then_fetch")
+  const fetchCard = (id: string) => postQuery(perspective,
+    buildResultCardQuery(id, useInnerHits, filterField, termFilters), "dfs_query_then_fetch",
+    isSourceView || id.startsWith('reg:') ? null : ['all'])
+  let [data, status] = await fetchCard(itemId)
 
   // Find group if the doc has been demoted within the group
   if (useInnerHits && data.hits?.hits.length === 0) {
     const doc = await fetchDoc({ uuid: itemId })
     if (doc?._source?.group?.id) {
-      [data, status] = await postQuery(perspective, buildResultCardQuery(doc._source.group.id, useInnerHits, 'group.id', termFilters), "dfs_query_then_fetch")
+      [data, status] = await fetchCard(doc._source.group.id)
     }
   }
 
   if (status !== 200) return Response.json(data, { status })
+  if (data.timed_out || data._shards?.failed) return Response.json({ error: 'SEARCH_FAILED' }, { status: 502 })
+  if (!data.hits?.hits?.length || (isSourceView && data.hits.total?.value > 1)) {
+    return Response.json({ error: 'NOT_FOUND' }, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+  }
 
   const iiifItems: any[] = []
   const seenIiif = new Set<string>()
@@ -221,16 +240,18 @@ export async function GET(request: Request) {
     if (hit.fields?.['sosi']?.[0]) sosi.add(hit.fields?.['sosi']?.[0])
 
     const textId = hit.fields?.['misc.Enhetsnummer']?.[0]
-    const links = sourceLinks(hit.fields?.links)
+    const links = sourceLinks(dataset === 'reg' ? [hit.fields?.links, hit._source?.rawData?.url] : hit.fields?.links)
     if (dataset === 'reg') {
       textValues(hit.fields?.altLabels).forEach(addAdditionalLabel)
       const text = registrationText(
-        hit._source?.rawData?.locationTypeFreetext ?? hit.fields?.['rawData.locationTypeFreetext'],
+        hit._source?.rawData?.locationTypeFreetext,
         hit.fields?.['content.note'],
+        hit.fields?.['content.text'],
       )
       const teamName = textValues(hit.fields?.teamName)[0]
       if (text || teamName || links.length) {
-        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links })
+        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links,
+          teamId: hit.fields?.teamId?.[0], sprakradetSupportYears: hit.fields?.sprakradetSupportYears ?? [] })
       }
     }
 
@@ -337,6 +358,6 @@ export async function GET(request: Request) {
   if (additionalLabelsByKey.size > 0) outputData.additionalLabels = Array.from(additionalLabelsByKey.values());
 
 
-  return Response.json(outputData, { status: status })
+  return Response.json(outputData, { status, headers: { 'Cache-Control': 'private, no-store' } })
 
 }

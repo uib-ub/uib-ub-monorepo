@@ -1,39 +1,24 @@
 
-import { getSortArray } from '@/config/server-config';
+import { onlyRegistrations } from '@/lib/registration-search'
 import { extractFacets } from '../_utils/facets';
 import { postQuery } from '../_utils/post';
 import { getQueryString } from '../_utils/query-string';
 export async function GET(request: Request) {
   const { termFilters, reservedParams } = extractFacets(request)
+  const registrations = onlyRegistrations(new URL(request.url).searchParams)
   const dataset = reservedParams.perspective || 'all'
   const { simple_query_string } = getQueryString(reservedParams)
-
-  let sortArray: (string | object)[] = []
-
-  // Existing sorting logic
-
-  // Add sorting from URL parameters
-  if (reservedParams.asc) {
-    sortArray = reservedParams.asc.split(',').map(field => ({
-      [field]: { order: 'asc' }
-    }));
-  } else if (reservedParams.desc) {
-    sortArray = reservedParams.desc.split(',').map(field => ({
-      [field]: { order: 'desc' }
-    }));
-  }
-
-  // Fallback to default sorting if no sort parameters provided
-  if (!sortArray.length) {
-    sortArray = getSortArray(dataset)
-  }
-
 
   const query: Record<string, any> = {
     "size": reservedParams.size || 10000,
     "from": reservedParams.from || 0,
     "fields": reservedParams.fields?.split(',') || [],
-    "_source": false
+    "_source": false,
+    ...(registrations ? {
+      sort: [{ uuid: 'asc' }],
+      track_total_hits: true,
+      ...(reservedParams.downloadAfter ? { search_after: [reservedParams.downloadAfter] } : {}),
+    } : {})
   }
 
   if (simple_query_string && termFilters.length) {
@@ -55,8 +40,8 @@ export async function GET(request: Request) {
     }
   }
 
-  const [data, status] = await postQuery(dataset, query)
+  const [data, status] = await postQuery(dataset, query, undefined, registrations ? null : ['all'])
 
-  return Response.json(data, { status: status })
+  return Response.json(data, { status, headers: registrations ? { 'Cache-Control': 'private, no-store' } : undefined })
 
 }

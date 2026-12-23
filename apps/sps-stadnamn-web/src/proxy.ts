@@ -56,6 +56,10 @@ export async function proxy(request: NextRequest) {
     const path = url.pathname.split('/')
     const baseUrl = getBaseUrlFromRequest(request)
 
+    if (url.pathname === '/info/datasets/snor' || url.pathname === '/info/datasets/snor/') {
+        return Response.redirect(baseUrl + '/info/datasets/reg' + url.search, 302)
+    }
+
     if (path[1] == 'iiif' && path.length == 4) {
         const iiifRoute = path[2]
         const idOrIndex = path[3]
@@ -88,7 +92,12 @@ export async function proxy(request: NextRequest) {
         if (oldParams.get('q')) {
             newSearchParams.set('q', oldParams.get('q')!)
         }
-        if (dataset === 'snor') return Response.redirect(baseUrl + registrationSearchHref(newSearchParams), 302)
+        if (dataset === 'snor') {
+            for (const key of ['teamId', 'sprakradetSupportYears']) {
+                for (const value of oldParams.getAll(key)) newSearchParams.append(key, value)
+            }
+            return Response.redirect(baseUrl + registrationSearchHref(newSearchParams), 302)
+        }
         newSearchParams.set('dataset', dataset)
 
         return Response.redirect(baseUrl + "/search?" + newSearchParams.toString(), 302)
@@ -117,7 +126,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     matcher: [
-        // Only file exports and IIIF subresource redirects need the proxy.
+        '/info/datasets/snor',
         '/uuid/:file([^/]*[.][^/]*)/:path*',
         '/snid/:snid*',
         '/find-snid/:uuid*',

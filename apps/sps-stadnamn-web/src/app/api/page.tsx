@@ -247,11 +247,9 @@ const spec = {
       get: {
         tags: ["Documents"],
         summary: "Document lookup by UUID (query)",
-        description: `Fetch one kjeldepostar by its UUID. Optional \`dataset\` filter; omit to search across all datasets. If the document has redirects, a hit by redirect UUID is also resolved.
+        description: `Fetch one record by its UUID. Omit \`dataset\` to search across datasets. A historic SNOR UUID resolves to its published REG record regardless of team support.
 
-**Response:** Standard Elasticsearch hit: \`_source\` contains the full document (label, attestations, year, location, group, iiif, content, etc.). \`_source.group.id\` is the namnegruppe id (uuid of one member); use GET /api/group?group={group.id} to get all kjeldepostar in that group.
-
-**Equivalent to** GET /uuid/{uuid}.json (path style). With the .json extension the server returns this JSON; without extension it returns the HTML document page for humans.`,
+The full document is in \`hits.hits[0]._source\`. GET /uuid/{uuid}.json returns the hit directly. GET /uuid/{uuid} opens the record page.`,
         parameters: [
           { name: "uuid", in: "query", required: true, description: "Document UUID", schema: { type: "string" } },
           { name: "dataset", in: "query", description: "Limit to this dataset. Default '*'", schema: { $ref: "#/components/schemas/DatasetCode" } }
@@ -261,7 +259,8 @@ const spec = {
             description: "Elasticsearch hit with _source containing the document (including group.id for namnegruppe lookup)",
             content: { "application/json": { schema: { type: "object" } } }
           },
-          "400": { description: "Invalid query (e.g. missing uuid)" }
+          "400": { description: "Invalid query (e.g. missing uuid)" },
+          "404": { description: "No published record for this UUID" }
         }
       }
     },

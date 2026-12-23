@@ -47,10 +47,13 @@ if [[ "$VERCEL_GIT_COMMIT_REF" =~ .*/.* ]] && ! [[ "$VERCEL_GIT_COMMIT_REF" =~ .
 
 Run the local fixtures from this app directory with `node --import tsx --test src/app/api/registration.test.ts src/components/results/card/registration.test.tsx src/components/ui/dataset-toolbar.test.tsx`. They mock the search service.
 
+Use the archive's offline paired validator to check both files. Match the release ID, counts and hashes against the approved export and confirm current publication eligibility before switching aliases. Validation alone does not establish consent or publication approval.
+
 Before enabling REG, coordinate with the archive maintainer and check the following on an isolated reader.
 
-- Include `search-stadnamn-<env>-reg` in the `all` search alias. Keep `reg_t` separate for team names. Remove access to all old SNOR generations from the reader, including wildcard lookups.
-- Check that `teamId` and `redirects` are keywords and `sprakradetSupportYears` is an integer field. Verify team selection, suggestions, grouped results and map points. The SNOR view at `/search?dataset=reg&sourceView=on&sprakradetSupportYears=_true` requires an indexed year. Registrations with empty years still belong in REG.
+- Include `search-stadnamn-<env>-reg` in the `all` search alias. Use `reg_t` for team metadata, including support years. Remove access to all old SNOR generations from the reader, including wildcard lookups.
+- Check that `teamId` and `redirects` are keywords and `sprakradetSupportYears` is an integer field. Verify team selection, suggestions, grouped results and map points. Legacy SNOR bookmarks lead to REG without adding any support filter. A team's recorded years are copied to its posts for filtering. An empty array means no recorded support years. Historic UUID redirects work independently of funding.
+- Verify that the team heading and Språkrådet badge agree with the registration's support years. Check `_true`, `_false` and repeated years in combination with a team. REG downloads use the published alias and page by UUID. Keep static archive snapshots out of the download menu because they can retain withdrawn records.
 - Purge previously cached SNOR pages, redirects, API responses and file exports. After each publication or withdrawal, invalidate the app search cache via the existing authenticated `GET /api/invalidate-cache` and check external caches.
 - Test an old SNOR UUID and its current UUID before publication, after publication, after withdrawal and after republication with empty years. Expect 404, success, 404 and success for both identifiers. Check the canonical page redirect, the document API and each file format with cold and warm caches.
 

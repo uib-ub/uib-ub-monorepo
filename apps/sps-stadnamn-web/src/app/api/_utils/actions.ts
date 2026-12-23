@@ -21,7 +21,12 @@ export async function fetchDocumentSearch({ uuid, dataset = '*' }: Lookup) {
                 minimum_should_match: 1,
                 must_not: [
                     { prefix: { _index: 'search-stadnamn-snor-' } },
-                    { prefix: { _index: 'search-stadnamn-reg_t-' } }
+                    { prefix: { _index: 'search-stadnamn-reg_t-' } },
+                    // A wildcard reader must only resolve the currently published generation.
+                    { bool: {
+                        filter: { prefix: { _index: 'search-stadnamn-reg-' } },
+                        must_not: { term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } },
+                    } },
                 ]
             }
         }

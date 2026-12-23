@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { datasetTitles, listedDatasets, publishDates } from '@/config/metadata-config'
+import { datasetDescriptions, datasetShortDescriptions, datasetTitles, listedDatasets, publishDates } from '@/config/metadata-config'
+import { facetField, fieldConfig } from '@/config/search-config'
+import { contentSettings } from '@/config/server-config'
 import { findDatasets } from './dataset-search'
 
 function search(query: string) {
@@ -15,6 +17,24 @@ test('datasets are sorted by name by default, with title hits first for text sea
   assert.ok(hits.includes('geonames'))
   assert.notDeepEqual(hits, search('search=norske&sort=namn'))
   assert.deepEqual(search('search=zzzzzzzz'), [])
+})
+
+test('the three new registers are discoverable by title with map search and empty descriptions', () => {
+  for (const [code, title] of Object.entries({
+    m1904: 'Matrikkelen 1904',
+    n50: 'Navneregister for kart i 1:50 000 over Norge, serie M711',
+    sf1972: 'Stedsfortegnelse 1972',
+  })) {
+    assert.equal(datasetTitles[code], title)
+    assert.ok(search('resources=coordinates&search=' + encodeURIComponent(title)).includes(code))
+    assert.equal(datasetDescriptions[code], '')
+    assert.equal(datasetShortDescriptions[code], '')
+    assert.equal(contentSettings[code].display, 'map')
+    assert.ok(fieldConfig[code].adm && fieldConfig[code].label)
+    for (const field of ['snid', 'gnidu', 'midu', 'ssr']) {
+      if (fieldConfig[code][field]) assert.equal(facetField(field), field)
+    }
+  }
 })
 
 test('dataset links can combine text, types, multiple resources and fields', () => {
@@ -34,5 +54,7 @@ test('sorting works with Norwegian titles and publication dates within filtered 
   const codes = search('types=public')
   assert.deepEqual(search('types=public&sort=namn'), [...codes].sort((a, b) => collator.compare(datasetTitles[a], datasetTitles[b])))
   const dates = search('types=public&sort=-dato').map(code => publishDates[code])
-  assert.deepEqual(dates, codes.map(code => publishDates[code]).sort().reverse())
+  const dated = codes.map(code => publishDates[code]).filter(Boolean).sort().reverse()
+  assert.deepEqual(dates.slice(0, dated.length), dated)
+  assert.ok(dates.slice(dated.length).every(date => date === undefined))
 })

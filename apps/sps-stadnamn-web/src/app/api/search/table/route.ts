@@ -20,6 +20,10 @@ export async function GET(request: Request) {
         [`${parent}.${child}`]: { order: 'asc', nested: { path: parent } }
       };
     }
+    // REG-only columns can also be sorted in the combined search.
+    if (field === 'teamName.keyword' || field === 'sprakradetSupportYears') {
+      return { [field]: { order: 'asc', unmapped_type: field === 'teamName.keyword' ? 'keyword' : 'integer' } }
+    }
     return { [field]: { order: 'asc' } };
   };
 

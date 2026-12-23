@@ -55,7 +55,7 @@ export default function ServerFacet() {
       else {
         const aggregation = es_data.aggregations?.[facet]
         // One registration may count towards several years.
-        setFacetAggregation(facet === 'sprakradetSupportYears'
+        setFacetAggregation(facet === 'sprakradetSupportYears' && aggregation
           ? { ...aggregation, total: es_data.hits?.total?.value }
           : aggregation)
       }
@@ -104,7 +104,7 @@ export default function ServerFacet() {
     params.delete('init')
 
     existingValues
-      .filter(v => v !== value && v !== `!${value}` && !(facet === 'sprakradetSupportYears' && v === '_true'))
+      .filter(v => v !== value && v !== `!${value}` && !(facet === 'sprakradetSupportYears' && (v === '_true' || value === '_true')))
       .forEach(v => params.append(facet, v));
 
 
@@ -217,11 +217,11 @@ export default function ServerFacet() {
           <FacetToolbar />
 
 
-          {(facetLoading || facetAggregation?.buckets.length) ?
+          {(facetLoading || facetAggregation?.buckets?.length) ?
             <fieldset>
               <legend className="sr-only">{`Filtreringsalternativer for ${fieldConfig[perspective][facet].label}`}</legend>
               <ul aria-live="polite" className='flex flex-col px-2 divide-y divide-neutral-200'>
-                {facetAggregation?.buckets.length ? facetAggregation?.buckets
+                {facetAggregation?.buckets?.length ? facetAggregation?.buckets
                   .map((item: any, index: number) => {
                     const displayCount =
                       facetCountMode === 'percent' && allCount > 0
@@ -244,7 +244,7 @@ export default function ServerFacet() {
                               {renderLabel(facet, item.key)} <FacetBadge count={displayCount} mode={facetCountMode} />
                             </span>
                           </label>
-                          <button
+                          {!(facet === 'sprakradetSupportYears' && String(item.key).startsWith('_')) && <button
                             type="button"
                             className={`ml-1 flex-shrink-0 rounded-full p-1 text-lg ${isExcluded(facet, item.key)
                               ? 'text-accent-700 bg-accent-50 outline outline-1 outline-accent-700'
@@ -259,7 +259,7 @@ export default function ServerFacet() {
                             }}
                           >
                             <PiProhibit aria-hidden={true} />
-                          </button>
+                          </button>}
                         </div>
                       </li>
                     )

@@ -1,10 +1,15 @@
-/** SNOR is a view of registrations from teams with at least one indexed support year. */
+/** Old SNOR bookmarks select REG. Support years are an independent filter. */
 export function registrationSearchHref(params = new URLSearchParams()) {
   const query = new URLSearchParams(params)
   query.set('dataset', 'reg')
   if (!query.has('sourceView')) query.set('sourceView', 'on')
-  if (!query.has('sprakradetSupportYears')) query.set('sprakradetSupportYears', '_true')
   return `/search?${query}`
+}
+
+export function onlyRegistrations(params: URLSearchParams) {
+  const datasets = params.getAll('dataset')
+  return params.has('teamId') || params.has('sprakradetSupportYears') ||
+    (datasets.length === 1 && ['reg', 'snor'].includes(datasets[0]))
 }
 
 export function registrationFilters(params: URLSearchParams) {

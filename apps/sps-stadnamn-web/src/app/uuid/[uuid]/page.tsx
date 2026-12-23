@@ -1,3 +1,4 @@
+import RegistrationTeam from '@/components/results/registration-team'
 import { cache } from 'react'
 import { fetchDoc } from '@/app/api/_utils/actions'
 import CadastralTable from '@/components/results/doc/cadastral-table'
@@ -135,7 +136,12 @@ export default async function LandingPage({ params }: { params: Promise<{ uuid: 
       <div className="flex min-w-0 flex-col gap-12">
         {docData?._source?.within && docData?._source?.within !== docData?._source?.uuid && docDataset && <ServerCadastreBreadcrumb source={docData?._source} />}
         <div>
-          <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4"> {datasetTitles[docDataset]}</div>
+          {docDataset === 'reg' ? (
+            <div className="pb-4">
+              <RegistrationTeam teamId={docData._source.teamId} teamName={docData._source.teamName}
+                sprakradetSupportYears={docData._source.sprakradetSupportYears} />
+            </div>
+          ) : <div className="!text-neutral-800 !uppercase !font-semibold !tracking-wider !text-sm !font-sans pb-4">{datasetTitles[docDataset]}</div>}
           <h1>{docData?._source?.label || docData?._source.uuid}</h1>
           <div className="flex flex-wrap gap-6">
 

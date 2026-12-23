@@ -8,6 +8,9 @@ import { getAutocompleteSelection } from '@/state/hooks/autocomplete-data'
 import { extractFacets } from './_utils/facets'
 import { GET as search } from './search/route'
 import { POST as list } from './search/list/route'
+import { GET as table } from './search/table/route'
+import { GET as download } from './download/route'
+import { POST as fuzzy } from './search/fuzzy/route'
 import { GET as autocomplete } from './autocomplete/route'
 import { GET as markers } from './markers/[precision]/[x]/[y]/route'
 import { GET as facet } from './facet/route'
@@ -20,7 +23,7 @@ const request = (params: string) => new Request(origin + '/?' + params)
 const uuid = '00000000-0000-3000-8000-000000000002'
 const old = '00000000-0000-3000-8000-000000000001'
 const teamId = '00000000-0000-3000-8000-000000000003'
-const team = { uuid: teamId, teamName: 'Fjellag', postCount: 1, sprakradetSupportYears: [2021, 2024] }
+const team = { teamId, teamName: 'Fjellag', postCount: 1, sprakradetSupportYears: [2021, 2024] }
 const place = {
   uuid, teamId, teamName: team.teamName, dataset: 'reg', label: 'Fjell', altLabels: ['Fjellet'],
   redirects: [old], sprakradetSupportYears: team.sprakradetSupportYears,
@@ -41,6 +44,8 @@ async function serverRoutes() {
   })
   try {
     return {
+      page: (await import('../uuid/[uuid]/page')).default,
+      searchPage: (await import('../search/page')).default,
       card: (await import('./card/route')).GET,
       doc: (await import('./doc/route')).GET,
       api: (await import('./uuid/[uuid]/route')).GET,
@@ -87,6 +92,31 @@ test('the default reader, list, suggestions and tiles use REG place fields and n
   assert.equal(calls.length, 4)
 })
 
+test('table, exports, fuzzy search, autocomplete and map tiles apply the same team and support filters', async t => {
+  const queries: any[] = []
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    queries.push(JSON.parse(String(init.body)).query.bool.must.bool.filter)
+    return Response.json({ hits: { hits: [] } })
+  })
+  for (const support of ['_true', '_false', '2021&' + year + '=2024']) {
+    queries.length = 0
+    const req = request('teamId=' + teamId + '&' + year + '=' + support + '&q=Fjell')
+    await search(req)
+    await table(req)
+    await download(req)
+    await fuzzy(new Request(req, { method: 'POST', body: JSON.stringify({ searchTerms: ['Fjell'] }) }))
+    await autocomplete(req)
+    await markers(req, { params: Promise.resolve({ precision: '5', x: '16', y: '9' }) })
+    assert.equal(queries.length, 6)
+    for (const filters of queries) {
+      const facets = filters.filter((f: any) => !f.geo_grid)
+      assert.equal(facets[0].bool.should[0].terms.teamId[0], teamId)
+      assert.deepEqual(facets.slice(0, 2), queries[0].slice(0, 2))
+      assert.ok(filters.some((f: any) => f.term?._index?.endsWith('-reg')))
+    }
+  }
+})
+
 test('year membership uses integer terms, indexed existence and an independent missing bucket', async t => {
   const filters = (values: string) => extractFacets(request(values)).termFilters as any[]
   const repeated = params + '&sprakradetSupportYears=2021'
@@ -100,14 +130,20 @@ test('year membership uses integer terms, indexed existence and an independent m
   const calls: any[] = []
   t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
     calls.push(JSON.parse(String(init.body)))
-    return Response.json({ aggregations: {
-      [year]: { buckets: [{ key: 2024, doc_count: 1 }] }, missingValues: { doc_count: 1 },
+    return Response.json({ hits: { total: { value: 3 } }, aggregations: {
+      [year]: { buckets: [{ key: 2024, doc_count: 2 }, { key: 2021, doc_count: 1 }] }, missingValues: { doc_count: 1 },
     } })
   })
   const response = await facet(request('dataset=reg&facets=' + year))
   assert.deepEqual(calls[0].aggs[year].terms, { field: year, size: 100 })
   assert.equal(calls[0].aggs.missingValues.missing.field, year)
-  assert.deepEqual((await response.json()).aggregations[year].buckets.map((b: any) => b.key), [2024, '_false'])
+  assert.deepEqual((await response.json()).aggregations[year].buckets, [
+    { key: '_true', doc_count: 2 }, { key: 2024, doc_count: 2 },
+    { key: 2021, doc_count: 1 }, { key: '_false', doc_count: 1 },
+  ])
+  for (const query of [year + '=_false', 'facets=' + year, 'facets=teamId']) {
+    assert.ok(filters(query).some(f => f.term?._index?.endsWith('-reg')))
+  }
   await present(request('dataset=reg'))
   const fields = calls[1].aggs.fields_present
   for (const key of [year, 'teamId']) {
@@ -116,7 +152,7 @@ test('year membership uses integer terms, indexed existence and an independent m
   }
 })
 
-test('the SNOR landing page counts funded registrations without adding a second place dataset', async t => {
+test('dataset statistics count all registrations once in REG', async t => {
   const queries: any[] = []
   t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
     if (url.includes('-iiif_')) return Response.json({ aggregations: {} })
@@ -126,28 +162,49 @@ test('the SNOR landing page counts funded registrations without adding a second 
       aggregations: {
         datasets: { buckets: [{ key: index, doc_count: 2 }] },
         groups: { unique_group_ids: { value: 2 } },
-        fundedRegistrations: { doc_count: 1 },
       },
     })
   })
   const stats = await fetchStats()
   assert.deepEqual(Object.keys(stats.datasets), ['reg'])
-  assert.equal(stats.fundedCount, 1)
-  const filters = queries[0].aggs.fundedRegistrations.filter.bool.filter
-  assert.ok(filters[0].term._index.endsWith('-reg'))
-  assert.deepEqual(filters[1].exists, { field: year })
+  assert.equal(stats.datasets.reg.doc_count, 2)
+  assert.ok(!Object.hasOwn(queries[0].aggs, 'fundedRegistrations'))
+})
+
+test('old SNOR links go to REG without inferring team support', async () => {
+  const { searchPage } = await serverRoutes()
+  for (const dataset of ['snor', ['snor', 'reg', 'ssr']]) {
+    await assert.rejects(searchPage({ searchParams: Promise.resolve({ dataset, q: 'Fjell' }) }), (e: any) => {
+      const target = new URL(e.digest.split(';')[2], origin)
+      assert.equal(target.pathname, '/search')
+      assert.equal(target.searchParams.get('q'), 'Fjell')
+      assert.deepEqual(target.searchParams.getAll('dataset'), Array.isArray(dataset) ? ['reg', 'ssr'] : ['reg'])
+      assert.equal(target.searchParams.has(year), false)
+      return true
+    })
+  }
+  const info = await proxy(new Request(origin + '/info/datasets/snor?lang=nn') as NextRequest)
+  assert.equal(info?.headers.get('location'), origin + '/info/datasets/reg?lang=nn')
+  const detail = await proxy(new Request(origin + '/view/snor/doc/' + old) as NextRequest)
+  assert.equal(detail?.headers.get('location'), origin + '/uuid/' + old)
   const legacy = await proxy(new Request(origin + '/view/snor?q=Fjell') as NextRequest)
   const url = new URL(legacy!.headers.get('location')!)
   assert.equal(url.pathname, '/search')
   assert.equal(url.searchParams.get('dataset'), 'reg')
   assert.equal(url.searchParams.get('q'), 'Fjell')
-  assert.equal(url.searchParams.get(year), '_true')
+  assert.equal(url.searchParams.has(year), false)
+  const filtered = await proxy(new Request(origin + '/view/snor?teamId=' + teamId + '&' + year + '=2021&' + year + '=2024') as NextRequest)
+  const explicit = new URL(filtered!.headers.get('location')!).searchParams
+  assert.equal(explicit.get('teamId'), teamId)
+  assert.deepEqual(explicit.getAll(year), ['2021', '2024'])
 })
 
 test('the metadata route returns only team IDs and names', async t => {
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     assert.match(url, /-reg_t\/_search$/)
-    assert.deepEqual(JSON.parse(String(init.body))._source, ['uuid', 'teamName'])
+    const query = JSON.parse(String(init.body))
+    assert.deepEqual(query._source, ['teamId', 'teamName'])
+    assert.deepEqual(query.query.range.postCount, { gt: 0 })
     return Response.json({ hits: { hits: [{ _source: team }] } })
   })
   assert.deepEqual(await (await teams()).json(), { [teamId]: team.teamName })
@@ -158,7 +215,8 @@ test('source and group cards keep the filters, free text, flat names and safe li
   const links = ['https://example.invalid/1', 'malformed', 'https://example.invalid/2']
   const fields = { uuid: [uuid], 'group.id': ['test-group'], label: ['Fjell'], 'group.label': ['Fjell'],
     'content.note': [place.content.note], altLabels: place.altLabels, teamName: [place.teamName], links }
-  const hit = { fields, _index: index, _source: place }
+  const url = 'https://example.invalid/archive'
+  const hit = { fields: { ...fields, [year]: team[year] }, _index: index, _source: { rawData: { ...place.rawData, url } } }
   const queries: any[] = []
   t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body))
@@ -176,14 +234,59 @@ test('source and group cards keep the filters, free text, flat names and safe li
     assert.equal(filters[1].bool.should[0].terms[year][0], 2024)
     assert.deepEqual(data.additionalLabels, ['Fjellet'])
     assert.equal(data.textItems[0].text, place.rawData.locationTypeFreetext + '\n\n' + place.content.note)
-    assert.deepEqual(data.textItems[0].links, [links[0], links[2]])
+    const projection = queries.at(-1).collapse?.inner_hits ?? queries.at(-1)
+    assert.ok(projection.fields.includes(year))
+    assert.deepEqual(projection._source, ['rawData.locationTypeFreetext', 'rawData.url'])
+    assert.deepEqual(data.textItems[0][year], team[year])
+    assert.deepEqual(data.textItems[0].links, [links[0], links[2], url])
     assert.equal(data.textItems[0].teamName, place.teamName)
     assert.ok(!data.audioItems && !data.iiifItems)
   }
 })
 
+test('REG exports page past the result window by UUID and keep all selected years', async t => {
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    const query = JSON.parse(String(init.body))
+    assert.equal(init.cache, 'no-store')
+    assert.deepEqual(query.sort, [{ uuid: 'asc' }])
+    assert.deepEqual(query.search_after, [uuid])
+    assert.equal(query.track_total_hits, true)
+    assert.deepEqual(query.query.bool.must.bool.filter[1].bool.should[0].terms[year], [2024, 2021])
+    return Response.json({ hits: { hits: [] } })
+  })
+  const response = await download(request(params + '&' + year + '=2021&downloadAfter=' + uuid))
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('cache-control')!, /no-store/)
+})
+
+test('source cards resolve old UUIDs independently of years and never reuse a withdrawn response', async t => {
+  const { card } = await serverRoutes()
+  let published = true
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    const query = JSON.parse(String(init.body))
+    assert.equal(init.cache, 'no-store')
+    const lookup = query.query.bool.must.bool.filter.at(-1).bool.should
+    assert.equal(lookup[0].term.uuid, old)
+    const redirect = lookup[1].bool.filter
+    assert.match(redirect[0].term._index, /-reg$/)
+    assert.equal(redirect[1].term.redirects, old)
+    const hits = published ? [{ _index: index, fields: { uuid: [uuid], teamName: [team.teamName] } }] : []
+    return Response.json({ hits: { hits, total: { value: hits.length } } })
+  })
+  for (published of [true, false, true]) {
+    const response = await card(request('sourceView=on&id=' + old))
+    assert.equal(response.status, published ? 200 : 404)
+    assert.match(response.headers.get('cache-control')!, /no-store/)
+    if (published) {
+      const data = await response.json()
+      assert.equal(data.id, uuid)
+      assert.deepEqual(data.textItems[0][year], [])
+    }
+  }
+})
+
 test('historic and canonical UUIDs follow publication across both APIs and every file route', async t => {
-  const { api, doc } = await serverRoutes()
+  const { api, doc, page } = await serverRoutes()
   const read = (id: string) => api(request(''), { params: Promise.resolve({ uuid: id }) })
   let hits: any[] = []
   const modes: RequestCache[] = []
@@ -197,7 +300,12 @@ test('historic and canonical UUIDs follow publication across both APIs and every
   for (const years of [null, [2021, 2024], null, []]) {
     hits = years ? [{ ...reg, _source: { ...place, [year]: years } }] : []
     for (const id of [old, uuid]) {
+      const landing = page({ params: Promise.resolve({ uuid: id }) })
+      if (!years) await assert.rejects(landing, { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' })
+      else if (id === old) await assert.rejects(landing, { digest: `NEXT_REDIRECT;replace;/uuid/${uuid};307;` })
+      else assert.ok(await landing)
       const detail = await doc(request('uuid=' + id))
+      assert.equal(detail.status, years ? 200 : 404)
       assert.match(detail.headers.get('cache-control')!, /no-store/)
       assert.equal((await detail.json()).hits.hits[0]?._source.uuid, years ? uuid : undefined)
       for (const ext of ['json', 'jsonld', 'geojson']) {
@@ -208,6 +316,8 @@ test('historic and canonical UUIDs follow publication across both APIs and every
       }
     }
   }
+  const scoped = await doc(request('dataset=snor&uuid=' + old))
+  assert.equal((await scoped.json()).hits.hits[0]._source.uuid, uuid)
   hits = [stale, reg]
   assert.equal((await (await read(old)).json())._source.uuid, uuid)
   hits = [stale]

@@ -265,8 +265,9 @@ export function extractFacets(request: Request) {
 
       } else if (key == 'dataset') {
         values.forEach(value => {
-          if (!datasets.includes(value)) {
-            datasets.push(value);
+          const code = value === 'snor' ? 'reg' : value
+          if (!datasets.includes(code)) {
+            datasets.push(code);
           }
         });
 
@@ -383,9 +384,11 @@ export function extractFacets(request: Request) {
     });
   }
 
-  // A missing support year means an unfunded or undocumented registration.
-  // Other collections do not carry this field at all.
-  if ((urlParams.has('teamId') || urlParams.has('sprakradetSupportYears')) &&
+  // A missing support year is meaningful only among registrations, including
+  // when computing the missing bucket after removing the active facet.
+  const registrationFacet = ['teamId', 'sprakradetSupportYears'].some(key =>
+    urlParams.has(key) || reservedParams.facets?.split(',').includes(key))
+  if (registrationFacet &&
       !(datasets.length === 1 && datasets[0] === 'reg')) {
     termFilters.push({ term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } })
   }

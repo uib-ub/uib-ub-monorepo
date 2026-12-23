@@ -118,7 +118,7 @@ export default function TableExplorer() {
                                     }
                                     {facetConfig[perspective]?.filter(item => item.key && item.key !== 'adm' && visibleColumnsArray.includes(item.key))?.map((facet: any) => (
                                         <th key={facet.key}>
-                                            <SortHeader field={(facet.type || facet.keyword) ? facet.key.replace("__", ".") : facet.key.replace("__", ".") + ".keyword"} label={facet.label} description={facet.description} />
+                                            <SortHeader field={facet.key === 'teamId' ? 'teamName.keyword' : (facet.type || facet.keyword) ? facet.key.replace("__", ".") : facet.key.replace("__", ".") + ".keyword"} label={facet.label} description={facet.description} />
                                         </th>
                                     ))}
                                 </tr>

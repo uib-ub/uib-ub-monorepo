@@ -30,6 +30,7 @@ export const SERVER_ALLOWED_SEARCH_PARAM_KEYS = [
   'asc',
   'desc',
   'fields',
+  'downloadAfter',
   'sourceView',
   'sort',
   'id', // group id or uuid for result card

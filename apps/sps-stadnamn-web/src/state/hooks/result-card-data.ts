@@ -18,6 +18,7 @@ const resultCardDataQuery = async (
 
     const res = await fetch(`/api/card?${newParams.toString()}`);
 
+    if (res.status === 404) return null
     if (!res.ok) {
         throw new Error('Failed to fetch group');
     }
@@ -51,6 +52,7 @@ export default function useResultCardData(itemId?: string | null, options?: UseR
         queryFn: async () =>
             idDecoded ? resultCardDataQuery(idDecoded, effectiveSourceView, searchQueryString) : null,
         enabled: Boolean(idDecoded),
+        ...(effectiveSourceView || idDecoded?.startsWith('reg:') ? { staleTime: 0, gcTime: 0 } : {}),
         // Avoid "blink" when navigating between results (init changes): keep the previous
         // card data rendered until the next one arrives.
         placeholderData: (data, previous) => previous?.queryKey[3] === searchQueryString ? keepPreviousData(data) : undefined,

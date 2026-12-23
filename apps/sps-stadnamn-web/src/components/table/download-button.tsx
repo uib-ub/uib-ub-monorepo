@@ -13,26 +13,35 @@ import {
 import { datasetTitles } from "@/config/metadata-config";
 import { facetConfig } from "@/config/search-config";
 import { contentSettings } from "@/config/server-config";
+import { onlyRegistrations } from "@/lib/registration-search";
 import { usePerspective } from "@/lib/param-hooks";
 import { useSearchQuery } from "@/lib/search-params";
-import { useRouter } from "next/navigation";
+import { useNotificationStore } from "@/state/zustand/notification-store";
 import { PiDownload, PiX } from "react-icons/pi";
 
+
+function exportValue(fields: Record<string, unknown[]>, key: string) {
+    if (key === 'teamId') return fields.teamName?.[0] ?? fields.teamId?.[0]
+    if (key === 'sprakradetSupportYears') return fields[key]?.join(', ')
+    return fields[key]?.[0]
+}
 
 export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, formatCadastre }: { visibleColumns: string[], showCadastre: boolean, joinWithSlash: (adm: string | string[]) => string, formatCadastre: (cadastre: string) => string }) {
     const perspective = usePerspective()
     const { searchQueryString, datasetFilters } = useSearchQuery()
-    const router = useRouter()
+    const addNotification = useNotificationStore(state => state.addNotification)
 
     const activeDatasetCode = datasetFilters.length === 1 ? datasetFilters[0][1] : null
+    // Raw archive snapshots do not track withdrawals from the published REG alias.
     const activeDatasetTitle: string | null =
-        activeDatasetCode && datasetTitles[activeDatasetCode]
+        activeDatasetCode && activeDatasetCode !== 'reg' && datasetTitles[activeDatasetCode]
             ? datasetTitles[activeDatasetCode]
             : null
 
     const fetchAllHits = async (fields: string[]) => {
         const pageSize = 10000
         const baseParams = new URLSearchParams(searchQueryString)
+        if (fields.includes('teamId')) fields.push('teamName')
         baseParams.delete('size')
         baseParams.delete('from')
 
@@ -41,14 +50,8 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
         let firstResponse: any | null = null
         let total: { value?: number; relation?: string } | null = null
 
-        // Paginate until we have all hits (or no more hits are returned)
-        // Relies on hits.total.value when available to avoid extra requests.
-        // Falls back to stopping when a page returns fewer than pageSize hits.
-        // NOTE: This uses from/size pagination and is therefore limited by the
-        // index's max_result_window setting in Elasticsearch.
-        // If more results exist beyond that, they will not be included.
-        // For very large exports, consider increasing max_result_window or
-        // implementing search_after/scroll server-side.
+        // REG exports can exceed the result window. Page by canonical UUID.
+        const registrations = onlyRegistrations(baseParams)
         // eslint-disable-next-line no-constant-condition
         while (true) {
             const pageParams = new URLSearchParams(baseParams)
@@ -59,6 +62,9 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
             const response = await fetch(`/api/download?${pageParams.toString()}`)
             const data = await response.json()
 
+            if (!response.ok || data.timed_out || data._shards?.failed || !Array.isArray(data.hits?.hits)) {
+                throw new Error('Incomplete export')
+            }
             if (!firstResponse) {
                 firstResponse = data
                 total = data?.hits?.total || null
@@ -69,6 +75,9 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                 break
             }
 
+            if (registrations && pageHits.some(hit => hit._index !== firstResponse.hits.hits[0]._index)) {
+                throw new Error('Registration release changed')
+            }
             allHits = allHits.concat(pageHits)
 
             if (total?.value && allHits.length >= total.value) {
@@ -79,11 +88,22 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                 break
             }
 
-            from += pageSize
+            if (registrations) {
+                const after = pageHits.at(-1).sort?.[0]
+                if (!after || after === baseParams.get('downloadAfter')) throw new Error('Missing export cursor')
+                baseParams.set('downloadAfter', after)
+            } else {
+                from += pageSize
+            }
         }
 
+        if (registrations && total?.value !== allHits.length) throw new Error('Registration count changed')
         return { allHits, firstResponse, total }
     }
+
+    const download = (run: () => Promise<void>) => () => run().catch(() => {
+        addNotification({ id: 'download-error', variant: 'error', message: 'Kunne ikkje hente alle treffa. Prøv å laste ned på nytt.' })
+    })
 
     const handleJsonDownload = async () => {
         // Get all required fields based on visible columns
@@ -182,7 +202,7 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                                 const values = hit.fields[baseKey]?.[0]?.map((k: Record<string, any>) => k[subKey] || '-') || [];
                                 properties[facet.label] = [...new Set(values)].join(', ');
                             } else {
-                                const value = hit.fields[facet.key]?.[0];
+                                const value = exportValue(hit.fields, facet.key);
                                 if (Array.isArray(value)) {
                                     properties[facet.label] = value.slice(0, 10).join(', ') + (value.length > 10 ? '...' : '');
                                 } else {
@@ -256,7 +276,7 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                         const values = hit.fields[baseKey]?.[0]?.map((k: Record<string, any>) => k[subKey] || '-') || [];
                         row.push([...new Set(values)].join(', '));
                     } else {
-                        const value = hit.fields[facet.key]?.[0];
+                        const value = exportValue(hit.fields, facet.key);
                         if (Array.isArray(value)) {
                             row.push(value.slice(0, 10).join(', ') + (value.length > 10 ? '...' : ''));
                         } else {
@@ -302,7 +322,7 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                     <AlertDialogDescription>
                         Vel ønska format for nedlasting av data.
                         Du kan laste ned søket ditt som CSV, GeoJSON eller JSON.
-                        {activeDatasetCode && " Du kan òg laste ned heile datasettet som JSONL."}
+                        {activeDatasetTitle && " Du kan òg laste ned heile datasettet som JSONL."}
                         Merk at treff utan koordinater ikkje kjem med i GeoJSON-fila.
 
                     </AlertDialogDescription>
@@ -313,20 +333,20 @@ export function DownloadButton({ visibleColumns, showCadastre, joinWithSlash, fo
                         <div className="flex flex-row flex-wrap gap-2 justify-start">
                             <AlertDialogAction
                                 className="btn btn-outline"
-                                onClick={handleDownload}
+                                onClick={download(handleDownload)}
                             >
                                 CSV
                             </AlertDialogAction>
                             <AlertDialogAction
                                 className="btn btn-outline"
-                                onClick={handleJsonDownload}
+                                onClick={download(handleJsonDownload)}
                             >
                                 JSON
                             </AlertDialogAction>
                             {contentSettings[perspective]?.display === 'map' && (
                                 <AlertDialogAction
                                     className="btn btn-outline"
-                                    onClick={handleGeoJsonDownload}
+                                    onClick={download(handleGeoJsonDownload)}
                                 >
                                     GeoJSON
                                 </AlertDialogAction>

@@ -1,3 +1,4 @@
+import RegistrationTeam from "../registration-team";
 import AudioPlayerList from "@/components/audio/audio-player-list";
 import AudioPreviewButtons from "@/components/audio/audio-preview-buttons";
 import Clickable from "@/components/ui/clickable/clickable";
@@ -349,6 +350,10 @@ export default function ResultCard({
 
     const dataset = Array.isArray(datasets) && datasets.length > 0 ? datasets[0] : undefined;
     const hasSingleSource = resultCardTotal === 1;
+    const firstTeam = textItems?.[0]?.teamId;
+    const oneTeam = firstTeam && textItems.every((item: { teamId?: string }) => item.teamId === firstTeam);
+    const registration = dataset === 'reg' && datasets.length === 1 && (hasSingleSource || oneTeam)
+        ? textItems?.[0] : undefined;
     // Use group fields as primary data source; docData is deprecated and no longer required.
     const source = undefined as any;
     const label = resultCardData?.label
@@ -444,21 +449,8 @@ export default function ResultCard({
         return <ResultCardSkeleton hasIiif={hasIiif} />
     }
 
-    if (!sourceViewOn && !resultCardData?.["id"]) {
-        console.log("Group ID not found");
-        const props = {
-            message: `Group ID not found: ${JSON.stringify(resultCardData)} ${itemId}`,
-        };
-
-        fetch("/api/error", {
-            method: "POST",
-            body: JSON.stringify(props),
-        });
-        return (
-            <div className="p-2">
-                Kunne ikkje lasta inn gruppe {JSON.stringify(resultCardData)} {itemId}
-            </div>
-        );
+    if (!resultCardData?.id) {
+        return <div className="p-2" role="status">Kunne ikkje hente dette treffet.</div>
     }
 
 
@@ -470,12 +462,13 @@ export default function ResultCard({
             className={`relative flex min-w-0 flex-col  ${mobilePreview ? 'gap-1 flex-wrap pb-8 pt-3' : 'gap-3 py-4'}`}
         >
             <div className={`min-w-0 w-full flex flex-col px-3 ${mobilePreview ? 'gap-1 flex-wrap' : 'gap-3'}`}>
-                {datasets && datasets.length == 1 && <div className={`flex items-center gap-2 ${mobilePreview ? 'flex-wrap' : ''}`}>
-                    {datasets && datasets.length == 1 && (
-                        <span className={`uppercase tracking-wider text-neutral-700 [overflow-wrap:anywhere] ${isInit ? 'pr-10' : ''} ${mobilePreview ? 'text-xs' : 'text-sm'}`}>{datasetTitles[datasets[0]] || datasets[0]}</span>
-                    )}
-                    
-                </div>}
+                {registration ? (
+                    <div className={isInit ? 'pr-10' : point ? 'pr-20' : ''}>
+                        <RegistrationTeam teamName={registration.teamName} sprakradetSupportYears={registration.sprakradetSupportYears} />
+                    </div>
+                ) : datasets?.length === 1 && dataset !== 'reg' && (
+                    <span className={`uppercase tracking-wider text-neutral-700 [overflow-wrap:anywhere] ${isInit ? 'pr-10' : ''} ${mobilePreview ? 'text-xs' : 'text-sm'}`}>{datasetTitles[dataset] || dataset}</span>
+                )}
                 {isInit && !(init && group) && (
                     <div className={`absolute flex items-end gap-2 ${isMobile ? 'top-3 right-3 flex-col items-end' : 'gap-2 items-center right-2 top-2'}`}>
                         <ClickableIcon
@@ -637,7 +630,7 @@ export default function ResultCard({
                 />
             )}                
             {textItems?.length > 0 ? (
-                <TextItemsSection textItems={textItems} highlight={highlight} />
+                <TextItemsSection textItems={textItems} highlight={highlight} teamInHeader={!!registration} />
             ) : (
                 linkItems?.length > 0 && <LinkItemsSection linkItems={linkItems} />
             )}

@@ -3,8 +3,8 @@ export function textValues(value: unknown): string[] {
   return values.filter((v): v is string => typeof v === 'string' && !!v.trim())
 }
 
-export function registrationText(description: unknown, note: unknown) {
-  return [...new Set([...textValues(description), ...textValues(note)])].join('\n\n')
+export function registrationText(...parts: unknown[]) {
+  return [...new Set(parts.flatMap(textValues))].join('\n\n')
 }
 
 export function sourceUrl(value: string) {

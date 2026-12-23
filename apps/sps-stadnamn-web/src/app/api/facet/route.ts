@@ -77,8 +77,15 @@ export async function GET(request: Request) {
 
   const [data, status] = await postQuery(perspective, query)
 
-  if (numeric && singleFacet && data.aggregations?.missingValues?.doc_count) {
-    data.aggregations[singleFacet].buckets.push({ key: '_false', doc_count: data.aggregations.missingValues.doc_count })
+  if (numeric && singleFacet && data.aggregations?.[singleFacet]?.buckets) {
+    const buckets = data.aggregations[singleFacet].buckets
+    const missing = data.aggregations.missingValues.doc_count
+    // A team can have multiple years. Count each registration only once.
+    if (singleFacet === 'sprakradetSupportYears') {
+      const supported = data.hits.total.value - missing
+      if (supported > 0) buckets.unshift({ key: '_true', doc_count: supported })
+    }
+    if (missing) buckets.push({ key: '_false', doc_count: missing })
   }
   return Response.json(data, { status: status })
 }

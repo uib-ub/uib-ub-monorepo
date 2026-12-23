@@ -11,6 +11,7 @@ import { useNotificationStore } from '@/state/zustand/notification-store';
 import { useSessionStore } from '@/state/zustand/session-store';
 import { useSearchParams } from 'next/navigation';
 import { useContext, useEffect, useRef } from 'react';
+import RegistrationTeam from './registration-team';
 import DistanceBadge from '@/components/results/distance-badge';
 import AdmInfo from '@/components/shared/adm-info';
 
@@ -122,7 +123,9 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                         (docDataset || showSosi) && (
                             <span className="text-neutral-700 text-sm">
                                 {docDataset && (
-                                    <span>{datasetTitles[docDataset] || docDataset}</span>
+                                    docDataset === 'reg'
+                                        ? <RegistrationTeam teamName={hit.fields.teamName} sprakradetSupportYears={hit.fields.sprakradetSupportYears} />
+                                        : <span>{datasetTitles[docDataset] || docDataset}</span>
                                 )}
                                 {docDataset && showSosi && (
                                     <span className="text-neutral-700 px-1">|</span>
@@ -150,7 +153,7 @@ export default function ResultItem({ hit, onClick, notClickable, ...rest }: { hi
                         </span>
             
             {docDataset === 'reg'
-                ? <span className="block [overflow-wrap:anywhere]">{hit.highlight?.['content.note']?.[0]?.replace(/<\/?mark>/g, '')}</span>
+                ? <span className="block [overflow-wrap:anywhere]">{(hit.highlight?.['content.note']?.[0] || hit.highlight?.['content.text']?.[0])?.replace(/<\/?mark>/g, '')}</span>
                 : hit.highlight && <>{formatHighlight(hit.highlight['content.html']?.[0] || hit.highlight['content.text']?.[0] || hit.highlight['content.note']?.[0] || '')}</>}
             
         </Clickable>

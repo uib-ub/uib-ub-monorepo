@@ -50,6 +50,9 @@ export const datasetTitles: DatasetTitles = {
   nbas_reykjavik: "Den nasjonale stadnamnbasen (Legacy data)",
   m1838: "Matrikkelen 1838",
   m1886: "Matrikkelen 1886",
+  m1904: "Matrikkelen 1904",
+  n50: "Navneregister for kart i 1:50 000 over Norge, serie M711",
+  sf1972: "Stedsfortegnelse 1972",
   mu1950: "Matrikkelutkastet 1950",
   skul: "Skulebarnsoppskriftene",
   leks: "Norsk stadnamnleksikon",
@@ -77,13 +80,10 @@ export const datasetTitles: DatasetTitles = {
   etym: "Etymologiregisteret",
 }
 
-// SNOR remains an information page for the funded subset of REG.
-export const datasetPageTitles: DatasetTitles = {
-  ...datasetTitles,
-  snor: "Stadnamn i Noreg (Språkrådet)",
-}
-
 export const datasetDescriptions: Record<string, string> = {
+  m1904: "",
+  n50: "",
+  sf1972: "",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   wikidata: "",
@@ -111,13 +111,15 @@ export const datasetDescriptions: Record<string, string> = {
   sorum: "",
   kven: "Datasettet kvenske stadnamn dokumenterer namnetradisjonar i Troms og Finnmark som vitnar om fleire hundre års busetjing og kulturell tilhøyrsle. Kvensk stadnamnteneste – Paikannimipalvelus redigerer og oppdaterer databasen som del av Språkrådet si stadnamnteneste. Områda med kvenske stadnamn har ofte fleirspråkleg namnebruk med kvenske, samiske og norske namn. Datasettet inneheld nærmare 8500 namneartiklar. Viktige kjelder er Sentralt stadnamnregister (SSR) med 4–5000 kvenske namn og ca. 12 400 namnesedlar samla inn av finske forskarar mellom 1970–1990, oppbevarte i Namnarkivet i Helsingfors med kopiar ved Universitetet i Tromsø og Kvensk stadnamnteneste.",
   reg: "Stadnamn som lokale lag og andre innsamlarar har registrert. Du kan søkje etter namn, finne stadene på kartet og avgrense søket til eit innsamlingslag eller eit år då laget fekk støtte frå Språkrådet.",
-  snor: "Her finn du stadnamn frå innsamlingslag som har fått støtte frå Språkrådet. Støtteåret viser når laget fekk tilskot. Eit lag kan ha fått støtte i fleire år.",
   herad: "Heradsregisteret er ei omfattande samling i Norsk stadnamnarkiv som inneheld om lag 400 000 stadnamn frå heile Noreg. Kvar oppslag i registeret inneheld informasjon om namnet, uttalen, administrativ tilhøyrsle og kartreferansar. Tilleggsinformasjon om namnet eller lokaliteten er vanleg. Samlinga var grunnstamma i \"Den nasjonale stadnamnbasen\" og bidreg med unik dokumentasjon av norske stadnamn.",
   seta: "Seternamnarkivet er ei omfattande samling som inneheld 50 000 namn på setrar. Samlinga var opphavleg organisert i to seddelsamlingar — ei ordna etter herad og ei for heile landet. Registeret vart skanna i samband med Dokumentasjonsprosjektet og inngjekk i skanna versjon som del av \"Den nasjonale stadnamnbasen\".",
   etym: "Etymologiregisteret byggjer på arkivkort frå Ortnamnsarkivet i Uppsala. Korta viser kva bøker og artiklar som omtalar nordiske stadnamn og namneledd. Du kan òg søkje i litteraturlista over kjeldene som korta viser til.",
 }
 
 export const datasetShortDescriptions: Record<string, string> = {
+  m1904: "",
+  n50: "",
+  sf1972: "",
   core_group_debug: "",
   all: "Søk på tvers av alle datasett på stadnamn.no",
   ssr: "Kartverket sitt offisielle register over stadnamn i Noreg. Oppslaga er ordna etter stadnamnnummer.",
@@ -145,7 +147,6 @@ export const datasetShortDescriptions: Record<string, string> = {
   sorum: "",
   kven: "Kvenske stadnamn frå Troms og Finnmark, med nær 8 500 namneartiklar frå SSR og finske forskarar, og fleirspråkleg namnebruk.",
   reg: "Stadnamn frå lokale innsamlingslag, med opplysningar om stadene og andre namneformer.",
-  snor: "Stadnamn frå innsamlingslag som har fått støtte frå Språkrådet.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
   etym: "Database basert på Arkivkort frå Uppsala, som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
@@ -181,7 +182,6 @@ export const publishDates: Record<string, string> = {
   gjerd: "2025-04-23",
   sorum: "2025-04-24",
   kven: "2025-04-24",
-  snor: "2025-04-25",
   herad: "2025-04-25",
   seta: "2025-04-25",
 }
@@ -269,6 +269,24 @@ export const datasetPresentation: DatasetPresentation = {
     imageAttribution: "Østlid, Martin. \"Kråkstad\", s. 180 (nb.no)",
     attribution: "Riksarkivet og Registreringssentral for historiske data, UiT. Berika av Språksamlingane",
     license: licenses.ccby4,
+  },
+  m1904: {
+    img: "/uib-logo.svg",
+    alt: "Logoen til Universitetet i Bergen",
+    imageAttribution: "Universitetet i Bergen",
+    attribution: "Språksamlingane",
+  },
+  n50: {
+    img: "/datasets/Logo ståande, WEB-fargar.svg",
+    alt: "Kartverkets logo",
+    imageAttribution: "Statens kartverk",
+    attribution: "Statens kartverk og Språksamlingane",
+  },
+  sf1972: {
+    img: "/uib-logo.svg",
+    alt: "Logoen til Universitetet i Bergen",
+    imageAttribution: "Universitetet i Bergen",
+    attribution: "Språksamlingane",
   },
   mu1950: {
     img: "/datasets/6541_inndeling_s_1950_jpg300dpi.jpg",
@@ -393,13 +411,6 @@ export const datasetPresentation: DatasetPresentation = {
     imageAttribution: "Universitetet i Bergen",
     attribution: "Lokale innsamlingslag",
   },
-  snor: {
-    img: "/datasets/idD1wneqED_logos.svg",
-    alt: "Språkrådets logo",
-    imageAttribution: "Språkrådet",
-    attribution: "Språkrådet og Språksamlingane",
-    license: licenses.ccby4,
-  },
   etym: {
     img: "/datasets/etym-flag-countryside.jpg",
     alt: "Det svenske flagget over ein kornåker",
@@ -474,6 +485,9 @@ export const datasetFeatures: Record<string, string[]> = {
   rygh: ["phonetic", "digi", "base"],
   m1838: ["link"],
   m1886: ["link"],
+  m1904: ["coordinates", "link"],
+  n50: ["coordinates", "link"],
+  sf1972: ["coordinates"],
   mu1950: ["link"],
   skul: ["image", "digi"],
   leks: ["phonetic", "base", "digi"],
@@ -500,6 +514,9 @@ export const datasetTypes: Record<string, string[]> = {
   seta: ["sprak", "collection"],
   m1838: ["public"],
   m1886: ["public"],
+  m1904: ["public"],
+  n50: ["public"],
+  sf1972: ["public"],
   mu1950: ["public", "sprak"],
   skul: ["sprak", "collection"],
   leks: ["encyclopedia", "collection"],
@@ -516,7 +533,6 @@ export const datasetTypes: Record<string, string[]> = {
   frogn: ["collection"],
   kven: ["database", "collection"],
   reg: ["database", "collection"],
-  snor: ["database", "collection"],
   etym: ["database"],
 }
 

@@ -1,16 +1,18 @@
 "use client";
 
+import RegistrationTeam from "../registration-team";
 import { useId, useState } from "react";
 import { datasetTitles } from "@/config/metadata-config";
 import { ExpandableContent } from "./expandable-content";
 import Clickable from "@/components/ui/clickable/clickable";
 
 
-export const TextItemsSection = ({ textItems, highlight }: { textItems: any[], highlight?: any }) => {
+export const TextItemsSection = ({ textItems, highlight, teamInHeader }: { textItems: any[], highlight?: any, teamInHeader?: boolean }) => {
     const [showAll, setShowAll] = useState(false);
     const contentId = useId()
 
     if (!textItems || textItems.length === 0) return null;
+    if (teamInHeader && textItems.every(item => !item.text && !item.links?.length)) return null;
 
     const hasMultipleItems = textItems.length > 1;
     const highlightedFirstText =
@@ -57,7 +59,7 @@ export const TextItemsSection = ({ textItems, highlight }: { textItems: any[], h
                             typeof rawLinks === "string" && rawLinks ? [rawLinks] : [];
 
                     const datasetLabel = datasetTitles[textItem.dataset] || textItem.dataset;
-                    const leadingLabel = hasMultipleItems && showAll ? datasetLabel : undefined;
+                    const leadingLabel = !plainText && hasMultipleItems && showAll ? datasetLabel : undefined;
 
                     return (
                         <div
@@ -65,8 +67,8 @@ export const TextItemsSection = ({ textItems, highlight }: { textItems: any[], h
                             key={textItem.uuid + 'text'}
                             id={`text-item-${textItem.uuid}`}
                         >
-                            {plainText && textItem.teamName && (
-                                <div className="text-sm font-semibold [overflow-wrap:anywhere]">{textItem.teamName}</div>
+                            {plainText && !teamInHeader && (
+                                <RegistrationTeam teamName={textItem.teamName} sprakradetSupportYears={textItem.sprakradetSupportYears} />
                             )}
                             <ExpandableContent
                                 plainText={plainText}

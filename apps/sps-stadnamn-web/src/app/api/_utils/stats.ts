@@ -63,12 +63,6 @@ export async function fetchStats() {
       }
     },
     "aggs": {
-      "fundedRegistrations": {
-        filter: { bool: { filter: [
-          { term: { _index: `search-stadnamn-${process.env.SN_ENV}-reg` } },
-          { exists: { field: 'sprakradetSupportYears' } },
-        ] } }
-      },
       "datasets": {
         "terms": {
           "field": "_index",
@@ -120,8 +114,6 @@ export async function fetchStats() {
     return acc
   }, {})
 
-  const fundedCount = res.aggregations.fundedRegistrations?.doc_count
-
   const subdatasets = buckets.reduce((acc: any, bucket: any) => {
     if (bucket.key.includes('_')) {
       acc[bucket.key] = bucket.doc_count
@@ -131,7 +123,7 @@ export async function fetchStats() {
 
   const groupCount = res.aggregations.groups.unique_group_ids.value
 
-  return { groupCount, datasets, subdatasets, iiifStats, totalHits: res.hits.total.value, fundedCount }
+  return { groupCount, datasets, subdatasets, iiifStats, totalHits: res.hits.total.value }
 }
 
 

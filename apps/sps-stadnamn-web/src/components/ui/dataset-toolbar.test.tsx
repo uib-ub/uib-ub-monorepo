@@ -12,24 +12,17 @@ function links(itemDataset: string) {
 test('every dataset page links to its search view', () => {
   for (const key of Object.keys(datasetPresentation).filter(key => key !== 'all')) {
     const hrefs = links(key)
-    if (key === 'snor') {
-      assert.deepEqual(hrefs, [
-        '/search?dataset=reg&sourceView=on&sprakradetSupportYears=_true',
-        '/info/datasets/reg',
-      ])
-      continue
-    }
     assert.ok(hrefs.includes(`/search?dataset=${key}&sourceView=on`) ||
       hrefs.includes(`/search?dataset=${key}&sourceView=on&mode=table`), key)
   }
 })
 
-test('only REG is registered for place search, with a separate SNOR information page', () => {
-  for (const codes of [listedDatasets, Object.keys(datasetTitles)]) {
+test('REG is the single registration dataset in search and on the information pages', () => {
+  for (const codes of [listedDatasets, Object.keys(datasetTitles), Object.keys(datasetPresentation)]) {
     assert.ok(codes.includes('reg'))
     assert.ok(!codes.includes('reg_t') && !codes.includes('snor'))
   }
-  assert.ok(links('reg').includes('/info/datasets/snor'))
+  assert.deepEqual(links('reg'), ['/search?dataset=reg&sourceView=on'])
 })
 
 test('ETYM has separate buttons for the place table and the full register', () => {

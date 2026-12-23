@@ -254,7 +254,7 @@ export default function FacetSection() {
     }).filter(f => datasets.length > 0 ? f.datasets?.find((d: string) => datasets.includes(d)) : f.key == 'dataset' || (f.datasets?.length && f.datasets?.length > 1))
     :
     facetConfig[filterDataset]?.filter(f => {
-      if (f.specialFacet) return true;
+      if (f.specialFacet || f.key === 'sprakradetSupportYears') return true;
       const fieldName = facetField(f.key, f)
       const hasCount = facetFieldCounts?.[f.key]?.doc_count > 0 || facetFieldCounts?.[fieldName]?.doc_count > 0;
       const isFiltered = facetFilters.some(([key]) => key === f.key);
