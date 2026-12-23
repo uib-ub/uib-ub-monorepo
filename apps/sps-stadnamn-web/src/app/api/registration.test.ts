@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module'
 import test from 'node:test'
 import type { NextRequest } from 'next/server'
 import { proxy } from '@/proxy'
-import { registrationFilters } from '@/lib/registration-search'
+import { registrationFilters, setSupportedTeamsOnly } from '@/lib/registration-search'
 import { getAutocompleteSelection } from '@/state/hooks/autocomplete-data'
 import { extractFacets } from './_utils/facets'
 import { GET as search } from './search/route'
@@ -115,6 +115,27 @@ test('table, exports, fuzzy search, autocomplete and map tiles apply the same te
       assert.ok(filters.some((f: any) => f.term?._index?.endsWith('-reg')))
     }
   }
+})
+
+test('supported teams toggle uses the REG existence filter and keeps other search choices', () => {
+  const current = new URLSearchParams(params + '&sourceView=on&mode=table&q=Fjell&page=3&doc=old&' + year + '=_false')
+  const supported = setSupportedTeamsOnly(current, true)
+  assert.deepEqual(supported.getAll(year), ['_true'])
+  assert.equal(supported.get('teamId'), teamId)
+  assert.equal(supported.get('mode'), 'table')
+  assert.equal(supported.has('page'), false)
+  assert.equal(supported.has('doc'), false)
+  const filters = extractFacets(request(supported.toString())).termFilters as any[]
+  assert.deepEqual(filters[1].bool.should[0].bool.should, [{ exists: { field: year } }])
+  const cleared = setSupportedTeamsOnly(supported, false)
+  assert.equal(cleared.has(year), false)
+  assert.equal(cleared.get('dataset'), 'reg')
+  assert.equal(cleared.get('sourceView'), 'on')
+  assert.equal(cleared.get('q'), 'Fjell')
+  current.append(year, '!2021')
+  const excluded = setSupportedTeamsOnly(current, true)
+  assert.deepEqual(excluded.getAll(year), ['_true', '!2021'])
+  assert.deepEqual(setSupportedTeamsOnly(excluded, false).getAll(year), ['!2021'])
 })
 
 test('year membership uses integer terms, indexed existence and an independent missing bucket', async t => {

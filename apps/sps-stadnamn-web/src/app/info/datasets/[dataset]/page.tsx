@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import DatasetImage from '@/components/ui/dataset-image'
 import DatasetImageCredit from '@/components/ui/dataset-image-credit'
 import { fetchStats } from "@/app/api/_utils/stats";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
@@ -46,7 +46,6 @@ export async function generateMetadata({ params }: { params: Promise<{ dataset: 
 
 export default async function DatasetPage({ params }: { params: Promise<{ dataset: string }> }) {
     const { dataset } = await params
-    const info = datasetPresentation[dataset]
     const stats = await fetchStats()
 
     return <div className="flex flex-col md:flex-row gap-8 lg:gap-12 page-info">
@@ -86,11 +85,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ datase
             </div>
         </div>
         <figure className="md:w-1/3">
-            {info.imageSize ? (
-                <Image src={info.img} alt={info.alt} {...info.imageSize} sizes="(min-width: 768px) 33vw, 100vw" className="w-full h-auto rounded-md" />
-            ) : (
-                <img src={info.img} alt={info.alt} className="w-full h-auto rounded-md" />
-            )}
+            <DatasetImage dataset={dataset} />
             <figcaption className="mt-2 text-sm">
                 <DatasetImageCredit dataset={dataset} />
             </figcaption>

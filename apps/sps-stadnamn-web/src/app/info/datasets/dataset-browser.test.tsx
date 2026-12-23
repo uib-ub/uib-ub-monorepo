@@ -13,6 +13,15 @@ test('dataset search has an accessible name and an uncluttered initial state', (
   assert.ok(html.includes(`>${listedDatasets.length} datasett</h2>`))
 })
 
+test('the REG catalogue entry pairs the two logos and includes teams without funding', () => {
+  const items = renderWithImages(<DatasetBrowser />).match(/<li\b[^>]*>[^]*?<\/li>/g) ?? []
+  const reg = items.find(row => row.includes('href="/info/datasets/reg"'))
+  assert.ok(reg)
+  assert.ok(reg.includes('src="/uib-logo.svg"'))
+  assert.ok(reg.includes('src="/datasets/sprakradet.svg"'))
+  assert.match(reg, /med og utan støtte frå Språkrådet/)
+})
+
 test('new register illustrations have dated cards, crop credits and linked sources and rights', () => {
   const html = renderWithImages(<DatasetBrowser />)
   const items = html.match(/<li\b[^>]*>[^]*?<\/li>/g) ?? []

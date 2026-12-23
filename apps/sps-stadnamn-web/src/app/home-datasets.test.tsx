@@ -21,7 +21,7 @@ test('collection links follow Utvalde datasett and include their counts', () => 
 })
 
 test('the news item uses the school collection photo and links to the article and local dataset', () => {
-  const news = html.slice(0, html.indexOf('id="recently_added"'))
+  const news = html.slice(0, html.indexOf('</article>'))
   const src = news.match(/<img [^>]*src="([^"]+)"/)?.[1]
   assert.ok(src)
   assert.ok(decodeURIComponent(src).includes(datasetPresentation.skul.img))
@@ -30,6 +30,19 @@ test('the news item uses the school collection photo and links to the article an
   assert.match(news, /href="https:\/\/www\.pahoyden\.no\/[^"]+\/143251"[^>]*>På Høyden<\/a>/)
   assert.ok(news.indexOf('>Kulturdirektoratet<') < news.indexOf('>På Høyden<'))
   assert.ok(news.includes('href="/info/datasets/skul"'))
+})
+
+test('the second news item links to all registrations and explains the scope', () => {
+  const news = html.slice(0, html.indexOf('id="recently_added"')).match(/<article\b[^]*?<\/article>/g) ?? []
+  assert.ok(news[0] && news[1])
+  assert.match(news[0], /id="skul-news"/)
+  const reg = news[1]
+  assert.ok(reg.includes('Språkrådet og Språksamlinganes registreringsverktøy'))
+  assert.match(reg, /både med og utan støtte frå Språkrådet/)
+  assert.ok(reg.includes('src="/uib-logo.svg"'))
+  assert.ok(reg.includes('src="/datasets/sprakradet.svg"'))
+  assert.ok(reg.includes('href="/search?dataset=reg&amp;sourceView=on"'))
+  assert.ok(reg.includes('href="/info/datasets/reg"'))
 })
 
 test('each homepage dataset card has exactly one link, to its info page', () => {

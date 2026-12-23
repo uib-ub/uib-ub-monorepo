@@ -21,6 +21,7 @@ export interface DatasetPresentation {
     alt: string;
     imageAttribution: string;
     imagePosition?: string;
+    partnerLogo?: string;
     imageSize?: { width: number, height: number };
     imageLicense?: { name: string, url: string };
     imageUrl?: { name: string, url: string };
@@ -75,7 +76,7 @@ export const datasetTitles: DatasetTitles = {
   gjerd: "Gjerdrumundersøkinga",
   sorum: "Sørummaterialet",
   kven: "Kvenske stedsnavn",
-  reg: "Lokale stadnamninnsamlingar",
+  reg: "Språkrådet og Språksamlinganes registreringsverktøy",
   herad: "Heradsregisteret",
   seta: "Seternamnarkivet",
   osm: "OpenStreetMap 2019",
@@ -113,7 +114,7 @@ export const datasetDescriptions: Record<string, string> = {
   gjerd: "",
   sorum: "",
   kven: "Datasettet kvenske stadnamn dokumenterer namnetradisjonar i Troms og Finnmark som vitnar om fleire hundre års busetjing og kulturell tilhøyrsle. Kvensk stadnamnteneste – Paikannimipalvelus redigerer og oppdaterer databasen som del av Språkrådet si stadnamnteneste. Områda med kvenske stadnamn har ofte fleirspråkleg namnebruk med kvenske, samiske og norske namn. Datasettet inneheld nærmare 8500 namneartiklar. Viktige kjelder er Sentralt stadnamnregister (SSR) med 4–5000 kvenske namn og ca. 12 400 namnesedlar samla inn av finske forskarar mellom 1970–1990, oppbevarte i Namnarkivet i Helsingfors med kopiar ved Universitetet i Tromsø og Kvensk stadnamnteneste.",
-  reg: "Stadnamn som lokale lag og andre innsamlarar har registrert. Du kan søkje etter namn, finne stadene på kartet og avgrense søket til eit innsamlingslag eller eit år då laget fekk støtte frå Språkrådet.",
+  reg: "Lokale innsamlingslag bruker Språkrådet sitt registreringsverktøy til å dokumentere stadnamn. Datasettet inneheld alle publiserte registreringar frå verktøyet, også frå lag som ikkje har fått støtte frå Språkrådet.\n\nDu kan søkje etter stadnamn, sjå stadene på kartet og avgrense søket til eit innsamlingslag. Du kan òg velje eitt eller fleire støtteår eller sjå registreringar frå lag med eller utan registrert støtte.",
   herad: "Heradsregisteret er ei omfattande samling i Norsk stadnamnarkiv som inneheld om lag 400 000 stadnamn frå heile Noreg. Kvar oppslag i registeret inneheld informasjon om namnet, uttalen, administrativ tilhøyrsle og kartreferansar. Tilleggsinformasjon om namnet eller lokaliteten er vanleg. Samlinga var grunnstamma i \"Den nasjonale stadnamnbasen\" og bidreg med unik dokumentasjon av norske stadnamn.",
   seta: "Seternamnarkivet er ei omfattande samling som inneheld 50 000 namn på setrar. Samlinga var opphavleg organisert i to seddelsamlingar — ei ordna etter herad og ei for heile landet. Registeret vart skanna i samband med Dokumentasjonsprosjektet og inngjekk i skanna versjon som del av \"Den nasjonale stadnamnbasen\".",
   etym: "Etymologiregisteret byggjer på arkivkort frå Ortnamnsarkivet i Uppsala. Korta viser kva bøker og artiklar som omtalar nordiske stadnamn og namneledd. Du kan òg søkje i litteraturlista over kjeldene som korta viser til.",
@@ -149,7 +150,7 @@ export const datasetShortDescriptions: Record<string, string> = {
   gjerd: "",
   sorum: "",
   kven: "Kvenske stadnamn frå Troms og Finnmark, med nær 8 500 namneartiklar frå SSR og finske forskarar, og fleirspråkleg namnebruk.",
-  reg: "Stadnamn frå lokale innsamlingslag, med opplysningar om stadene og andre namneformer.",
+  reg: "Stadnamn frå lokale innsamlingslag, både med og utan støtte frå Språkrådet.",
   herad: "Heradsregisteret er ein del av Norsk stadnamnarkiv, og var grunnstamma i \"Den nasjonale stadnamnbasen\" utvikla ved UiO.",
   seta: "Seternamnarkivet inneheld 50 000 namn på setrar frå heile landet, digitalisert frå to historiske seddelsamlingar.",
   etym: "Database basert på Arkivkort frå Uppsala, som viser kvar i faglitteraturen nordiske stadnamn og namneledd er omtalte.",
@@ -420,8 +421,9 @@ export const datasetPresentation: DatasetPresentation = {
   },
   reg: {
     img: "/uib-logo.svg",
-    alt: "Logoen til Universitetet i Bergen",
-    imageAttribution: "Universitetet i Bergen",
+    partnerLogo: "/datasets/sprakradet.svg",
+    alt: "Logoane til Universitetet i Bergen og Språkrådet",
+    imageAttribution: "Universitetet i Bergen og Språkrådet",
     attribution: "Lokale innsamlingslag",
   },
   etym: {

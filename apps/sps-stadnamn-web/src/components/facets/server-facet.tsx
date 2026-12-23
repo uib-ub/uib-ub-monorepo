@@ -1,5 +1,6 @@
 import { facetConfig, fieldConfig } from '@/config/search-config';
 import { registrationFacetLabel, useRegistrationTeams } from '@/state/hooks/reg-teams'
+import { setSupportedTeamsOnly } from '@/lib/registration-search'
 import { useSearchQuery } from '@/lib/search-params';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -87,6 +88,10 @@ export default function ServerFacet() {
   }
 
   const toggleFilter = (beingChecked: boolean, facet: string, value: string) => {
+    if (facet === 'sprakradetSupportYears' && value === '_true') {
+      router.push(`?${setSupportedTeamsOnly(searchParams, beingChecked)}`, { scroll: false })
+      return
+    }
     const params = new URLSearchParams(searchParams.toString());
 
     // Remove existing values for this facet so we can rebuild it
@@ -104,7 +109,7 @@ export default function ServerFacet() {
     params.delete('init')
 
     existingValues
-      .filter(v => v !== value && v !== `!${value}` && !(facet === 'sprakradetSupportYears' && (v === '_true' || value === '_true')))
+      .filter(v => v !== value && v !== `!${value}` && !(facet === 'sprakradetSupportYears' && v === '_true'))
       .forEach(v => params.append(facet, v));
 
 

@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PiCaretRight } from 'react-icons/pi'
 import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
+import DatasetImage from '@/components/ui/dataset-image'
+import { registrationSearchHref } from '@/lib/registration-search'
 import HomeNav, { type CollectionCounts } from './home-nav'
 
 const newest = Object.keys(publishDates)
@@ -45,22 +47,46 @@ function SchoolchildrenNews() {
   )
 }
 
+function RegistrationNews() {
+  return (
+    <article aria-labelledby="reg-news"
+      className="grid items-center gap-5 border-t border-neutral-300 pt-7 sm:pt-9 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
+      <div className="mx-auto w-full max-w-56 md:max-w-xs">
+        <DatasetImage dataset="reg" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5">
+        <h2 id="reg-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
+          {datasetTitles.reg}
+        </h2>
+        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
+          No kan du søkje i alle publiserte stadnamn frå registreringsverktøyet. Du finn namn frå lokale innsamlingslag både med og utan støtte frå Språkrådet.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
+          <Link className="btn btn-neutral min-h-13 w-full justify-between gap-3 text-base font-semibold sm:w-auto" href={registrationSearchHref()} prefetch={false}>
+            Søk i registreringane <PiCaretRight aria-hidden="true" className="shrink-0 text-xl" />
+          </Link>
+          <Link href="/info/datasets/reg" prefetch={false} className="inline-flex min-h-11 items-center underline-offset-[5px]">
+            Om datasettet
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 function DatasetSection({ id, title, codes }: { id: string, title: string, codes: string[] }) {
   return (
     <section data-nosnippet className="border-t border-neutral-300 pt-7 sm:pt-9" aria-labelledby={id}>
       <h2 id={id} className="font-serif text-2xl sm:text-3xl">{title}</h2>
       <ul className="mt-6 grid gap-y-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-10">
         {codes.map(code => {
-          const { img, imagePosition, imageAttribution, imageLicense } = datasetPresentation[code]
-          const isLogo = img.endsWith('.svg')
+          const { imageAttribution, imageLicense } = datasetPresentation[code]
           return (
             <li key={code}>
               <Link href={`/info/datasets/${code}`} prefetch={false} aria-labelledby={`${id}-${code}`}
                 className="group flex h-full flex-col gap-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 sm:flex-row sm:gap-5">
                 <div className="relative aspect-video shrink-0 overflow-hidden rounded-sm bg-neutral-100 sm:aspect-auto sm:min-h-40 sm:w-[30%]">
-                  <Image src={img} alt="" fill sizes="(min-width: 1024px) 176px, (min-width: 640px) 30vw, 100vw"
-                    style={{ objectPosition: imagePosition }}
-                    className={isLogo ? 'object-contain p-4' : 'object-cover'} />
+                  <DatasetImage dataset={code} thumbnailSizes="(min-width: 1024px) 176px, (min-width: 640px) 30vw, 100vw" />
                 </div>
                 <div className="flex min-w-0 flex-col gap-2 sm:py-1">
                   <h3 id={`${id}-${code}`} className="text-xl font-semibold leading-tight decoration-primary-600 sm:text-2xl decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
@@ -84,6 +110,7 @@ export default function HomeDatasets(counts: CollectionCounts) {
   return (
     <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-12 lg:pb-16">
       <SchoolchildrenNews />
+      <RegistrationNews />
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
       <HomeNav {...counts} />

@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import DatasetImage from '@/components/ui/dataset-image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PiCaretDownBold, PiCaretRight, PiMagnifyingGlass } from 'react-icons/pi'
@@ -43,7 +43,6 @@ function FilterOptions({ group, params, hits, toggle }: {
 
 function DatasetItem({ code, count, highlighted }: { code: string, count?: number, highlighted: boolean }) {
   const info = datasetPresentation[code]
-  const logo = info.img.endsWith('.svg')
   const date = publishDates[code]
 
   // The title link is stretched over the whole item, so the item must not contain other links.
@@ -52,8 +51,7 @@ function DatasetItem({ code, count, highlighted }: { code: string, count?: numbe
     sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[12rem_minmax(0,1fr)]
     ${highlighted ? 'bg-accent-50' : ''}`}>
     <div className="relative aspect-square overflow-hidden rounded-md bg-neutral-100 min-[480px]:aspect-3/2">
-      <Image src={info.img} alt="" fill sizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px"
-        style={{ objectPosition: info.imagePosition }} className={logo ? 'object-contain p-2' : 'object-cover'} />
+      <DatasetImage dataset={code} thumbnailSizes="(min-width: 1024px) 288px, (min-width: 480px) 224px, 112px" />
     </div>
     <div className="contents min-w-0 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2">
       <div className="min-w-0">

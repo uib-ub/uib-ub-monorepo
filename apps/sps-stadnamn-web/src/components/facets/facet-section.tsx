@@ -6,6 +6,7 @@ import { registrationFacetLabel, useRegistrationTeams } from '@/state/hooks/reg-
 import { facetConfig, facetField } from "@/config/search-config"
 import { useFacetParam, useGetAllParam, useGetParam, useGroupParam, useMode, useOptionsOn, useOptionsParam, usePerspective, usePoint, useRadiusParam } from "@/lib/param-hooks"
 import { ReservedSearchParamKey } from "@/lib/reserved-param-types"
+import { setSupportedTeamsOnly } from '@/lib/registration-search'
 import { useSearchQuery } from "@/lib/search-params"
 import { getSkeletonLength } from "@/lib/utils"
 import useResultCardData from "@/state/hooks/result-card-data"
@@ -287,7 +288,10 @@ export default function FacetSection() {
   const renderFacetRow = (f: (typeof availableFacets)[number]) => {
     const activeFilterKeys = f.key === 'adm' ? ['adm', 'group.adm'] : [f.key]
     const activeFiltersForFacet = facetFilters.filter(([key]) => activeFilterKeys.includes(key))
-    const hasActiveFilters = activeFiltersForFacet.length > 0
+    const showSupportToggle = filterDataset === 'reg' && f.key === 'sprakradetSupportYears'
+    const chips = showSupportToggle
+      ? activeFiltersForFacet.filter(([, value]) => value !== '_true')
+      : activeFiltersForFacet
     const openFacetKey = f.key === 'adm'
       ? (datasets.length === 1 ? 'adm' : 'group.adm')
       : f.key
@@ -333,11 +337,27 @@ export default function FacetSection() {
             </div>
           </div>
 
-          {/* Active chips row: same structure as the Datasett chips row */}
-          {hasActiveFilters && (
+          {showSupportToggle && (
+            <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input
+                className="size-4 shrink-0"
+                type="checkbox"
+                name="sprakradetSupportYears"
+                value="_true"
+                checked={searchParams.has('sprakradetSupportYears', '_true')}
+                onChange={event => {
+                  const params = setSupportedTeamsOnly(searchParams, event.currentTarget.checked)
+                  router.push(`?${params}`, { scroll: false })
+                }}
+              />
+              Berre lag som har fått støtte frå Språkrådet
+            </label>
+          )}
+
+          {chips.length > 0 && (
             <div className="mt-2 w-full">
               <div className="flex flex-wrap items-start gap-1.5 w-full">
-                {activeFiltersForFacet.map(([key, value]) => {
+                {chips.map(([key, value]) => {
                   const isExcluded = value.startsWith('!')
                   return (
                     <button

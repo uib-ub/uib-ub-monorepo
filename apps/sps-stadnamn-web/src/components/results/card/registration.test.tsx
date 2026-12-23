@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { datasetTitles } from '@/config/metadata-config'
 import { infoPageRenderers } from '@/config/info-renderers'
 import { sourceLinks } from '@/lib/registration'
 import RegistrationTeam from '../registration-team'
@@ -22,7 +23,7 @@ test('team headings show support only for recorded integer years, independently 
   const html = renderToStaticMarkup(<RegistrationTeam {...team} />)
   assert.match(html, /teamId=a%26b/)
   assert.match(html, /Fjellag.*Støtte frå Språkrådet.*2021, 2024/)
-  assert.doesNotMatch(html, /Lokale stadnamninnsamlingar/)
+  assert.ok(!html.includes(datasetTitles.reg))
   for (const years of [undefined, [], [null, '2024']]) {
     const item = { dataset: 'reg', uuid: 'test', redirects: ['old'], teamName: 'Fjellag', sprakradetSupportYears: years }
     const card = renderToStaticMarkup(<TextItemsSection textItems={[item]} />)
