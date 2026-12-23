@@ -1,4 +1,5 @@
 import SubpageNav from '@/components/layout/subpage-nav'
+import { sprakradetGrantUrl } from '@/config/metadata-config'
 import { infoPages } from './info-pages'
 
 export const metadata = { title: 'Info' }
@@ -34,7 +35,7 @@ export default function InfoPage() {
           </a>
         </li>
         <li>
-          <a href="https://sprakradet.no/stedsnavn-og-navn-pa-statsorgan/tilskottsordning-for-innsamling-av-stadnamn/">
+          <a href={sprakradetGrantUrl}>
             Tilskottsordninga til Språkrådet for innsamling av stadnamn
           </a>
         </li>

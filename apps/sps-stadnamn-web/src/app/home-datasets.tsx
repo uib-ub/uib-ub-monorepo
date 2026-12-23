@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { PiCaretRight, PiInfo, PiMagnifyingGlass } from 'react-icons/pi'
-import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates } from '@/config/metadata-config'
+import { datasetPresentation, datasetShortDescriptions, datasetTitles, publishDates, sprakradetGrantUrl } from '@/config/metadata-config'
 import DatasetImage from '@/components/ui/dataset-image'
 import { registrationSearchHref } from '@/lib/registration-search'
 import HomeNav, { type CollectionCounts } from './home-nav'
@@ -65,8 +65,9 @@ function NewsHighlight({ dataset, heading, text, children }: {
   )
 }
 
+const sourceLink = 'inline-flex min-h-11 items-center gap-1 underline-offset-[5px] after:mt-0 after:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
+
 function SchoolchildrenNews() {
-  const sourceLink = 'inline-flex min-h-11 items-center gap-1 underline-offset-[5px] after:mt-0 after:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
   return (
     <NewsHighlight dataset="skul" heading="Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv"
       text="Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.">
@@ -120,7 +121,9 @@ export default function HomeDatasets(counts: CollectionCounts) {
       <SchoolchildrenNews />
       <div className="border-t border-neutral-300 pt-7 sm:pt-9">
         <NewsHighlight dataset="reg" heading={datasetTitles.reg}
-          text="No kan du søkje i publiserte stadnamn frå Språkrådets registreringsverktøy, som er overtført til eit felles system drifta av Universitetsbiblioteket i Bergen" />
+          text="No kan du søkje i publiserte stadnamn frå Språkrådets registreringsverktøy, som er overtført til eit felles system drifta av Universitetsbiblioteket i Bergen">
+          <a href={sprakradetGrantUrl} className={sourceLink}>Tilskottsordninga til Språkrådet</a>
+        </NewsHighlight>
       </div>
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />

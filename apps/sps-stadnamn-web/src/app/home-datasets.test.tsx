@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderWithImages } from './render-with-images'
-import { datasetPresentation, datasetTitles, publishDates } from '@/config/metadata-config'
+import { datasetPresentation, datasetTitles, publishDates, sprakradetGrantUrl } from '@/config/metadata-config'
 import HomeDatasets from './home-datasets'
 
 const html = renderWithImages(<HomeDatasets datasetCount={29} mapCount={4076} archiveCount={731959} />)
@@ -38,13 +38,14 @@ test('the second news item links to all registrations and explains the scope', (
   assert.match(news[0], /id="skul-news"/)
   const reg = news[1]
   assert.ok(reg.includes('Språkrådet og Språksamlinganes registreringsverktøy'))
-  assert.match(reg, /både med og utan støtte frå Språkrådet/)
+  assert.match(reg, /publiserte stadnamn frå Språkrådets registreringsverktøy/)
   assert.ok(reg.includes('src="/datasets/uib-ub-lockup-positive-centered-no.svg"'))
   assert.ok(reg.includes('aria-label="Logoane til Universitetsbiblioteket i Bergen og Språkrådet"'))
   assert.doesNotMatch(reg, /Carta_Marina/)
   assert.ok(reg.includes(encodeURIComponent('https://sprakradet.no/wp-content/uploads/sprakradet_logo.png')))
   assert.ok(reg.includes('href="/search?dataset=reg&amp;sourceView=on"'))
   assert.ok(reg.includes('href="/info/datasets/reg"'))
+  assert.ok(reg.includes(`href="${sprakradetGrantUrl}"`))
 })
 
 test('each news item has adjacent Info and Søk i datasettet actions after the text', () => {

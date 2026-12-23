@@ -1,5 +1,7 @@
 import { datasetImages, sprakradetLogo } from './dataset-images.mjs'
 
+export const sprakradetGrantUrl = 'https://sprakradet.no/stedsnavn-og-navn-pa-statsorgan/tilskottsordning-for-innsamling-av-stadnamn/'
+
 export interface DatasetTitles {
   [key: string]: string;
 }
