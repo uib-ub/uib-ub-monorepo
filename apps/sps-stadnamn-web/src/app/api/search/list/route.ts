@@ -1,6 +1,7 @@
 //export the runtime = 'edge'
 
 import { base64UrlToString } from '@/lib/param-utils';
+import { preferLookupFormInFields, registrationNameSource } from '@/lib/registration';
 import { extractFacets } from '../../_utils/facets';
 import { postQuery } from '../../_utils/post';
 import { getQueryString } from '../../_utils/query-string';
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
       }
     } : {}),
     "sort": baseSort,
-    "_source": false
+    "_source": registrationNameSource
   }
 
   if (exclude && idField) {
@@ -201,6 +202,7 @@ export async function POST(request: Request) {
   query.query = baseQuery;
 
   const [data, status] = await postQuery('all', query, "dfs_query_then_fetch")
+  preferLookupFormInFields(data.hits?.hits)
 
   return Response.json(data, { status: status })
 

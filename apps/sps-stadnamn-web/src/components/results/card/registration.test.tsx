@@ -60,6 +60,13 @@ test('name forms follow the registration tool and stay out of the list when the 
   assert.equal(renderToStaticMarkup(<TextItemsSection textItems={items} teamInHeader namesInHeader />), '')
 })
 
+test('the record page does not repeat the title or the oppskrivarform under other names', () => {
+  const rawData = { lookupForm: 'Åa', recordedForm: '´åæ' }
+  for (const [label, alt] of [['´åæ', 'Åa'], ['Åa', '´åæ']]) {
+    assert.equal(infoPageRenderers.reg!({ label, altLabels: [alt], rawData }), null)
+  }
+})
+
 test('the record page keeps full descriptions, names, sources and approved credits', () => {
   const render = infoPageRenderers.reg!
   const description = 'Ei lang skildring. '.repeat(80)

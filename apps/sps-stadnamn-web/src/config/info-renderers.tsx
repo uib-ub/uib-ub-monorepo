@@ -18,7 +18,7 @@ export const infoPageRenderers: Record<string, null | ((source: any) => ReactEle
   reg: (source) => {
     const raw = source.rawData ?? {}
     const text = registrationText(raw.locationTypeFreetext, source.content?.note, source.content?.text)
-    const names = textValues(source.altLabels).filter(name => ![source.label, raw.lookupForm].includes(name)).join(', ')
+    const names = textValues(source.altLabels).filter(name => ![source.label, raw.lookupForm, raw.recordedForm].includes(name)).join(', ')
     const links = sourceLinks([source.links, raw.url])
     const kinds: Record<string, string> = {
       oral: 'Munnleg kjelde', collected: 'Innsamling', publication: 'Publikasjon',

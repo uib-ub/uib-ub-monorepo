@@ -1,4 +1,5 @@
 
+import { preferLookupFormInFields, registrationNameSource } from '@/lib/registration'
 import { onlyRegistrations } from '@/lib/registration-search'
 import { extractFacets } from '../_utils/facets';
 import { postQuery } from '../_utils/post';
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
     "size": reservedParams.size || 10000,
     "from": reservedParams.from || 0,
     "fields": reservedParams.fields?.split(',') || [],
-    "_source": false,
+    "_source": registrationNameSource,
     ...(registrations ? {
       sort: [{ uuid: 'asc' }],
       track_total_hits: true,
@@ -41,6 +42,7 @@ export async function GET(request: Request) {
   }
 
   const [data, status] = await postQuery(dataset, query, undefined, registrations ? null : ['all'])
+  preferLookupFormInFields(data.hits?.hits)
 
   return Response.json(data, { status, headers: registrations ? { 'Cache-Control': 'private, no-store' } : undefined })
 

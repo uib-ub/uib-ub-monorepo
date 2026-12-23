@@ -28,6 +28,36 @@ export function registrationNames(source?: { rawData?: Record<string, unknown>, 
   }
 }
 
+/** Fetch these with search hits so preferLookupForm can read them. */
+export const registrationNameSource = ['rawData.lookupForm', 'rawData.recordedForm']
+
+/**
+ * The oppslagsform is the main name of a registration, but the REG index may
+ * have the oppskrivarform in label. Swap them in place, whichever way they were stored.
+ */
+export function preferLookupForm(hits: any[] | undefined) {
+  for (const hit of hits ?? []) {
+    if (hit?._index?.split('-')[2] !== 'reg') continue
+    const { lookupForm, recordedForm } = registrationNames(hit._source)
+    if (!lookupForm) continue
+    const altLabels = (value: unknown) => [...new Set([...textValues(recordedForm), ...textValues(value)])]
+      .filter(name => name !== lookupForm)
+    const { fields, _source: source } = hit
+    if (fields?.label) fields.label = [lookupForm]
+    if (fields?.['group.label']) fields['group.label'] = [lookupForm]
+    if (fields?.altLabels) fields.altLabels = altLabels(fields.altLabels)
+    if (source.label) source.label = lookupForm
+    if (source.group?.label) source.group.label = lookupForm
+    if (source.altLabels) source.altLabels = altLabels(source.altLabels)
+  }
+}
+
+/** For routes that only return fields. */
+export function preferLookupFormInFields(hits: any[] | undefined) {
+  preferLookupForm(hits)
+  for (const hit of hits ?? []) delete hit._source
+}
+
 export function registrationTeamSearch(teamId: string) {
   return `/search?dataset=reg&sourceView=on&teamId=${encodeURIComponent(teamId)}`
 }

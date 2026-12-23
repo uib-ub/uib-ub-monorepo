@@ -1,4 +1,5 @@
 
+import { preferLookupForm } from '@/lib/registration';
 import { getSortArray } from '@/config/server-config';
 import { extractFacets } from '../../_utils/facets';
 import { postQuery } from '../../_utils/post';
@@ -137,6 +138,7 @@ export async function GET(request: Request) {
 
 
   const [data, status] = await postQuery(dataset, query)
+  preferLookupForm(data.hits?.hits)
 
   return Response.json(data, { status: status })
 

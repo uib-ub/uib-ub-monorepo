@@ -1,6 +1,7 @@
 import { extractFacets } from '@/app/api/_utils/facets'
 import { postQuery } from '@/app/api/_utils/post'
 import { getQueryString } from '@/app/api/_utils/query-string'
+import { preferLookupFormInFields, registrationNameSource } from '@/lib/registration'
 
 
 export async function GET(
@@ -69,7 +70,7 @@ export async function GET(
               "top": {
                 "top_hits": {
                   "size": 1,
-                  "_source": false,
+                  "_source": registrationNameSource,
                   "fields": ["label", "location", "group.id", "uuid", "group.label", "adm1", "adm2"], // adm1 and adm2 needed for tree view
                 }
               },
@@ -91,5 +92,8 @@ export async function GET(
   }
 
   const [data, status] = await postQuery(perspective, query, "dfs_query_then_fetch")
+  for (const tile of data.aggregations?.grid?.buckets ?? []) {
+    for (const group of tile.groups?.buckets ?? []) preferLookupFormInFields(group.top?.hits?.hits)
+  }
   return Response.json(data, { status: status })
 }

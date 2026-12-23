@@ -1,7 +1,7 @@
 
 import { extractFacets } from '../_utils/facets'
 import { postQuery } from '../_utils/post';
-import { registrationNames, registrationText, sourceLinks, textValues } from '@/lib/registration'
+import { preferLookupForm, registrationNames, registrationText, sourceLinks, textValues } from '@/lib/registration'
 import { fetchDoc } from '../_utils/actions';
 import { indexToCode } from '@/lib/utils';
 
@@ -98,7 +98,7 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
       }
     },
     "track_scores": false,
-    "_source": false,
+    "_source": registrationSource,
     "sort": [
       {
         boost: {
@@ -132,7 +132,6 @@ const buildResultCardQuery = (id: string, useInnerHits: boolean, filterField: 'g
     };
   }
   else {
-    query._source = registrationSource
     query.fields = [...baseFields, ...INNER_HIT_FIELDS]
   }
 
@@ -180,6 +179,7 @@ export async function GET(request: Request) {
   const seenAudioFiles = new Set<string>()
   const additionalLabelsByKey = new Map<string, string>()
   const sosi = new Set<string>()
+  preferLookupForm(data.hits.hits)
   const topHit = data?.hits?.hits?.[0]
   let location = topHit?.fields?.['location']?.[0]
 
@@ -243,7 +243,8 @@ export async function GET(request: Request) {
     const textId = hit.fields?.['misc.Enhetsnummer']?.[0]
     const links = sourceLinks(dataset === 'reg' ? [hit.fields?.links, hit._source?.rawData?.url] : hit.fields?.links)
     if (dataset === 'reg') {
-      textValues(hit.fields?.altLabels).forEach(addAdditionalLabel)
+      const names = registrationNames(hit._source)
+      ;[...textValues(hit.fields?.altLabels), names.recordedForm].forEach(addAdditionalLabel)
       const text = registrationText(
         hit._source?.rawData?.locationTypeFreetext,
         hit.fields?.['content.note'],
@@ -251,7 +252,7 @@ export async function GET(request: Request) {
       )
       const teamName = textValues(hit.fields?.teamName)[0]
       if (text || teamName || links.length) {
-        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links, names: registrationNames(hit._source),
+        textItems.push({ dataset, uuid: hit.fields?.uuid?.[0], text, teamName, links, names,
           teamId: hit.fields?.teamId?.[0], sprakradetSupportYears: hit.fields?.sprakradetSupportYears ?? [] })
       }
     }

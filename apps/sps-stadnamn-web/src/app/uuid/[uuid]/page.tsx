@@ -48,12 +48,14 @@ export async function generateMetadata({ params }: { params: Promise<{ uuid: str
   const host = headersList.get('x-forwarded-host') || headersList.get('host')
   const baseUrl = host ? `${proto}://${host}` : 'https://stadnamn.no'
 
-  const title = docData?._source?.label || docData?._source?.uuid || uuid
+  const isRegistration = docData?._index?.split('-')[2] === 'reg'
+  const lookupForm = isRegistration ? registrationNames(docData._source).lookupForm : undefined
+  const title = lookupForm || docData?._source?.label || docData?._source?.uuid || uuid
   const resolvedUuid = docData?._source?.uuid || uuid
   const canonicalUrl = `${baseUrl}/uuid/${resolvedUuid}`
 
   let rawDescription = toText(docData?._source?.description) ?? toText(docData?._source?.content?.text)
-  if (!rawDescription && docData?._source?.dataset === 'reg') {
+  if (!rawDescription && isRegistration) {
     rawDescription = toText(docData._source.content?.note) ?? toText(docData._source.rawData?.locationTypeFreetext)
   }
   if (!rawDescription && typeof docData?._source?.content?.html === 'string') {

@@ -119,6 +119,35 @@ test('table, exports, fuzzy search, autocomplete and map tiles apply the same te
   }
 })
 
+test('map, list, table and download use the oppslagsform as the main name, however the index stores it', async t => {
+  const forms = { lookupForm: 'Åa', recordedForm: '´åæ' }
+  const read = async (label: string, altLabels: string[], code = 'reg', rawData: object = forms) => {
+    const hit = () => ({ _index: `search-stadnamn-${code}-1`, _source: { rawData },
+      fields: { label: [label], 'group.label': [label], altLabels } })
+    t.mock.method(globalThis, 'fetch', async () => Response.json({
+      hits: { hits: [hit()] },
+      aggregations: { grid: { buckets: [{ groups: { buckets: [{ top: { hits: { hits: [hit()] } } }] } }] } },
+    }))
+    const tile = await (await markers(request(''), { params: Promise.resolve({ precision: '5', x: '16', y: '9' }) })).json()
+    const rows = await (await list(new Request(origin, { method: 'POST', body: '{}' }))).json()
+    const file = await (await download(request(''))).json()
+    return [tile.aggregations.grid.buckets[0].groups.buckets[0].top.hits.hits[0], rows.hits.hits[0], file.hits.hits[0]]
+  }
+  for (const stored of [['´åæ', 'Åa'], ['Åa', '´åæ']]) {
+    for (const hit of await read(stored[0], [stored[1]])) {
+      assert.deepEqual(hit.fields, { label: ['Åa'], 'group.label': ['Åa'], altLabels: ['´åæ'] })
+      assert.ok(!hit._source)
+    }
+  }
+  for (const [hit] of [await read('Å', ['Aa'], 'ssr'), await read('Å', ['Aa'], 'reg', {})]) {
+    assert.deepEqual(hit.fields, { label: ['Å'], 'group.label': ['Å'], altLabels: ['Aa'] })
+  }
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ hits: { hits: [{ _index: index,
+    _source: { label: '´åæ', altLabels: ['Åa'], group: { id: 'a', label: '´åæ' }, rawData: forms } }] } }))
+  const row = (await (await table(request('dataset=reg'))).json()).hits.hits[0]._source
+  assert.deepEqual(row, { label: 'Åa', altLabels: ['´åæ'], group: { id: 'a', label: 'Åa' }, rawData: forms })
+})
+
 test('supported teams toggle uses the REG existence filter and keeps other search choices', () => {
   const current = new URLSearchParams(params + '&sourceView=on&mode=table&q=Fjell&page=3&doc=old&' + year + '=_false')
   const supported = setSupportedTeamsOnly(current, true)
@@ -278,7 +307,8 @@ test('source and group cards keep the filters, free text, flat names and safe li
     const filters = queries.at(-1).query.bool.must.bool.filter
     assert.equal(filters[0].bool.should[0].terms.teamId[0], teamId)
     assert.equal(filters[1].bool.should[0].terms[year][0], 2024)
-    assert.deepEqual(data.additionalLabels, ['Fjellet'])
+    assert.equal(data.label, 'Fjellet')
+    assert.deepEqual(data.additionalLabels, ['Fjell'])
     assert.equal(data.textItems[0].text, place.rawData.locationTypeFreetext + '\n\n' + place.content.note)
     const projection = queries.at(-1).collapse?.inner_hits ?? queries.at(-1)
     assert.ok(projection.fields.includes(year))
