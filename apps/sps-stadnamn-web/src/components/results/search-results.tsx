@@ -2,6 +2,7 @@
 import Clickable from "@/components/ui/clickable/clickable";
 import ClickableIcon from "@/components/ui/clickable/clickable-icon";
 import {
+  useFacetParam,
   useGroupParam,
   useHideResultsOn,
   useInitParam,
@@ -62,6 +63,9 @@ export default function SearchResults() {
   const point = usePoint()
   const { facetFilters, datasetFilters, searchQueryString, searchQuery } = useSearchQuery()
   const filterCount = facetFilters.length + datasetFilters.length
+  const facet = useFacetParam()
+  // On desktop the left panel already lists the filters in source view, unless a single facet is open.
+  const filtersInLeftPanel = !isMobile && sourceViewOn && !facet
   const noGeoOn = useNoGeoOn()
   const resultLimitNumber = useResultLimitNumber()
   const resultCount = sourceViewOn ? docTotalHits?.value ?? 0 : groupTotalHits?.value ?? 0
@@ -323,7 +327,7 @@ export default function SearchResults() {
             totalHits?.value == 0 ||
             hasNoAdditionalResults) && (
               <div className={`flex flex-col gap-4 py-4 pb-8 xl:pb-4`}>
-                {filterCount > 0 && (
+                {filterCount > 0 && !filtersInLeftPanel && (
                   <div className="mx-2 mb-4">
                     <ActiveFilters />
                   </div>
