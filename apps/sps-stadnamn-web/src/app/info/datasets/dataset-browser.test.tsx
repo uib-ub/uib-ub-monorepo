@@ -17,7 +17,7 @@ test('the REG catalogue entry pairs the two logos and includes teams without fun
   const items = renderWithImages(<DatasetBrowser />).match(/<li\b[^>]*>[^]*?<\/li>/g) ?? []
   const reg = items.find(row => row.includes('href="/info/datasets/reg"'))
   assert.ok(reg)
-  assert.ok(reg.includes('src="/uib-logo.svg"'))
+  assert.ok(reg.includes('src="/datasets/uib-ub-lockup-positive-centered-no.svg"'))
   assert.ok(reg.includes('src="/datasets/sprakradet.svg"'))
   assert.match(reg, /med og utan støtte frå Språkrådet/)
 })

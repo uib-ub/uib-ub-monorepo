@@ -420,10 +420,10 @@ export const datasetPresentation: DatasetPresentation = {
     license: licenses.ccby4,
   },
   reg: {
-    img: "/uib-logo.svg",
+    img: "/datasets/uib-ub-lockup-positive-centered-no.svg",
     partnerLogo: "/datasets/sprakradet.svg",
-    alt: "Logoane til Universitetet i Bergen og Språkrådet",
-    imageAttribution: "Universitetet i Bergen og Språkrådet",
+    alt: "Logoane til Universitetsbiblioteket i Bergen og Språkrådet",
+    imageAttribution: "Universitetsbiblioteket i Bergen og Språkrådet",
     attribution: "Lokale innsamlingslag",
   },
   etym: {

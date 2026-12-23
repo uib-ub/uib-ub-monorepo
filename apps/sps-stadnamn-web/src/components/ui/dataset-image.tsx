@@ -7,10 +7,9 @@ export default function DatasetImage({ dataset, thumbnailSizes }: { dataset: str
   if (partnerLogo) {
     return (
       <div role={thumbnailSizes ? undefined : 'img'} aria-label={thumbnailSizes ? undefined : alt}
-        className={`isolate grid grid-cols-[27%_65%] items-center justify-between overflow-hidden rounded-md bg-neutral-50 px-[7%] ${thumbnailSizes ? 'absolute inset-0' : 'relative aspect-video w-full'}`}>
-        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/Carta_Marina_compressed.webp')] bg-cover bg-center opacity-15 [mask-image:linear-gradient(black,transparent_35%,transparent_65%,black)]" />
-        <Image src={img} alt="" width={144} height={144} className="h-auto w-full" />
-        <Image src={partnerLogo} alt="" width={400} height={80} className="h-auto w-full" />
+        className={`flex flex-col items-center justify-center rounded-md bg-neutral-50 ${thumbnailSizes ? 'absolute inset-0' : 'aspect-video w-full'}`}>
+        <Image src={img} alt="" width={556} height={209} className="h-auto w-3/4" />
+        <Image src={partnerLogo} alt="" width={400} height={80} className="mt-[6%] h-auto w-[52%]" />
       </div>
     )
   }
