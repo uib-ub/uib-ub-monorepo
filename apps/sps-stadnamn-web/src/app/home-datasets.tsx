@@ -12,74 +12,73 @@ const newest = Object.keys(publishDates)
   .sort((a, b) => publishDates[b].localeCompare(publishDates[a]))
   .slice(0, 2)
 
-function NewsText({ dataset, text, children }: { dataset: 'skul' | 'reg', text: string, children?: ReactNode }) {
+function NewsHighlight({ dataset, heading, text, children }: {
+  dataset: 'skul' | 'reg'
+  heading: string
+  text: string
+  children?: ReactNode
+}) {
   const title = datasetTitles[dataset]
-  const href = dataset === 'reg' ? registrationSearchHref() : '/search?dataset=skul&sourceView=on'
+  const { img, alt, imageAttribution } = datasetPresentation[dataset]
+  const isSchool = dataset === 'skul'
+  const href = isSchool ? '/search?dataset=skul&sourceView=on' : registrationSearchHref()
   return (
-    <>
-      <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
-        {text}
-      </p>
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
-        {children}
-        <div className="ml-auto flex min-w-0 justify-end gap-2 sm:gap-3">
-          <Link href={`/info/datasets/${dataset}`} prefetch={false} aria-label={`Info om ${title}`}
-            className="btn btn-outline min-h-13 gap-2 px-3 text-base font-semibold sm:px-4">
-            <PiInfo aria-hidden="true" className="shrink-0 text-xl" /> Info
-          </Link>
-          <Link href={href} prefetch={false} aria-label={`Søk i datasettet ${title}`}
-            className="btn btn-neutral min-h-13 gap-2 px-3 text-center text-base font-semibold sm:px-5">
-            <PiMagnifyingGlass aria-hidden="true" className="shrink-0 text-xl" /> Søk i datasettet
-          </Link>
+    <article aria-labelledby={`${dataset}-news`}
+      {...isSchool ? { id: 'home-content', tabIndex: -1 } : {}}
+      className="grid scroll-mt-6 gap-y-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%] md:gap-y-0">
+      {/* The photo credit occupies its own row below the illustration and actions. */}
+      <figure className="md:row-span-2 md:grid md:grid-rows-subgrid">
+        <div className="relative overflow-hidden rounded-md bg-neutral-50 before:block before:aspect-[768/542]">
+          {isSchool ? (
+            <Image src={img} alt={alt} loading="eager" fill sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
+              className="object-cover" />
+          ) : (
+            <div className="absolute inset-0 flex items-center">
+              <DatasetImage dataset={dataset} />
+            </div>
+          )}
+        </div>
+        {isSchool && <figcaption className="mt-2.5 text-xs text-neutral-700">{imageAttribution}</figcaption>}
+      </figure>
+      <div className="flex min-w-0 flex-col gap-3.5 md:col-start-2 md:row-start-1 md:gap-4.5">
+        <h2 id={`${dataset}-news`} className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
+          {heading}
+        </h2>
+        <p className="max-w-[35rem] text-[1.0625rem] leading-normal text-neutral-900 md:text-[1.1875rem]">
+          {text}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-7 gap-y-2 pt-2 font-semibold">
+          {children}
+          <div className="ml-auto flex min-w-0 justify-end gap-2 sm:gap-3">
+            <Link href={`/info/datasets/${dataset}`} prefetch={false} aria-label={`Info om ${title}`}
+              className="btn btn-outline min-h-13 gap-2 px-3 text-base font-semibold sm:px-4">
+              <PiInfo aria-hidden="true" className="shrink-0 text-xl" /> Info
+            </Link>
+            <Link href={href} prefetch={false} aria-label={`Søk i datasettet ${title}`}
+              className="btn btn-neutral min-h-13 gap-2 px-3 text-center text-base font-semibold sm:px-5">
+              <PiMagnifyingGlass aria-hidden="true" className="shrink-0 text-xl" /> Søk i datasettet
+            </Link>
+          </div>
         </div>
       </div>
-    </>
+    </article>
   )
 }
 
 function SchoolchildrenNews() {
-  const { img, alt, imageAttribution } = datasetPresentation.skul
   const sourceLink = 'inline-flex min-h-11 items-center gap-1 underline-offset-[5px] after:mt-0 after:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800'
   return (
-    <article id="home-content" tabIndex={-1} aria-labelledby="skul-news"
-      className="grid scroll-mt-6 items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-800 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
-      <figure>
-        <Image src={img} alt={alt} loading="eager" width={768} height={542} sizes="(min-width: 1346px) 438px, (min-width: 768px) 33vw, 89vw"
-          className="w-full rounded-sm" />
-        <figcaption className="mt-2.5 text-xs text-neutral-700">{imageAttribution}</figcaption>
-      </figure>
-      <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5 md:pb-5">
-        <h2 id="skul-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
-          Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv
-        </h2>
-        <NewsText dataset="skul" text="Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.">
-          <div className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-evenly">
-            <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className={sourceLink}>
-              Kulturdirektoratet
-            </a>
-            <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className={sourceLink}>
-              På Høyden
-            </a>
-          </div>
-        </NewsText>
+    <NewsHighlight dataset="skul" heading="Skulebarnsoppskriftene er tekne opp i Noregs dokumentarv"
+      text="Mellom 35 000 og 40 000 skuleborn samla inn om lag éin million stadnamn frå heimstadene sine.">
+      <div className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-evenly">
+        <a href="https://www.kulturdirektoratet.no/samlinger/norges-dokumentarv/skulebarnoppskriftene" className={sourceLink}>
+          Kulturdirektoratet
+        </a>
+        <a href="https://www.pahoyden.no/arkiv-forskningsarkiv-norges-dokumentarv/nasjonal-anerkjennelse-til-historiske-arkiv-ved-universitetsbiblioteket/143251" className={sourceLink}>
+          På Høyden
+        </a>
       </div>
-    </article>
-  )
-}
-
-function RegistrationNews() {
-  return (
-    <article aria-labelledby="reg-news"
-      className="grid items-center gap-5 border-t border-neutral-300 pt-7 sm:pt-9 md:grid-cols-[37%_minmax(0,1fr)] md:gap-x-[5.4%]">
-      <DatasetImage dataset="reg" />
-      <div className="flex min-w-0 flex-col gap-3.5 md:gap-4.5">
-        <h2 id="reg-news" className="max-w-2xl text-balance font-serif text-[clamp(1.375rem,6.46vw,2rem)] leading-[1.17] tracking-tight [overflow-wrap:anywhere] md:text-[clamp(1.75rem,2.78vw,2.5rem)]">
-          {datasetTitles.reg}
-        </h2>
-        <NewsText dataset="reg"
-          text="No kan du søkje i alle publiserte stadnamn frå registreringsverktøyet. Du finn namn frå lokale innsamlingslag både med og utan støtte frå Språkrådet." />
-      </div>
-    </article>
+    </NewsHighlight>
   )
 }
 
@@ -119,7 +118,10 @@ export default function HomeDatasets(counts: CollectionCounts) {
   return (
     <div className="mx-auto flex w-[89%] max-w-[74rem] flex-col gap-10 pb-8 pt-7 sm:gap-12 sm:pb-12 md:w-[88%] md:pt-12 lg:pb-16">
       <SchoolchildrenNews />
-      <RegistrationNews />
+      <div className="border-t border-neutral-300 pt-7 sm:pt-9">
+        <NewsHighlight dataset="reg" heading={datasetTitles.reg}
+          text="No kan du søkje i publiserte stadnamn frå Språkrådets registreringsverktøy, som er overtført til eit felles system drifta av Universitetsbiblioteket i Bergen" />
+      </div>
       <DatasetSection id="recently_added" title="Sist lagt til" codes={newest} />
       <DatasetSection id="dataset_showcase" title="Utvalde datasett" codes={['bsn', 'hord', 'rygh', 'leks']} />
       <HomeNav {...counts} />
